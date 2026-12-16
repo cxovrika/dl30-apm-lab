@@ -18,6 +18,9 @@ Every action is extracted directly from Dota 2 Source 2 replays (`.dem`) via `DO
 1. **All Players** — Sortable tournament leaderboard across all 120 pros with role, Auto-RMB, multi-game, phase, and search filters.
 2. **Player Profile** — Tournament-wide average or single-match deep dive compared against position average or the player's own baseline.
 3. **Same-Hero Diff** — Head-to-head comparison between any two pros on the same `(Position, Hero)` (defaulting to each player's Hero Average with a per-side Match picker).
+4. **Insights** — Tournament-wide trends across all 203 replays: role APM comparison (with Auto-RMB control), Auto-RMB adoption & category gap breakdown, 24-team APM vs Win Rate reality check, within-player hero mechanical lift, variance explained & action DNA, phase rhythm, and the 120-pro Click Discipline Map.
+
+All active tab, player/hero/match selections, filters, and sort states are synced to URL query parameters for shareable deep links.
 
 ## Local Preview
 

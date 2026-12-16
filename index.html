@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DL30 APM Lab — All Players, Profiles &amp; Same-Hero Diff</title>
+<title>DL30 APM Lab — All Players, Profiles, Same-Hero Diff &amp; Insights</title>
 <script>
 (function(){
   try {
@@ -19,8 +19,8 @@
 <!-- Top Web App Navigation & Single Global Filter Bar -->
 <nav id="topNav" class="sticky top-0 z-30 sticky-hud">
 <div class="max-w-6xl mx-auto px-3 sm:px-5 pt-2 pb-1.5 flex flex-wrap items-center justify-between gap-2 min-w-0">
-<!-- Primary 3-Tab Switcher -->
-<div class="inline-flex rounded-md surface-panel p-0.5 text-xs font-bold shrink-0" role="tablist" aria-label="Dashboard views">
+<!-- Primary 4-Tab Switcher -->
+<div class="inline-flex rounded-md surface-panel p-0.5 text-xs font-bold shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Dashboard views">
 <button id="tabAllBtn" type="button" role="tab" data-tab="all" aria-selected="true"
 class="nav-tab-active px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
 <svg width="15" height="15" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><g transform="translate(0,100) scale(0.01953125,-0.01953125)"><path d="M2393 4910 c-28 -5 -74 -19 -102 -30 -29 -11 -60 -20 -71 -20 -81 0 -353 -211 -450 -350 -173 -247 -238 -628 -108 -630 13 -1 39 -7 58 -15 138 -53 147 -53 165 12 13 46 43 54 107 28 22 -9 72 -22 112 -31 39 -8 94 -23 121 -34 28 -11 79 -26 115 -34 36 -8 92 -24 124 -36 71 -26 142 -28 185 -5 18 9 72 25 121 36 49 10 111 28 138 38 27 11 77 25 110 31 34 6 81 20 104 30 75 34 117 28 135 -20 20 -50 44 -57 103 -31 25 10 64 22 87 26 239 38 32 620 -310 868 -36 26 -68 45 -152 90 -132 70 -419 107 -592 77z M1080 3721 c-171 -50 -200 -61 -269 -100 -126 -70 -308 -240 -356 -331 -98 -189 -116 -236 -130 -328 -7 -48 -20 -136 -29 -197 -9 -60 -25 -222 -36 -360 -11 -137 -27 -288 -35 -335 -34 -193 -3 -283 130 -372 39 -26 75 -47 80 -47 9 -1 169 -79 240 -118 11 -6 69 -35 128 -64 60 -30 111 -57 113 -61 9 -14 52 -8 58 8 12 32 6 828 -7 845 -17 22 -45 35 -92 43 -22 4 -54 16 -71 26 -17 10 -58 25 -90 35 -37 11 -69 28 -91 50 l-33 33 0 134 c0 177 16 196 119 143 27 -13 79 -29 116 -35 37 -6 84 -19 104 -30 21 -10 75 -26 120 -34 46 -9 104 -25 129 -36 78 -35 109 -35 208 -2 49 17 112 35 139 42 31 7 69 26 100 51 98 78 161 124 205 153 60 39 230 126 247 126 26 0 113 50 129 75 20 30 -4 90 -104 261 -39 65 -191 219 -271 273 -72 49 -190 111 -209 111 -9 0 -50 12 -91 26 -105 37 -349 45 -451 15z M3640 3721 c-171 -50 -200 -61 -269 -100 -127 -71 -309 -241 -355 -331 -13 -25 -30 -58 -39 -75 -71 -135 -80 -171 -50 -201 21 -20 91 -53 115 -54 20 0 210 -96 259 -130 44 -31 99 -75 160 -127 63 -54 93 -69 154 -78 28 -4 78 -18 112 -32 98 -38 119 -39 219 -4 49 16 107 33 129 37 22 4 67 17 100 30 33 13 94 30 137 38 42 8 94 24 117 35 87 45 101 24 101 -143 0 -164 -5 -175 -102 -211 -40 -15 -98 -38 -128 -50 -30 -12 -72 -25 -92 -29 -69 -13 -68 -3 -68 -457 0 -224 3 -414 6 -423 6 -16 49 -22 58 -8 2 4 53 31 113 61 59 29 117 58 128 64 71 39 231 117 240 118 28 1 153 98 182 142 48 71 49 97 20 342 -14 121 -29 265 -32 320 -9 152 -58 537 -75 591 -16 52 -71 178 -84 194 -7 8 -25 37 -41 64 -34 60 -187 213 -264 265 -72 49 -190 111 -209 111 -9 0 -50 12 -91 26 -105 37 -349 45 -451 15z M2414 2750 c-228 -32 -434 -139 -608 -315 -79 -80 -226 -279 -226 -307 0 -5 -13 -43 -29 -83 -20 -50 -34 -107 -41 -177 -7 -57 -18 -150 -26 -208 -7 -58 -20 -179 -28 -270 -32 -348 -38 -408 -50 -504 -31 -253 2 -293 430 -507 164 -83 303 -154 309 -160 17 -17 74 -10 85 11 7 13 10 159 8 449 -3 489 0 472 -89 500 -24 7 -64 23 -89 34 -25 11 -67 25 -93 33 -139 37 -164 75 -162 246 1 187 10 192 210 132 175 -52 328 -96 487 -138 63 -16 116 -7 343 62 494 149 467 152 470 -52 3 -173 -16 -207 -128 -237 -21 -6 -74 -26 -117 -45 -43 -19 -90 -34 -104 -34 -13 0 -38 -11 -53 -24 l-28 -24 -3 -434 c-2 -238 0 -443 3 -456 9 -37 50 -50 83 -26 15 11 158 85 317 164 319 159 368 193 419 294 l28 55 -22 183 c-12 101 -26 244 -30 318 -8 124 -13 171 -40 390 -9 73 -24 200 -34 291 -5 42 -52 178 -78 224 -6 11 -25 47 -41 80 -67 136 -312 374 -425 413 -18 6 -46 20 -62 32 -25 18 -131 54 -240 81 -52 13 -276 19 -346 9z"/></g></svg>
@@ -35,6 +35,11 @@ class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-cent
 class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
 <svg width="14" height="14" viewBox="0 0 300 300" fill="currentColor" aria-hidden="true"><path d="M64.7,103.9l44.9-44.9c0.6-0.6,0.6-1.6,0-2.2L96.1,43.5c-0.6-0.6-1.6-0.6-2.2,0l-6.9,6.9c-0.6,0.6-1.6,0.6-2.2,0L48.4,13.8C30.1-4.5,28.9-3.4,15.6,10C2.2,23.4,1.1,24.5,19.4,42.8L56,79.4c0.6,0.6,0.6,1.6,0,2.2l-6.9,6.9c-0.6,0.6-0.6,1.6,0,2.2l13.4,13.4C63.1,104.5,64.1,104.5,64.7,103.9z M30.5,37.7l12.8-12.9c1.7-1.7,4.4-1.7,6,0c1.7,1.7,1.7,4.4,0,6L36.5,43.8c-1.7,1.7-4.4,1.7-6,0C28.8,42.1,28.8,39.4,30.5,37.7z M49,56.2l12.9-12.9c1.7-1.7,4.4-1.7,6,0c1.7,1.7,1.7,4.4,0,6L55,62.2c-1.7,1.7-4.4,1.7-6,0C47.3,60.6,47.3,57.9,49,56.2z"/><path d="M114.3,128.9c9.2-8,17.3-14.6,25.8-21.5c0.4-0.3,1.1-1.2,0.2-1.8C125.7,94,115,86.1,109.8,82.2c-2-1.4-3-2.2-4.4-0.9C101,85.8,92.5,94.3,87.7,99c-1.3,1.3-1,2.4,0.3,3.8c3.8,4.2,13,14,24.2,26.2C112.5,129.3,113.2,129.9,114.3,128.9z"/><path d="M186.5,146c-9.8,10.6-18.6,20.1-28.4,30.7c-0.5,0.6,0,1.7,0.3,2.1c7.6,8.1,14.2,15.3,18.9,20.3c22.8,24.5,81.7,98.8,81.7,98.8s4.1,5.4,5.6-0.7c2.5-10.1,7.1-33.4-3.8-65.3c-8.3-24.3-39.6-56.9-71.8-85.7C188.5,145.7,187.4,145.2,186.5,146z"/><path d="M35.4,297.1c1.5,6.1,5.6,0.7,5.6,0.7s58.9-74.3,81.7-98.8c20.6-22,77.9-84,89.2-96.2c1.3-1.4,1.6-2.5,0.3-3.8c-4.7-4.7-13.3-13.3-17.7-17.7c-1.3-1.3-2.4-0.6-4.4,0.9C170.1,97,56.2,182,39.2,231.8C28.3,263.7,32.9,287,35.4,297.1z"/><path d="M237.5,103.9l13.4-13.4c0.6-0.6,0.6-1.6,0-2.2l-6.9-6.9c-0.6-0.6-0.6-1.6,0-2.2l36.6-36.6c18.3-18.3,17.2-19.5,3.9-32.8c-13.4-13.4-14.5-14.5-32.8,3.9L215,50.4c-0.6,0.6-1.6,0.6-2.2,0l-6.9-6.9c-0.6-0.6-1.6-0.6-2.2,0l-13.4,13.4c-0.6,0.6-0.6,1.6,0,2.2l44.9,44.9C235.9,104.5,236.9,104.5,237.5,103.9z M269.5,43.8c-1.7,1.7-4.4,1.7-6,0l-12.9-12.9c-1.7-1.7-1.7-4.4,0-6c1.7-1.7,4.4-1.7,6,0l12.9,12.9C271.2,39.4,271.2,42.1,269.5,43.8z M251,62.2c-1.7,1.7-4.4,1.7-6,0l-12.9-12.9c-1.7-1.7-1.7-4.4,0-6c1.7-1.7,4.4-1.7,6,0L251,56.2C252.7,57.9,252.7,60.6,251,62.2z"/></svg>
 <span>Same-Hero Diff</span>
+</button>
+<button id="tabInsightsBtn" type="button" role="tab" data-tab="insights" aria-selected="false"
+class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.8h12"/><path d="M3.2 10.2l3-3.2 2.5 2.1 3.9-4.7"/><path d="M10.4 4.4h2.2v2.2"/></svg>
+<span>Insights</span>
 </button>
 </div>
 <div class="flex items-center gap-2 shrink-0 min-w-0">
@@ -344,6 +349,147 @@ Reset to Full
 </div>
 </section>
 </main>
+<!-- =================================================================== -->
+<!-- VIEW 4: TOURNAMENT INSIGHTS (Trends, Auto-RMB, Win Rate & Mechanics)-->
+<!-- =================================================================== -->
+<main id="insightsView" class="hidden space-y-4 min-w-0">
+<!-- 4-Up Headline KPI Cards -->
+<section id="insKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 min-w-0"></section>
+<!-- Row 1 (50/50 equal height): Role APM Comparison + Auto-Repeat RMB -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Role Comparison</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">Do Supports Click Less?</h2>
+</div>
+<div id="insRoleArmGroup" class="inline-flex rounded-md surface-well p-0.5 text-xs whitespace-nowrap shrink-0"></div>
+</div>
+<div id="insRoleSub" class="text-xs text-[var(--muted-foreground)]"></div>
+<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col justify-between gap-3 min-w-0">
+<div id="insRoleWrap" class="flex-1 flex flex-col justify-between gap-2.5"></div>
+</div>
+<div id="insRoleTakeaway" class="surface-recessed rounded-md px-3 py-2 text-xs text-[var(--muted-foreground)] leading-snug"></div>
+</section>
+<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Settings Impact</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">Auto-Repeat Right Mouse (RMB)</h2>
+</div>
+<span id="insArmBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--warning)] font-semibold shrink-0"></span>
+</div>
+<div id="insArmWrap" class="flex-1 flex flex-col justify-between gap-3 min-w-0"></div>
+</section>
+</div>
+<!-- Row 2 (Full Width): Does Higher APM Win Games? Team Speed vs Win Rate -->
+<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Win-Rate Reality Check</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">Does Higher APM Win Games?</h2>
+</div>
+<div class="flex flex-wrap items-center gap-2 text-xs">
+<span id="insWinBadge" class="font-mono px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+<span>All 24 teams plotted by average APM vs tournament map win rate &middot; click any logo to inspect its roster</span>
+<span id="insWinPhaseNote" class="font-mono"></span>
+</div>
+<div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md p-2.5">
+<div id="insTeamScatterWrap" class="min-w-[640px]"></div>
+</div>
+<div id="insWinProofStrip" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 min-w-0"></div>
+</section>
+<!-- Row 3 (50/50 equal height): Hero Mechanical Impact + What Drives APM & Action DNA -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Hero Mechanical Lift</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">Which Heroes Spike or Slow APM?</h2>
+</div>
+<span id="insHeroBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
+</div>
+<div id="insHeroSub" class="text-xs text-[var(--muted-foreground)]"></div>
+<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col gap-2 min-w-0">
+<div id="insHeroAxis" class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)] pb-1.5 border-b ghost-divider"></div>
+<div id="insHeroLiftWrap" class="flex-1 flex flex-col justify-between gap-1.5"></div>
+</div>
+</section>
+<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Root Drivers &amp; Composition</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">What Actually Explains APM?</h2>
+</div>
+<span id="insDriverBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
+</div>
+<div class="flex-1 flex flex-col justify-between gap-3 min-w-0">
+<div class="surface-well rounded-md p-3.5 space-y-2.5 min-w-0">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<span class="font-bold text-sm text-[var(--foreground)]">Share of APM Variation Explained</span>
+<span class="text-[var(--muted-foreground)] font-mono">across all games</span>
+</div>
+<div id="insVarWrap" class="space-y-2"></div>
+</div>
+<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<span class="font-bold text-sm text-[var(--foreground)]">Action DNA by Role</span>
+<span class="text-[var(--muted-foreground)] font-mono">% of total orders</span>
+</div>
+<div id="insRoleDnaWrap" class="space-y-2"></div>
+</div>
+</div>
+</section>
+</div>
+<!-- Row 4 (50/50 equal height): Phase Evolution + Click Discipline Map -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Match Rhythm</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">How APM Evolves Across a Game</h2>
+</div>
+<button id="insPhaseResetBtn" type="button" class="hidden text-xs px-2 py-1 rounded surface-well text-[var(--primary)] font-semibold whitespace-nowrap">
+Reset to Full
+</button>
+</div>
+<div id="insPhaseLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"></div>
+<div class="surface-well rounded-md p-2.5 flex-1 flex items-center min-w-0 overflow-x-auto no-scrollbar">
+<div id="insPhaseChartWrap" class="w-full min-w-[380px]"></div>
+</div>
+<div class="surface-well rounded-md p-3 space-y-2 min-w-0">
+<div class="flex items-center justify-between gap-2 text-xs">
+<span class="font-bold text-[var(--foreground)]">Laning &rarr; Endgame Shift</span>
+<span class="font-mono text-[var(--muted-foreground)]">all 2,030 games</span>
+</div>
+<div id="insPhaseShiftWrap" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+</div>
+</section>
+<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="min-w-0">
+<div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Player Archetypes</div>
+<h2 class="text-base font-bold tracking-tight mt-0.5">Click Discipline Map</h2>
+</div>
+<span id="insDiscBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
+</div>
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+<span>Unique speed vs exact repeat share &middot; click any player dot to open Profile</span>
+<span class="inline-flex items-center gap-3 shrink-0">
+<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--warning);"></span><span class="font-semibold text-[var(--foreground)]">Auto-RMB</span></span>
+<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1);"></span><span class="font-semibold text-[var(--foreground)]">Manual</span></span>
+</span>
+</div>
+<div class="surface-well rounded-md p-2.5 flex-1 flex items-center min-w-0 overflow-x-auto no-scrollbar">
+<div id="insDiscWrap" class="w-full min-w-[380px]"></div>
+</div>
+<div id="insDiscTakeaway" class="surface-recessed rounded-md px-3 py-2 text-xs text-[var(--muted-foreground)] leading-snug"></div>
+</section>
+</div>
+</main>
 </div>
 <!-- Shared Tooltip -->
 <div id="tooltip" class="fixed z-50 pointer-events-none hidden tooltip-card rounded-md px-3 py-2 text-xs max-w-xs leading-snug"></div>
@@ -501,7 +647,7 @@ const ZONE_DEFS_REP = [
 { label: 'Spam',     range: '80+',   col: 'var(--error)',            op: 0.92 }
 ];
 const state = {
-activeTab: 'all',     // 'all' | 'profile' | 'diff'
+activeTab: 'all',     // 'all' | 'profile' | 'diff' | 'insights'
 // Global filters (CONTINUE 33 permanently excluded!)
 mode: 'all',          // 'all' | 'unique' | 'repeated'
 alive: true,
@@ -532,7 +678,9 @@ scopeA: 'avg',        // 'avg' | concrete game id
 scopeB: 'avg',        // 'avg' | concrete game id
 diffPopOpen: null,    // null | 'a' | 'b'
 diffScopePopOpen: null, // null | 'a' | 'b'
-diffPopSearch: ''
+diffPopSearch: '',
+// Insights tab state
+insRoleArm: 'all'     // 'all' | 'on' | 'off'
 };
 const CHEV_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M4.5 6.25L8 9.75l3.5-3.5"/></svg>';
 // -------------------------------------------------------------------------
@@ -1071,7 +1219,7 @@ bindStaticTips(gpEl);
 }
 function renderTopNav() {
 const tab = state.activeTab;
-for (const [id, key] of [['tabAllBtn','all'], ['tabProfileBtn','profile'], ['tabDiffBtn','diff']]) {
+for (const [id, key] of [['tabAllBtn','all'], ['tabProfileBtn','profile'], ['tabDiffBtn','diff'], ['tabInsightsBtn','insights']]) {
 const btn = document.getElementById(id);
 const on = tab === key;
 btn.setAttribute('aria-selected', String(on));
@@ -1080,13 +1228,16 @@ btn.className = `${on ? 'nav-tab-active' : 'nav-tab-idle'} px-3 py-1.5 rounded t
 document.getElementById('allView').classList.toggle('hidden', tab !== 'all');
 document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');
 document.getElementById('diffView').classList.toggle('hidden', tab !== 'diff');
+document.getElementById('insightsView').classList.toggle('hidden', tab !== 'insights');
 const pill = document.getElementById('hudContextPill');
 if (tab === 'all') {
-pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-panel">${DATA.profiles.length} pros &middot; ${DATA.games.length} games</span>`;
+pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-panel">${DATA.profiles.length} pros &middot; ${DATA.games.length.toLocaleString()} games</span>`;
 } else if (tab === 'profile') {
 const ctx = currentProfileContext();
 const scopeTxt = ctx.isConcrete ? ctx.activeEntry.hero : `${ctx.prof.gids.length}-game avg`;
 pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-panel">${teamImg(ctx.prof.tm, 'w-4 h-4 object-contain team-logo-img')}<strong class="font-sans" style="color:${COL_A};">${esc(ctx.prof.pl)}</strong><span>&middot; ${esc(scopeTxt)}</span></span>`;
+} else if (tab === 'insights') {
+pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-panel">${DATA.meta.matches} matches &middot; ${PHASE_LABELS[state.phaseIdx]}</span>`;
 } else {
 const g = currentGroup();
 const [a, b] = pairEntries();
@@ -1163,7 +1314,7 @@ ${onAvg !== null ? `Auto ${onAvg.toFixed(0)} APM` : 'Auto —'} &bull; ${offAvg 
 const cols = [
 { k: null,     lbl: '#',         align: 'left',  tip: null },
 { k: 'pl',     lbl: 'Player',    align: 'left',  tip: 'Sort alphabetically by player name' },
-{ k: 'games',  lbl: 'Games',     align: 'right', tip: 'Number of parsed DL30 matches for this player' },
+{ k: 'games',  lbl: 'Games (W–L)', align: 'right', tip: 'Total parsed DL30 matches and Win–Loss record for this player' },
 { k: 'apm',    lbl: state.mode === 'all' ? 'APM' : state.mode === 'unique' ? 'Unique APM' : 'Repeat APM', align: 'right', tip: 'Active metric APM for selected mode &amp; phase' },
 { k: 'uniq',   lbl: 'Unique/min',  align: 'right', tip: 'Non-repeated actions per minute' },
 { k: 'rep',    lbl: 'Repeat/min',  align: 'right', tip: 'Exact back-to-back repeated orders per minute' },
@@ -1216,7 +1367,13 @@ ${teamImg(r.tm, 'w-7 h-7 object-contain shrink-0 team-logo-img')}
 </div>
 </td>
 <td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">
-<strong class="text-[var(--foreground)]">${r.games}</strong> <span class="opacity-80">(${r.wins}–${r.losses})</span>
+<span class="inline-grid items-baseline justify-end" style="grid-template-columns: 2.4ch 0.55rem 2.2ch 0.85ch 2.2ch;">
+<strong class="text-right text-[var(--foreground)]">${r.games}</strong>
+<span></span>
+<span class="text-right opacity-85">${r.wins}</span>
+<span class="text-center opacity-55">&ndash;</span>
+<span class="text-left opacity-85">${r.losses}</span>
+</span>
 </td>
 <td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
 <div class="inline-flex items-center justify-end gap-2 w-28">
@@ -1241,6 +1398,7 @@ ${r.arm ? 'ON' : 'OFF'}
 `;
 }).join('');
 bindArmTipsMap(tbody, armMap);
+syncUrlFromState();
 }
 // =========================================================================
 // TAB 2: PLAYER PROFILE RENDERERS
@@ -1445,8 +1603,8 @@ subRowHtml = `
 `;
 const heroCounts = new Map();
 for (const gm of ctx.games) {
-  if (!heroCounts.has(gm.hero)) heroCounts.set(gm.hero, { hero: gm.hero, count: 0, latest: gm });
-  heroCounts.get(gm.hero).count++;
+if (!heroCounts.has(gm.hero)) heroCounts.set(gm.hero, { hero: gm.hero, count: 0, latest: gm });
+heroCounts.get(gm.hero).count++;
 }
 const topHeroes = Array.from(heroCounts.values()).sort((x, y) => y.count - x.count);
 const shownH = topHeroes.slice(0, 8);
@@ -2839,6 +2997,1310 @@ ${barRow(b, rawB, COL_B)}
 <div class="surface-recessed rounded-md p-3 text-xs leading-relaxed text-[var(--foreground)]">${takeaway}</div>
 `;
 }
+// =========================================================================
+// TAB 4: TOURNAMENT INSIGHTS RENDERERS
+// =========================================================================
+const POS_COLORS = {
+1: 'var(--chart-1)',
+2: 'var(--warning)',
+3: 'var(--error)',
+4: 'var(--chart-4)',
+5: 'var(--chart-2)'
+};
+const CAT_DNA_COLORS = ['var(--chart-1)', 'var(--error)', 'var(--chart-4)', 'var(--warning)', 'var(--chart-2)'];
+const insCache = new Map();
+
+function insPercentile(sorted, p) {
+if (!sorted.length) return 0;
+const idx = (sorted.length - 1) * p;
+const lo = Math.floor(idx), hi = Math.ceil(idx);
+if (lo === hi) return sorted[lo];
+return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+}
+function insMean(arr) {
+return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+}
+function insPearson(xs, ys) {
+const n = xs.length;
+if (n < 2) return 0;
+const mx = insMean(xs), my = insMean(ys);
+let num = 0, dx2 = 0, dy2 = 0;
+for (let i = 0; i < n; i++) {
+const dx = xs[i] - mx, dy = ys[i] - my;
+num += dx * dy; dx2 += dx * dx; dy2 += dy * dy;
+}
+const den = Math.sqrt(dx2 * dy2);
+return den > 0 ? num / den : 0;
+}
+function computeInsightsData() {
+const key = `${state.phaseIdx}|${state.mode}|${state.alive ? 1 : 0}`;
+if (insCache.has(key)) return insCache.get(key);
+
+const phIdx = state.phaseIdx;
+const validGames = [];
+for (const g of DATA.games) {
+const s = getPhaseStats(g, phIdx);
+const denom = state.alive ? s.aDur : s.dur;
+if (denom <= 0) continue;
+const cats = getCatApms(g, phIdx);
+const atk = getAtkSubApms(g, phIdx);
+validGames.push({ g, s, cats, atk, denom, armOn: g.arm[0] === 1 });
+}
+
+// Player-level summary (pooled across games for active filters)
+const playerArmMap = new Map();
+const playerRows = [];
+for (const prof of DATA.profiles) {
+const pooled = getPooledProfileEntry(prof);
+const s = getPhaseStats(pooled, phIdx);
+const denom = state.alive ? s.aDur : s.dur;
+const armOn = pooled.arm[0] === 1;
+playerArmMap.set(prof.pl, armOn);
+if (denom > 0) {
+playerRows.push({
+prof, pooled, s, armOn,
+pl: prof.pl, tm: prof.tm, pos: prof.pos,
+games: prof.gids.length, wins: pooled.wins, losses: pooled.losses
+});
+}
+}
+const plOnCount = DATA.profiles.filter(p => playerArmMap.get(p.pl)).length;
+const plTotCount = DATA.profiles.length;
+
+// 1. Role stats across All / Auto-RMB / Manual
+function buildRoleStats(armFilter) {
+const out = [];
+for (let pos = 1; pos <= 5; pos++) {
+const grp = validGames.filter(x => x.g.pos === pos && (armFilter === 'all' || (armFilter === 'on' ? x.armOn : !x.armOn)));
+const apms = grp.map(x => x.s.apm).sort((a, b) => a - b);
+const mean = insMean(apms);
+const p25 = insPercentile(apms, 0.25);
+const med = insPercentile(apms, 0.50);
+const p75 = insPercentile(apms, 0.75);
+const uniqMean = insMean(grp.map(x => x.s.uniqApm));
+const repMean = insMean(grp.map(x => x.s.repApm));
+const repPct = insMean(grp.map(x => x.s.repPct));
+let am = 0, at = 0;
+for (const x of grp) { am += x.atk.atkMove; at += x.atk.atkTarget; }
+const aClick = (am + at) > 0 ? (am / (am + at)) * 100 : 0;
+const posProfs = DATA.profiles.filter(p => p.pos === pos);
+const posArmOn = posProfs.filter(p => playerArmMap.get(p.pl)).length;
+out.push({
+pos, nGames: grp.length, mean, p25, med, p75, uniqMean, repMean, repPct, aClick,
+posPros: posProfs.length, posArmOn, armPct: posProfs.length ? (posArmOn / posProfs.length) * 100 : 0
+});
+}
+return out;
+}
+const roleStats = {
+all: buildRoleStats('all'),
+on: buildRoleStats('on'),
+off: buildRoleStats('off')
+};
+
+// 2. Auto-RMB category comparison (duration-weighted across games for exact additive sums)
+function catBreakdownForArm(armVal) {
+const grp = validGames.filter(x => (armVal === 1 ? x.armOn : !x.armOn));
+const sums = [0, 0, 0, 0, 0];
+let durSum = 0, totOrd = 0, uniqOrd = 0;
+const idxs = phIdx === 0 ? [0, 1, 2, 3] : [phIdx - 1];
+for (const { g } of grp) {
+for (const i of idxs) {
+const d = state.alive ? g.ph[i][5] : g.ph[i][4];
+if (d <= 0) continue;
+durSum += d;
+totOrd += state.alive ? g.ph[i][2] : g.ph[i][0];
+uniqOrd += state.alive ? g.ph[i][3] : g.ph[i][1];
+const [cAll, cUniq] = (state.alive && g.catsA && g.catsA[i]) ? g.catsA[i] : g.cats[i];
+for (let k = 0; k < 5; k++) {
+const v = state.mode === 'all' ? cAll[k] : state.mode === 'unique' ? cUniq[k] : Math.max(0, cAll[k] - cUniq[k]);
+sums[k] += v;
+}
+}
+}
+const catApms = sums.map(v => durSum > 0 ? (v * 60) / durSum : 0);
+const totalApm = catApms.reduce((a, b) => a + b, 0);
+const repPct = totOrd > 0 ? ((totOrd - uniqOrd) / totOrd) * 100 : 0;
+return { nGames: grp.length, catApms, totalApm, repPct };
+}
+const armOnStats = catBreakdownForArm(1);
+const armOffStats = catBreakdownForArm(0);
+
+// 3. Win-Rate Reality Check (match level, role level, within-player, 24 teams)
+const byMid = new Map();
+for (const x of validGames) {
+if (!byMid.has(x.g.mid)) byMid.set(x.g.mid, []);
+byMid.get(x.g.mid).push(x);
+}
+let fastTeamWins = 0, teamMaps = 0;
+let fastRoleWins = 0, roleMatchups = 0;
+const teamAgg = new Map();
+for (const [, mg] of byMid) {
+const wSide = mg.filter(x => x.g.w);
+const lSide = mg.filter(x => !x.g.w);
+if (wSide.length === 5 && lSide.length === 5) {
+teamMaps++;
+if (insMean(wSide.map(x => x.s.apm)) > insMean(lSide.map(x => x.s.apm))) fastTeamWins++;
+}
+for (let pos = 1; pos <= 5; pos++) {
+const pair = mg.filter(x => x.g.pos === pos);
+if (pair.length === 2 && pair[0].g.w !== pair[1].g.w) {
+roleMatchups++;
+const w = pair[0].g.w ? pair[0] : pair[1];
+const l = pair[0].g.w ? pair[1] : pair[0];
+if (w.s.apm > l.s.apm) fastRoleWins++;
+}
+}
+const byTm = new Map();
+for (const x of mg) {
+if (!byTm.has(x.g.tm)) byTm.set(x.g.tm, []);
+byTm.get(x.g.tm).push(x);
+}
+for (const [tm, tg] of byTm) {
+if (!teamAgg.has(tm)) teamAgg.set(tm, { tm, apms: [], wins: 0, maps: 0 });
+const rec = teamAgg.get(tm);
+rec.apms.push(insMean(tg.map(x => x.s.apm)));
+rec.maps++;
+if (tg[0].g.w) rec.wins++;
+}
+}
+// Map full tournament W/L per team so Endgame phase doesn't drop short maps from team WR
+const fullTeamWL = new Map();
+const seenTmMid = new Set();
+for (const g of DATA.games) {
+const k = `${g.tm}|${g.mid}`;
+if (seenTmMid.has(k)) continue;
+seenTmMid.add(k);
+if (!fullTeamWL.has(g.tm)) fullTeamWL.set(g.tm, { wins: 0, maps: 0 });
+const r = fullTeamWL.get(g.tm);
+r.maps++;
+if (g.w) r.wins++;
+}
+const teamRows = Array.from(teamAgg.values()).map(r => {
+const wl = fullTeamWL.get(r.tm) || { wins: r.wins, maps: r.maps };
+const roster = playerRows.filter(p => p.tm === r.tm).sort((a, b) => a.pos - b.pos);
+const armOnCnt = roster.filter(p => p.armOn).length;
+return {
+tm: r.tm,
+apm: insMean(r.apms),
+wins: wl.wins,
+losses: wl.maps - wl.wins,
+maps: wl.maps,
+wr: wl.maps > 0 ? (wl.wins / wl.maps) * 100 : 0,
+armOnCnt,
+rosterSize: roster.length,
+roster
+};
+}).sort((a, b) => b.wr - a.wr);
+const teamCorr = insPearson(teamRows.map(t => t.apm), teamRows.map(t => t.wr));
+
+// Within-player Win minus Loss APM
+const wlDeltas = [];
+for (const prof of DATA.profiles) {
+const wg = [], lg = [];
+for (const gid of prof.gids) {
+const g = DATA.games[gid];
+const s = getPhaseStats(g, phIdx);
+const d = state.alive ? s.aDur : s.dur;
+if (d <= 0) continue;
+if (g.w) wg.push(s.apm);
+else lg.push(s.apm);
+}
+if (wg.length && lg.length) wlDeltas.push(insMean(wg) - insMean(lg));
+}
+wlDeltas.sort((a, b) => a - b);
+const withinWinDelta = insMean(wlDeltas);
+const withinWinMed = insPercentile(wlDeltas, 0.5);
+
+// 4. Hero Mechanical Lift (within-player delta vs player's own avg, min 12 games)
+const plAvgApm = new Map();
+const plGameCount = new Map();
+for (const prof of DATA.profiles) {
+const vs = [];
+for (const gid of prof.gids) {
+const s = getPhaseStats(DATA.games[gid], phIdx);
+if ((state.alive ? s.aDur : s.dur) > 0) vs.push(s.apm);
+}
+if (vs.length) {
+plAvgApm.set(prof.pl, insMean(vs));
+plGameCount.set(prof.pl, vs.length);
+}
+}
+const heroMap = new Map();
+for (const { g, s } of validGames) {
+if ((plGameCount.get(g.pl) || 0) < 3) continue;
+const base = plAvgApm.get(g.pl);
+if (base === undefined) continue;
+if (!heroMap.has(g.hero)) heroMap.set(g.hero, { hero: g.hero, deltas: [], apms: [], players: new Map() });
+const h = heroMap.get(g.hero);
+const dlt = s.apm - base;
+h.deltas.push(dlt);
+h.apms.push(s.apm);
+h.players.set(g.pl, (h.players.get(g.pl) || 0) + 1);
+}
+const minHeroGames = phIdx === 4 ? 8 : 12;
+const heroLiftAll = Array.from(heroMap.values())
+.filter(h => h.deltas.length >= minHeroGames)
+.map(h => {
+const topPros = Array.from(h.players.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([pl, c]) => `${pl} (${c})`);
+const grpMatch = HERO_GROUPS.filter(cg => cg.hero === h.hero).sort((a, b) => b.players.length - a.players.length)[0];
+return {
+hero: h.hero,
+lift: insMean(h.deltas),
+rawApm: insMean(h.apms),
+n: h.deltas.length,
+topPros,
+groupKey: grpMatch ? grpMatch.k : null
+};
+})
+.sort((a, b) => b.lift - a.lift);
+
+// 5. Variance Explained (R^2 across all valid games)
+const yAll = validGames.map(x => x.s.apm);
+const yMean = insMean(yAll);
+const sst = yAll.reduce((a, v) => a + (v - yMean) ** 2, 0);
+function calcR2(keyFn) {
+if (sst <= 0) return 0;
+const grp = new Map();
+for (let i = 0; i < validGames.length; i++) {
+const k = keyFn(validGames[i]);
+if (!grp.has(k)) grp.set(k, []);
+grp.get(k).push(yAll[i]);
+}
+let ssb = 0;
+for (const vs of grp.values()) {
+const m = insMean(vs);
+ssb += vs.length * (m - yMean) ** 2;
+}
+return (ssb / sst) * 100;
+}
+const drivers = [
+{ key: 'player', lbl: 'Player Identity',   r2: calcR2(x => x.g.pl),   col: 'var(--chart-1)', tip: 'Individual player clicking habits & muscle memory — the same pro clicks at nearly the same pace regardless of game state.' },
+{ key: 'arm',    lbl: 'Auto-RMB Setting',  r2: calcR2(x => x.armOn),  col: 'var(--warning)', tip: 'Whether Auto-Repeat Right Mouse is enabled or OFF — a single client setting explains over half of all APM variance.' },
+{ key: 'hero',   lbl: 'Hero Pick',         r2: calcR2(x => x.g.hero), col: 'var(--chart-2)', tip: 'Hero kit demands (micro, spell cycling, attack animations like Invoker & Kez vs Monkey King & Enigma).' },
+{ key: 'team',   lbl: 'Team Roster',       r2: calcR2(x => x.g.tm),   col: 'var(--chart-4)', tip: 'Mostly reflects which players & Auto-RMB settings happen to sit on each roster.' },
+{ key: 'role',   lbl: 'Role (Pos 1–5)',    r2: calcR2(x => x.g.pos),  col: 'var(--error)',   tip: 'Position alone explains surprisingly little variance compared to individual player habits and Auto-RMB.' },
+{ key: 'win',    lbl: 'Win / Loss Result', r2: calcR2(x => x.g.w),    col: 'var(--muted-foreground)', tip: 'Match outcome explains virtually zero APM variance — fast and slow players win at the same rate.' }
+];
+
+// 6. Action DNA by Role (% of orders per category for active phase & mode)
+const roleDna = [];
+const idxsDna = phIdx === 0 ? [0, 1, 2, 3] : [phIdx - 1];
+for (let pos = 1; pos <= 5; pos++) {
+const sums = [0, 0, 0, 0, 0];
+let durSum = 0, am = 0, at = 0;
+for (const { g } of validGames) {
+if (g.pos !== pos) continue;
+for (const i of idxsDna) {
+const d = state.alive ? g.ph[i][5] : g.ph[i][4];
+if (d <= 0) continue;
+durSum += d;
+const [cAll, cUniq] = (state.alive && g.catsA && g.catsA[i]) ? g.catsA[i] : g.cats[i];
+for (let k = 0; k < 5; k++) {
+const v = state.mode === 'all' ? cAll[k] : state.mode === 'unique' ? cUniq[k] : Math.max(0, cAll[k] - cUniq[k]);
+sums[k] += v;
+}
+const [amA, amU, atA, atU] = (state.alive && g.atkA && g.atkA[i]) ? g.atkA[i] : g.atk[i];
+am += state.mode === 'all' ? amA : state.mode === 'unique' ? amU : Math.max(0, amA - amU);
+at += state.mode === 'all' ? atA : state.mode === 'unique' ? atU : Math.max(0, atA - atU);
+}
+}
+const tot = sums.reduce((a, b) => a + b, 0);
+const pcts = sums.map(v => tot > 0 ? (v / tot) * 100 : 0);
+const apms = sums.map(v => durSum > 0 ? (v * 60) / durSum : 0);
+const aClick = (am + at) > 0 ? (am / (am + at)) * 100 : 0;
+roleDna.push({ pos, pcts, apms, aClick });
+}
+
+// 7. Phase Evolution across all 4 phases (always shows all 4 phases so trajectory is visible!)
+const phaseEvo = { all: [], byRole: { 1: [], 2: [], 3: [], 4: [], 5: [] }, counts: [] };
+for (let p = 1; p <= 4; p++) {
+const allVals = [];
+const byPos = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+for (const g of DATA.games) {
+const s = getPhaseStats(g, p);
+if ((state.alive ? s.aDur : s.dur) <= 0) continue;
+allVals.push(s.apm);
+byPos[g.pos].push(s.apm);
+}
+phaseEvo.all.push(insMean(allVals));
+phaseEvo.counts.push(allVals.length);
+for (let pos = 1; pos <= 5; pos++) phaseEvo.byRole[pos].push(insMean(byPos[pos]));
+}
+
+const result = {
+validCount: validGames.length,
+plOnCount, plTotCount,
+roleStats, armOnStats, armOffStats,
+fastTeamWins, teamMaps, fastRoleWins, roleMatchups,
+withinWinDelta, withinWinMed, withinWinN: wlDeltas.length,
+teamRows, teamCorr,
+heroLiftAll, minHeroGames,
+drivers, roleDna, phaseEvo, playerRows
+};
+insCache.set(key, result);
+return result;
+}
+
+function renderInsights() {
+const ins = computeInsightsData();
+const phName = PHASE_LABELS[state.phaseIdx];
+const modeLbl = state.mode === 'all' ? 'All Actions' : state.mode === 'unique' ? 'No Repeats' : 'Repeats Only';
+
+// ---- 0. 4-Up Headline KPI Cards ----
+const allRoles = ins.roleStats.all;
+const fastestRole = [...allRoles].sort((a, b) => b.mean - a.mean)[0];
+const pos5Role = allRoles[4];
+const pos1Role = allRoles[0];
+const posGap = pos5Role.mean - fastestRole.mean;
+const armPct = ins.plTotCount ? Math.round((ins.plOnCount / ins.plTotCount) * 100) : 0;
+const armLiftPct = ins.armOffStats.totalApm > 0 ? ((ins.armOnStats.totalApm - ins.armOffStats.totalApm) / ins.armOffStats.totalApm) * 100 : 0;
+const fastWinPct = ins.teamMaps ? (ins.fastTeamWins / ins.teamMaps) * 100 : 0;
+const topDriver = ins.drivers[0];
+
+document.getElementById('insKpiStrip').innerHTML = `
+<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">Pos 5 vs Fastest Role</span>
+<span class="shrink-0 inline-flex items-center gap-1">${posIcon(5, 12)}<span>Pos 5</span></span>
+</div>
+<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none" style="color:${posGap < 0 ? 'var(--chart-4)' : 'var(--chart-2)'};">
+<span>${fmtDiff(posGap, 0)}</span><span class="text-xs font-normal text-[var(--muted-foreground)]">APM</span>
+</div>
+<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
+Pos 5 <strong>${pos5Role.mean.toFixed(0)}</strong> vs Pos ${fastestRole.pos} <strong>${fastestRole.mean.toFixed(0)}</strong> &bull; Pos 1 ${pos1Role.mean.toFixed(0)}
+</div>
+</div>
+<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">Auto-RMB Adoption</span>
+<span class="shrink-0 font-mono">${ins.plOnCount}/${ins.plTotCount} pros</span>
+</div>
+<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none text-[var(--warning)]">
+<span>${armPct}%</span><span class="text-xs font-normal text-[var(--muted-foreground)]">ON</span>
+</div>
+<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
+Auto <strong>${ins.armOnStats.totalApm.toFixed(0)}</strong> vs Manual <strong>${ins.armOffStats.totalApm.toFixed(0)}</strong> (${armLiftPct >= 0 ? '+' : ''}${armLiftPct.toFixed(0)}%)
+</div>
+</div>
+<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">Faster Team Win Rate</span>
+<span class="shrink-0 font-mono">${ins.fastTeamWins}/${ins.teamMaps}</span>
+</div>
+<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none text-[var(--foreground)]">
+<span>${fastWinPct.toFixed(1)}%</span><span class="text-xs font-normal text-[var(--muted-foreground)]">coin flip</span>
+</div>
+<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
+Team speed vs WR: <strong class="font-mono">r = ${ins.teamCorr >= 0 ? '+' : '−'}${Math.abs(ins.teamCorr).toFixed(2)}</strong>
+</div>
+</div>
+<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">#1 APM Driver</span>
+<span class="shrink-0 font-mono">R&sup2;</span>
+</div>
+<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none" style="color:${COL_A};">
+<span>${topDriver.r2.toFixed(0)}%</span><span class="text-xs font-normal text-[var(--muted-foreground)] font-sans truncate">Player Habit</span>
+</div>
+<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
+Auto-RMB ${ins.drivers[1].r2.toFixed(0)}% &bull; Hero ${ins.drivers[2].r2.toFixed(0)}% &bull; Role ${ins.drivers[4].r2.toFixed(0)}%
+</div>
+</div>
+`;
+
+// ---- 1. Row 1 Left: Do Supports Click Less? ----
+document.getElementById('insRoleArmGroup').innerHTML = [
+['all', 'All Pros'],
+['on', 'Auto-RMB'],
+['off', 'Manual']
+].map(([v, l]) => `
+<button type="button" data-ins-rolearm="${v}" aria-pressed="${state.insRoleArm === v}"
+class="seg-btn px-2 py-1 rounded font-semibold transition-colors">${l}</button>
+`).join('');
+
+const rList = ins.roleStats[state.insRoleArm];
+const rTotalGames = rList.reduce((a, r) => a + r.nGames, 0);
+const rOverallMean = rTotalGames > 0 ? rList.reduce((a, r) => a + r.mean * r.nGames, 0) / rTotalGames : 0;
+const rMaxScale = Math.max(60, ...rList.map(r => Math.max(r.mean, r.p75))) * 1.12;
+const armLabel = state.insRoleArm === 'all' ? 'All Pros' : state.insRoleArm === 'on' ? 'Auto-RMB ON only' : 'Manual clickers only';
+document.getElementById('insRoleSub').textContent =
+`${phName} · ${modeLbl} · ${armLabel} (${rTotalGames.toLocaleString()} games) · bar = avg, bracket = middle 50%`;
+
+const roleWrap = document.getElementById('insRoleWrap');
+roleWrap.innerHTML = rList.map(r => {
+const pm = POS_META[r.pos];
+const col = POS_COLORS[r.pos];
+const meanW = Math.min(100, (r.mean / rMaxScale) * 100);
+const p25X = Math.min(100, (r.p25 / rMaxScale) * 100);
+const p75X = Math.min(100, (r.p75 / rMaxScale) * 100);
+const medX = Math.min(100, (r.med / rMaxScale) * 100);
+const deltaAvg = r.mean - rOverallMean;
+const tipHtml = `<strong>${pm.short} ${pm.name}</strong> (${r.nGames} games)<br/>Avg: <strong>${r.mean.toFixed(1)} APM</strong> &bull; Median: <strong>${r.med.toFixed(1)}</strong><br/>Middle 50% range: <strong>${r.p25.toFixed(0)}–${r.p75.toFixed(0)} APM</strong><br/>Unique: ${r.uniqMean.toFixed(1)}/min &bull; Repeats: ${r.repPct.toFixed(1)}% &bull; A-Click: ${r.aClick.toFixed(0)}%<br/>Auto-RMB adoption: <strong>${r.posArmOn}/${r.posPros} pros (${r.armPct.toFixed(0)}%)</strong>`;
+return `
+<div class="space-y-1.5 cursor-help" data-tip-html="${esc(tipHtml)}">
+<div class="flex items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2 min-w-0">
+<span class="inline-flex items-center justify-center w-6 h-6 rounded surface-recessed shrink-0" style="color:${col};">${posIcon(r.pos, 15)}</span>
+<span class="font-bold text-[var(--foreground)] whitespace-nowrap">${pm.short}</span>
+<span class="text-[var(--muted-foreground)] truncate">${pm.name}</span>
+${state.insRoleArm === 'all' ? `<span class="hidden sm:inline-flex px-1.5 py-0.5 rounded surface-recessed font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${r.armPct.toFixed(0)}% Auto</span>` : ''}
+</div>
+<div class="flex items-baseline gap-2 font-mono tabular-nums shrink-0">
+<span class="text-sm font-extrabold text-[var(--foreground)]">${r.mean.toFixed(1)}</span>
+<span class="text-xs w-10 text-right font-semibold" style="color:${Math.abs(deltaAvg) < 2 ? 'var(--muted-foreground)' : deltaAvg > 0 ? 'var(--success)' : 'var(--chart-4)'};">${Math.abs(deltaAvg) < 0.5 ? '0' : fmtDiff(deltaAvg, 0)}</span>
+</div>
+</div>
+<div class="relative h-3.5 rounded-sm surface-recessed overflow-hidden">
+<div class="h-full rounded-sm transition-all" style="width:${meanW.toFixed(1)}%; background:${col}; opacity:0.32;"></div>
+<div class="absolute top-1 bottom-1 rounded-sm" style="left:${p25X.toFixed(1)}%; width:${Math.max(1, p75X - p25X).toFixed(1)}%; background:${col}; opacity:0.85;"></div>
+<div class="absolute top-0 bottom-0 w-0.5" style="left:${medX.toFixed(1)}%; background:var(--foreground);"></div>
+</div>
+</div>
+`;
+}).join('');
+bindStaticTips(roleWrap);
+
+const rTop = [...rList].sort((a, b) => b.mean - a.mean)[0];
+const rP5 = rList[4];
+const rP4 = rList[3];
+const rCoreAvg = insMean([rList[0].mean, rList[1].mean, rList[2].mean]);
+const rSupAvg = insMean([rP4.mean, rP5.mean]);
+const supPctGap = rCoreAvg > 0 ? ((rSupAvg - rCoreAvg) / rCoreAvg) * 100 : 0;
+let roleNote = '';
+if (state.insRoleArm === 'all') {
+roleNote = `<strong class="text-[var(--foreground)]">Pos 5 is lowest (${rP5.mean.toFixed(0)} APM)</strong>, while <strong class="text-[var(--foreground)]">Pos ${rTop.pos} leads (${rTop.mean.toFixed(0)})</strong> — partly because <strong>${rList[2].armPct.toFixed(0)}%</strong> of Pos 3 pros run Auto-RMB vs <strong>${rP5.armPct.toFixed(0)}%</strong> of Pos 5. Toggle <strong class="text-[var(--foreground)]">Auto-RMB</strong> or <strong class="text-[var(--foreground)]">Manual</strong> above to remove that setting bias.`;
+} else if (state.insRoleArm === 'on') {
+roleNote = `Controlling for <strong class="text-[var(--warning)]">Auto-RMB ON</strong>, supports (${rSupAvg.toFixed(0)} avg) are only <strong class="text-[var(--foreground)]">${Math.abs(supPctGap).toFixed(0)}% slower</strong> than cores (${rCoreAvg.toFixed(0)}) — Pos ${rTop.pos} (${rTop.mean.toFixed(0)}) edges out Pos 5 (${rP5.mean.toFixed(0)}).`;
+} else {
+roleNote = `Among <strong style="color:${COL_A};">Manual clickers</strong>, the gap widens sharply: Pos 4–5 (${rSupAvg.toFixed(0)} avg) click <strong class="text-[var(--foreground)]">${Math.abs(supPctGap).toFixed(0)}% less</strong> than cores (${rCoreAvg.toFixed(0)}), because without Auto-RMB supports issue far fewer idle movement orders.`;
+}
+document.getElementById('insRoleTakeaway').innerHTML = roleNote;
+
+// ---- 2. Row 1 Right: Auto-Repeat Right Mouse (RMB) ----
+document.getElementById('insArmBadge').textContent = `${armPct}% ON · ${ins.plOnCount}/${ins.plTotCount} pros`;
+const armDiff = ins.armOnStats.totalApm - ins.armOffStats.totalApm;
+const moveDiff = ins.armOnStats.catApms[0] - ins.armOffStats.catApms[0];
+const moveShareOfGap = Math.abs(armDiff) > 0.5 ? (moveDiff / armDiff) * 100 : 0;
+const maxCatVal = Math.max(10, ...ins.armOnStats.catApms, ...ins.armOffStats.catApms);
+const armHeading = state.mode === 'all'
+? `Where Does the ${fmtDiff(armDiff, 0)} APM Gap Come From?`
+: state.mode === 'unique'
+? `Even Without Exact Repeats: ${fmtDiff(armDiff, 0)} Unique/min`
+: `Exact Repeat Inflation: ${fmtDiff(armDiff, 0)} Repeat/min`;
+
+const armWrap = document.getElementById('insArmWrap');
+armWrap.innerHTML = `
+<div class="surface-well rounded-md p-3.5 space-y-3 min-w-0">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-2 text-xs">
+<span class="font-bold text-[var(--foreground)]">Pro Adoption Across All 120 Players</span>
+<span class="font-mono text-[var(--muted-foreground)]">${ins.plOnCount} Auto &bull; ${ins.plTotCount - ins.plOnCount} Manual</span>
+</div>
+<div class="h-5 rounded overflow-hidden flex font-mono text-[11px] font-bold">
+<div class="h-full flex items-center justify-center overflow-hidden whitespace-nowrap" style="width:${armPct}%; background:var(--warning); color:var(--primary-foreground);">
+${armPct}% Auto-RMB ON
+</div>
+<div class="h-full flex items-center justify-center overflow-hidden whitespace-nowrap" style="width:${100 - armPct}%; background:var(--chart-1); color:var(--primary-foreground);">
+${100 - armPct}%
+</div>
+</div>
+</div>
+<div class="grid grid-cols-5 gap-1.5 pt-1">
+${ins.roleStats.all.map(r => `
+<div class="surface-recessed rounded p-1.5 text-center space-y-1 cursor-help" data-tip-html="${esc(`<strong>${POS_META[r.pos].short} ${POS_META[r.pos].name}</strong><br/><strong>${r.posArmOn} of ${r.posPros} pros (${r.armPct.toFixed(0)}%)</strong> play with Auto-RMB ON.`)}">
+<div class="flex items-center justify-center gap-1 text-[11px] font-semibold text-[var(--muted-foreground)]">
+${posIcon(r.pos, 12)}<span>Pos ${r.pos}</span>
+</div>
+<div class="font-mono text-xs font-extrabold text-[var(--foreground)]">${r.armPct.toFixed(0)}%</div>
+<div class="h-1.5 rounded-sm overflow-hidden bg-[var(--content)]">
+<div class="h-full rounded-sm" style="width:${r.armPct.toFixed(0)}%; background:var(--warning);"></div>
+</div>
+</div>
+`).join('')}
+</div>
+</div>
+<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<span class="font-bold text-[var(--foreground)]">${armHeading}</span>
+<span class="inline-flex items-center gap-2.5 font-mono text-[11px] text-[var(--muted-foreground)]">
+<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm inline-block" style="background:var(--warning);"></span>Auto</span>
+<span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-sm inline-block" style="background:var(--chart-1);"></span>Manual</span>
+</span>
+</div>
+<div class="space-y-2">
+${DATA.cats.map((cat, k) => {
+const vOn = ins.armOnStats.catApms[k];
+const vOff = ins.armOffStats.catApms[k];
+const d = vOn - vOff;
+const wOn = Math.min(100, (vOn / maxCatVal) * 100);
+const wOff = Math.min(100, (vOff / maxCatVal) * 100);
+return `
+<div class="grid items-center gap-2 text-xs" style="grid-template-columns: 96px 1fr 116px;">
+<div class="flex items-center gap-1.5 min-w-0 text-[var(--foreground)] font-medium">
+<span class="text-[var(--muted-foreground)] shrink-0">${CAT_ICONS[k]}</span>
+<span class="truncate">${esc(cat)}</span>
+</div>
+<div class="space-y-1 min-w-0">
+<div class="h-1.5 rounded-sm surface-recessed overflow-hidden">
+<div class="h-full rounded-sm" style="width:${wOn.toFixed(1)}%; background:var(--warning); opacity:0.9;"></div>
+</div>
+<div class="h-1.5 rounded-sm surface-recessed overflow-hidden">
+<div class="h-full rounded-sm" style="width:${wOff.toFixed(1)}%; background:var(--chart-1); opacity:0.85;"></div>
+</div>
+</div>
+<div class="font-mono tabular-nums text-right whitespace-nowrap text-[11px]">
+<span class="text-[var(--muted-foreground)]">${vOn.toFixed(0)}/${vOff.toFixed(0)}</span>
+<strong class="ml-1" style="color:${Math.abs(d) < 1 ? 'var(--muted-foreground)' : d > 0 ? 'var(--warning)' : 'var(--chart-1)'};">${fmtDiff(d, 0)}</strong>
+</div>
+</div>
+`;
+}).join('')}
+</div>
+</div>
+<div class="surface-recessed rounded-md px-3 py-2 text-xs text-[var(--muted-foreground)] leading-snug">
+<strong class="text-[var(--foreground)]">Move orders drive ${Math.max(0, Math.min(100, moveShareOfGap)).toFixed(0)}% of the Auto-RMB gap</strong> (${ins.armOnStats.catApms[0].toFixed(0)} vs ${ins.armOffStats.catApms[0].toFixed(0)}/min). Cast (${ins.armOnStats.catApms[2].toFixed(1)} vs ${ins.armOffStats.catApms[2].toFixed(1)}) and Hold/Stop (${ins.armOnStats.catApms[3].toFixed(1)} vs ${ins.armOffStats.catApms[3].toFixed(1)}) are nearly identical.
+</div>
+`;
+bindStaticTips(armWrap);
+
+// ---- 3. Row 2 Full Width: Does Higher APM Win Games? ----
+document.getElementById('insWinBadge').textContent = `r = ${ins.teamCorr >= 0 ? '+' : '−'}${Math.abs(ins.teamCorr).toFixed(2)} · ${ins.teamRows.length} teams`;
+document.getElementById('insWinPhaseNote').textContent = `${phName} · ${modeLbl}`;
+
+const tRows = ins.teamRows;
+const scW = 900, scH = 300;
+const mL = 54, mR = 24, mT = 22, mB = 38;
+const pW = scW - mL - mR, pH = scH - mT - mB;
+const tApms = tRows.map(t => t.apm);
+const minX = Math.max(0, Math.floor((Math.min(...tApms) - 18) / 20) * 20);
+const maxX = Math.ceil((Math.max(...tApms) + 18) / 20) * 20;
+const xSpan = Math.max(40, maxX - minX);
+const sx = v => mL + ((v - minX) / xSpan) * pW;
+const sy = wr => mT + pH - (Math.max(0, Math.min(100, wr)) / 100) * pH;
+const avgTeamApm = insMean(tApms);
+
+// OLS regression line
+const mxT = avgTeamApm, myT = insMean(tRows.map(t => t.wr));
+let covT = 0, varXT = 0;
+for (const t of tRows) { covT += (t.apm - mxT) * (t.wr - myT); varXT += (t.apm - mxT) ** 2; }
+const slopeT = varXT > 0 ? covT / varXT : 0;
+const regY1 = Math.max(5, Math.min(95, myT + slopeT * (minX - mxT)));
+const regY2 = Math.max(5, Math.min(95, myT + slopeT * (maxX - mxT)));
+
+// Choose standout teams to label cleanly without overlap
+const labelTeamSet = new Set();
+if (tRows.length) {
+const byWr = [...tRows].sort((a, b) => b.wr - a.wr);
+const byApm = [...tRows].sort((a, b) => b.apm - a.apm);
+[byWr[0], byWr[1], byWr[byWr.length - 1], byWr[byWr.length - 2], byApm[0], byApm[byApm.length - 1]].forEach(t => { if (t) labelTeamSet.add(t.tm); });
+}
+
+const xTicks = [];
+const stepX = xSpan > 160 ? 40 : 20;
+for (let v = Math.ceil(minX / stepX) * stepX; v <= maxX; v += stepX) xTicks.push(v);
+const yTicks = [0, 20, 40, 50, 60, 80, 100];
+
+const placedBoxes = [];
+const logoNodes = tRows.map((t, i) => {
+const cx = sx(t.apm), cy = sy(t.wr);
+const ringCol = t.wr >= 50 ? 'var(--success)' : 'var(--muted-foreground)';
+const logoSrc = (ICONS.teams && ICONS.teams[t.tm]) || '';
+const mono = t.tm.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
+let lblSvg = '';
+if (labelTeamSet.has(t.tm)) {
+const shortTm = t.tm.replace(/^Team\s+/i, '').slice(0, 13);
+const wEst = shortTm.length * 6.5 + 10;
+const candidates = [
+{ x: cx + 18, y: cy + 4, anchor: 'start' },
+{ x: cx - 18, y: cy + 4, anchor: 'end' },
+{ x: cx, y: cy - 20, anchor: 'middle' },
+{ x: cx, y: cy + 28, anchor: 'middle' }
+];
+let chosen = candidates[0];
+for (const c of candidates) {
+const bx = c.anchor === 'start' ? c.x : c.anchor === 'end' ? c.x - wEst : c.x - wEst / 2;
+const by = c.y - 10;
+if (bx < mL + 2 || bx + wEst > scW - mR - 2 || by < mT + 2 || by + 14 > mT + pH - 2) continue;
+const hit = placedBoxes.some(b => !(bx + wEst + 3 < b.x || bx > b.x + b.w + 3 || by + 14 < b.y || by > b.y + b.h));
+if (!hit) { chosen = c; placedBoxes.push({ x: bx, y: by, w: wEst, h: 14 }); break; }
+}
+lblSvg = `<text x="${chosen.x.toFixed(1)}" y="${chosen.y.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="11" font-weight="700" fill="var(--foreground)" style="pointer-events:none;">${esc(shortTm)}</text>`;
+}
+return `
+<g data-ins-team="${esc(t.tm)}" data-ins-tidx="${i}" class="cursor-pointer">
+<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="var(--card)" stroke="${ringCol}" stroke-width="${t.wr >= 60 ? '2' : '1.4'}" stroke-opacity="${t.wr >= 50 ? '0.85' : '0.45'}"/>
+${logoSrc
+? `<image href="${logoSrc}" x="${(cx - 10).toFixed(1)}" y="${(cy - 10).toFixed(1)}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>`
+: `<text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--foreground)">${esc(mono)}</text>`}
+</g>
+${lblSvg}
+`;
+}).join('');
+
+const scatterHost = document.getElementById('insTeamScatterWrap');
+scatterHost.innerHTML = `
+<svg viewBox="0 0 ${scW} ${scH}" class="w-full h-auto block select-none" role="img" aria-label="Team average APM vs tournament map win rate">
+${yTicks.map(v => {
+const y = sy(v);
+const is50 = v === 50;
+return `
+<line x1="${mL}" y1="${y.toFixed(1)}" x2="${scW - mR}" y2="${y.toFixed(1)}"
+stroke="${is50 ? 'var(--foreground)' : 'var(--border)'}"
+stroke-opacity="${is50 ? '0.35' : '0.35'}"
+stroke-dasharray="${is50 ? '5 4' : '2 3'}" stroke-width="${is50 ? '1.3' : '1'}"/>
+<text x="${mL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace" fill="${is50 ? 'var(--foreground)' : 'var(--muted-foreground)'}" font-weight="${is50 ? '700' : '400'}">${v}%</text>
+`;
+}).join('')}
+${xTicks.map(v => {
+const x = sx(v);
+return `
+<line x1="${x.toFixed(1)}" y1="${mT}" x2="${x.toFixed(1)}" y2="${mT + pH}" stroke="var(--border)" stroke-opacity="0.28" stroke-dasharray="2 3"/>
+<text x="${x.toFixed(1)}" y="${scH - 16}" text-anchor="middle" font-size="10.5" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">${v}</text>
+`;
+}).join('')}
+<line x1="${sx(avgTeamApm).toFixed(1)}" y1="${mT}" x2="${sx(avgTeamApm).toFixed(1)}" y2="${mT + pH}" stroke="var(--muted-foreground)" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+<text x="${(sx(avgTeamApm) + 4).toFixed(1)}" y="${mT + 11}" font-size="10" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">Avg ${avgTeamApm.toFixed(0)} APM</text>
+<line x1="${sx(minX).toFixed(1)}" y1="${sy(regY1).toFixed(1)}" x2="${sx(maxX).toFixed(1)}" y2="${sy(regY2).toFixed(1)}"
+stroke="var(--chart-4)" stroke-width="2" stroke-opacity="0.55" stroke-dasharray="6 4"/>
+<text x="${scW - mR}" y="${mT + 11}" text-anchor="end" font-size="10" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">50% WR line &bull; dashed trend r = ${ins.teamCorr >= 0 ? '+' : '−'}${Math.abs(ins.teamCorr).toFixed(2)}</text>
+<text x="${mL + pW / 2}" y="${scH - 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--muted-foreground)">Team Average APM (${phName}) &rarr;</text>
+<text x="14" y="${mT + pH / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--muted-foreground)" transform="rotate(-90 14 ${mT + pH / 2})">Map Win Rate</text>
+${logoNodes}
+</svg>
+`;
+scatterHost.querySelectorAll('[data-ins-tidx]').forEach(el => {
+const t = tRows[Number(el.dataset.insTidx)];
+if (!t) return;
+const rosterHtml = t.roster.map(p => `<div class="flex items-center justify-between gap-3"><span>Pos ${p.pos} <strong>${esc(p.pl)}</strong></span><span class="font-mono">${p.s.apm.toFixed(0)} APM${p.armOn ? ' · Auto' : ''}</span></div>`).join('');
+const tip = `
+<div class="flex items-center gap-2 mb-1.5">
+${teamImg(t.tm, 'w-5 h-5 object-contain team-logo-img')}
+<strong class="text-[var(--foreground)]">${esc(t.tm)}</strong>
+<span class="ml-auto font-mono font-bold ${t.wr >= 50 ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${t.wins}W–${t.losses}L (${t.wr.toFixed(0)}%)</span>
+</div>
+<div class="font-mono text-[11px] text-[var(--muted-foreground)] mb-1.5">Team Avg: <strong class="text-[var(--foreground)]">${t.apm.toFixed(1)} APM</strong> &bull; Auto-RMB: ${t.armOnCnt}/${t.rosterSize}</div>
+<div class="space-y-0.5 text-[11px] border-t ghost-divider pt-1">${rosterHtml}</div>
+<div class="mt-1.5 text-[10px] text-[var(--primary)]">Click logo to inspect roster in Profile &rarr;</div>
+`;
+el.addEventListener('mouseenter', ev => showTip(ev, tip));
+el.addEventListener('mousemove', moveTip);
+el.addEventListener('mouseleave', hideTip);
+});
+
+const roleWinPct = ins.roleMatchups ? (ins.fastRoleWins / ins.roleMatchups) * 100 : 0;
+document.getElementById('insWinProofStrip').innerHTML = `
+<div class="surface-recessed rounded-md p-3 space-y-1.5 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs font-sans">
+<span class="font-semibold text-[var(--foreground)]">Faster Team Wins</span>
+<span class="font-mono text-[var(--muted-foreground)]">${ins.fastTeamWins} / ${ins.teamMaps} maps</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-lg font-extrabold text-[var(--foreground)]">${fastWinPct.toFixed(1)}%</span>
+<span class="text-xs font-sans text-[var(--muted-foreground)]">virtually 50/50</span>
+</div>
+<div class="relative h-2 rounded-sm surface-well overflow-hidden">
+<div class="h-full rounded-sm" style="width:${fastWinPct.toFixed(1)}%; background:${COL_A}; opacity:0.75;"></div>
+<div class="absolute top-0 bottom-0 w-0.5 left-1/2 bg-[var(--foreground)] opacity-60"></div>
+</div>
+</div>
+<div class="surface-recessed rounded-md p-3 space-y-1.5 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs font-sans">
+<span class="font-semibold text-[var(--foreground)]">Faster Same-Role Opponent</span>
+<span class="font-mono text-[var(--muted-foreground)]">${ins.fastRoleWins} / ${ins.roleMatchups}</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-lg font-extrabold text-[var(--foreground)]">${roleWinPct.toFixed(1)}%</span>
+<span class="text-xs font-sans text-[var(--muted-foreground)]">same-pos head-to-head</span>
+</div>
+<div class="relative h-2 rounded-sm surface-well overflow-hidden">
+<div class="h-full rounded-sm" style="width:${roleWinPct.toFixed(1)}%; background:var(--chart-4); opacity:0.75;"></div>
+<div class="absolute top-0 bottom-0 w-0.5 left-1/2 bg-[var(--foreground)] opacity-60"></div>
+</div>
+</div>
+<div class="surface-recessed rounded-md p-3 space-y-1.5 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-2 text-xs font-sans">
+<span class="font-semibold text-[var(--foreground)]">Same Player: Win vs Loss</span>
+<span class="font-mono text-[var(--muted-foreground)]">${ins.withinWinN} pros</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="text-lg font-extrabold" style="color:${Math.abs(ins.withinWinDelta) < 4 ? 'var(--foreground)' : ins.withinWinDelta > 0 ? 'var(--success)' : 'var(--chart-4)'};">${fmtDiff(ins.withinWinDelta, 1)} APM</span>
+<span class="text-xs font-sans text-[var(--muted-foreground)]">median ${fmtDiff(ins.withinWinMed, 1)}</span>
+</div>
+<div class="text-xs font-sans text-[var(--muted-foreground)] truncate">
+Winning games don&rsquo;t meaningfully speed up a pro&rsquo;s clicks
+</div>
+</div>
+`;
+
+// ---- 4. Row 3 Left: Hero Mechanical Lift ----
+const topHeroes = ins.heroLiftAll.slice(0, 6);
+const botHeroes = ins.heroLiftAll.slice(-6);
+const heroRows = [...topHeroes, ...botHeroes];
+const maxAbsLift = Math.max(15, ...heroRows.map(h => Math.abs(h.lift)));
+document.getElementById('insHeroBadge').textContent = `Top 6 & Bottom 6 · ≥${ins.minHeroGames}g`;
+document.getElementById('insHeroSub').textContent =
+`APM change vs each player's own average (removes player & Auto-RMB bias) · click any hero to compare in Same-Hero Diff`;
+document.getElementById('insHeroAxis').innerHTML = `
+<span>Hero</span>
+<span class="inline-flex items-center gap-4">
+<span style="color:var(--chart-4);">&larr; Slower than player avg</span>
+<span>0</span>
+<span style="color:var(--success);">Faster &rarr;</span>
+</span>
+`;
+const heroLiftWrap = document.getElementById('insHeroLiftWrap');
+heroLiftWrap.innerHTML = heroRows.map((h, idx) => {
+const pctW = Math.min(50, (Math.abs(h.lift) / maxAbsLift) * 50);
+const pos = h.lift >= 0;
+const barCol = pos ? 'var(--success)' : 'var(--chart-4)';
+const barStyle = pos
+? `left:50%; width:${pctW.toFixed(1)}%; background:${barCol};`
+: `left:${(50 - pctW).toFixed(1)}%; width:${pctW.toFixed(1)}%; background:${barCol};`;
+const tip = `<strong>${esc(h.hero)}</strong> (${h.n} games)<br/>Within-player APM lift: <strong>${fmtDiff(h.lift, 1)} APM</strong><br/>Raw average APM: <strong>${h.rawApm.toFixed(1)}</strong><br/>Most played by: ${esc(h.topPros.join(', '))}${h.groupKey ? '<br/><span class="text-[var(--primary)]">Click to open Same-Hero Diff &rarr;</span>' : ''}`;
+const sep = idx === 6 ? `<div class="border-t ghost-divider my-1"></div>` : '';
+return `
+${sep}
+<button type="button" ${h.groupKey ? `data-ins-hero="${esc(h.groupKey)}"` : ''} data-tip-html="${esc(tip)}"
+class="w-full grid items-center gap-2 text-xs text-left rounded px-1 py-0.5 transition-colors ${h.groupKey ? 'hover:bg-[var(--card)] cursor-pointer' : 'cursor-help'}"
+style="grid-template-columns: 146px 1fr 54px;">
+<div class="flex items-center gap-2 min-w-0">
+${heroImg(h.hero, 'w-8 h-5 rounded-sm object-cover shrink-0')}
+<span class="font-semibold text-[var(--foreground)] truncate">${esc(h.hero)}</span>
+<span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0">${h.n}g</span>
+</div>
+<div class="relative h-3 rounded-sm surface-recessed overflow-hidden">
+<div class="absolute top-0 bottom-0 left-1/2 w-px bg-[var(--border)]"></div>
+<div class="absolute top-0.5 bottom-0.5 rounded-sm" style="${barStyle} opacity:0.88;"></div>
+</div>
+<span class="font-mono tabular-nums font-bold text-right" style="color:${barCol};">${fmtDiff(h.lift, 1)}</span>
+</button>
+`;
+}).join('');
+bindStaticTips(heroLiftWrap);
+
+// ---- 5. Row 3 Right: What Actually Explains APM? (R^2 + Action DNA) ----
+document.getElementById('insDriverBadge').textContent = `${phName} · ${ins.validCount.toLocaleString()} games`;
+const varWrap = document.getElementById('insVarWrap');
+varWrap.innerHTML = ins.drivers.map(d => `
+<div class="grid items-center gap-2.5 text-xs cursor-help" style="grid-template-columns: 126px 1fr 48px;" data-tip-html="${esc(`<strong>${d.lbl}: ${d.r2.toFixed(1)}%</strong><br/>${d.tip}`)}">
+<span class="font-semibold text-[var(--foreground)] truncate">${esc(d.lbl)}</span>
+<div class="h-3 rounded-sm surface-recessed overflow-hidden">
+<div class="h-full rounded-sm" style="width:${Math.max(0.8, Math.min(100, d.r2)).toFixed(1)}%; background:${d.col}; opacity:0.88;"></div>
+</div>
+<span class="font-mono tabular-nums font-bold text-right text-[var(--foreground)]">${d.r2.toFixed(1)}%</span>
+</div>
+`).join('');
+bindStaticTips(varWrap);
+
+const dnaWrap = document.getElementById('insRoleDnaWrap');
+dnaWrap.innerHTML = `
+<div class="space-y-2">
+${ins.roleDna.map(r => {
+const pm = POS_META[r.pos];
+const callout = r.pos === 1
+? `${r.pcts[1].toFixed(0)}% Atk`
+: r.pos === 2
+? `${r.pcts[2].toFixed(0)}% Cast`
+: r.pos === 3
+? `${r.pcts[1].toFixed(0)}% Atk`
+: `${r.pcts[0].toFixed(0)}% Move`;
+const tip = `<strong>${pm.short} ${pm.name} Action DNA</strong><br/>` +
+DATA.cats.map((c, k) => `${c}: <strong>${r.pcts[k].toFixed(1)}%</strong> (${r.apms[k].toFixed(1)}/min)`).join('<br/>') +
+`<br/>A-Click share of attacks: <strong>${r.aClick.toFixed(1)}%</strong>`;
+return `
+<div class="grid items-center gap-2 text-xs cursor-help" style="grid-template-columns: 74px 1fr 64px;" data-tip-html="${esc(tip)}">
+<div class="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
+<span style="color:${POS_COLORS[r.pos]};">${posIcon(r.pos, 13)}</span>
+<span>${pm.short}</span>
+</div>
+<div class="h-4 rounded-sm overflow-hidden flex surface-recessed">
+${r.pcts.map((pct, k) => pct > 0.2 ? `<div class="h-full" style="width:${pct.toFixed(2)}%; background:${CAT_DNA_COLORS[k]}; opacity:0.88;"></div>` : '').join('')}
+</div>
+<span class="font-mono tabular-nums text-[11px] text-right text-[var(--muted-foreground)] whitespace-nowrap">${callout}</span>
+</div>
+`;
+}).join('')}
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--muted-foreground)] pt-2 border-t ghost-divider">
+${DATA.cats.map((c, k) => `
+<span class="inline-flex items-center gap-1">
+<span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${CAT_DNA_COLORS[k]};"></span>
+<span>${esc(c)}</span>
+</span>
+`).join('')}
+</div>
+`;
+bindStaticTips(dnaWrap);
+
+// ---- 6. Row 4 Left: Match Rhythm (Phase Evolution) ----
+document.getElementById('insPhaseResetBtn').classList.toggle('hidden', state.phaseIdx === 0);
+document.getElementById('insPhaseLegend').innerHTML = [1, 2, 3, 4, 5].map(pos => `
+<span class="inline-flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
+<span class="w-2.5 h-0.5 inline-block rounded" style="background:${POS_COLORS[pos]};"></span>
+<span style="color:${POS_COLORS[pos]};">${posIcon(pos, 12)}</span>
+<span>Pos ${pos}</span>
+</span>
+`).join('');
+
+const pW2 = 460, pH2 = 210;
+const pmL = 44, pmR = 34, pmT = 18, pmB = 34;
+const ipW = pW2 - pmL - pmR, ipH = pH2 - pmT - pmB;
+const allRolePhaseVals = [1, 2, 3, 4, 5].flatMap(p => ins.phaseEvo.byRole[p]);
+const pMinY = Math.max(0, Math.floor((Math.min(...allRolePhaseVals) - 20) / 25) * 25);
+const pMaxY = Math.ceil((Math.max(...allRolePhaseVals) + 20) / 25) * 25;
+const pySpan = Math.max(40, pMaxY - pMinY);
+const pxAt = i => pmL + (i / 3) * ipW;
+const pyAt = v => pmT + ipH - ((v - pMinY) / pySpan) * ipH;
+const pyTicks = [pMinY, Math.round((pMinY + pMaxY) / 2), pMaxY];
+const phaseNamesShort = ['Laning', 'Early-Mid', 'Mid-Late', 'Endgame'];
+const phaseMinsShort = ['0–10m', '10–20m', '20–35m', '35m+'];
+
+const phaseChartHost = document.getElementById('insPhaseChartWrap');
+phaseChartHost.innerHTML = `
+<svg viewBox="0 0 ${pW2} ${pH2}" class="w-full h-auto block select-none" role="img" aria-label="APM evolution across game phases by role">
+${state.phaseIdx > 0 ? (() => {
+const cx = pxAt(state.phaseIdx - 1);
+return `<rect x="${(cx - 44).toFixed(1)}" y="${pmT}" width="88" height="${ipH}" rx="4" fill="var(--primary)" fill-opacity="0.10"/>`;
+})() : ''}
+${pyTicks.map(v => {
+const y = pyAt(v);
+return `
+<line x1="${pmL}" y1="${y.toFixed(1)}" x2="${pW2 - pmR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-opacity="0.35" stroke-dasharray="2 3"/>
+<text x="${pmL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">${v}</text>
+`;
+}).join('')}
+${[0, 1, 2, 3].map(i => {
+const x = pxAt(i);
+const active = state.phaseIdx === i + 1;
+return `
+<line x1="${x.toFixed(1)}" y1="${pmT}" x2="${x.toFixed(1)}" y2="${pmT + ipH}" stroke="${active ? 'var(--primary)' : 'var(--border)'}" stroke-opacity="${active ? '0.45' : '0.25'}"/>
+<text x="${x.toFixed(1)}" y="${pH2 - 16}" text-anchor="middle" font-size="11" font-weight="${active ? '800' : '600'}" fill="${active ? 'var(--primary)' : 'var(--foreground)'}">${phaseNamesShort[i]}</text>
+<text x="${x.toFixed(1)}" y="${pH2 - 3}" text-anchor="middle" font-size="9.5" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">${phaseMinsShort[i]}</text>
+`;
+}).join('')}
+${[1, 2, 3, 4, 5].map(pos => {
+const vals = ins.phaseEvo.byRole[pos];
+const pts = vals.map((v, i) => `${pxAt(i).toFixed(1)},${pyAt(v).toFixed(1)}`).join(' ');
+const col = POS_COLORS[pos];
+return `
+<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>
+${vals.map((v, i) => `<circle cx="${pxAt(i).toFixed(1)}" cy="${pyAt(v).toFixed(1)}" r="${state.phaseIdx === i + 1 ? '4.5' : '3.3'}" fill="var(--card)" stroke="${col}" stroke-width="2"/>`).join('')}
+`;
+}).join('')}
+${[0, 1, 2, 3].map(i => {
+const x = pxAt(i);
+const tipRows = [1, 2, 3, 4, 5].map(pos => ({ pos, v: ins.phaseEvo.byRole[pos][i] })).sort((a, b) => b.v - a.v);
+const tipHtml = `<strong>${DATA.phases[i]} (${phaseMinsShort[i]})</strong> &middot; ${ins.phaseEvo.counts[i].toLocaleString()} games<br/>` +
+tipRows.map(r => `<span style="color:${POS_COLORS[r.pos]};">&bull;</span> <strong>Pos ${r.pos}</strong> (${POS_META[r.pos].name}): <strong class="font-mono">${r.v.toFixed(1)}</strong>`).join('<br/>') +
+`<br/><span class="text-[var(--primary)]">Click column to focus global phase</span>`;
+return `<rect x="${(x - 46).toFixed(1)}" y="${pmT}" width="92" height="${ipH + pmB}" fill="transparent" class="cursor-pointer" data-ins-phase="${i + 1}" data-tip-html="${esc(tipHtml)}"/>`;
+}).join('')}
+</svg>
+`;
+bindStaticTips(phaseChartHost);
+
+const laneBase = ins.phaseEvo.all[0] || 1;
+document.getElementById('insPhaseShiftWrap').innerHTML = [0, 1, 2, 3].map(i => {
+const v = ins.phaseEvo.all[i];
+const pct = i === 0 ? 0 : ((v - laneBase) / laneBase) * 100;
+const on = state.phaseIdx === i + 1;
+return `
+<button type="button" data-ins-phase="${i + 1}"
+class="rounded p-2 text-left transition-colors font-mono tabular-nums ${on ? 'chip-on' : 'surface-recessed hover:opacity-90'}">
+<div class="text-[11px] font-sans font-semibold ${on ? 'text-[var(--primary)]' : 'text-[var(--muted-foreground)]'} truncate">${phaseNamesShort[i]}</div>
+<div class="text-sm font-extrabold text-[var(--foreground)] mt-0.5">${v.toFixed(0)}</div>
+<div class="text-[11px] ${i === 0 ? 'text-[var(--muted-foreground)]' : pct < 0 ? 'text-[var(--chart-4)]' : 'text-[var(--success)]'}">${i === 0 ? 'baseline' : `${fmtDiff(pct, 0)}% vs lane`}</div>
+</button>
+`;
+}).join('');
+
+// ---- 7. Row 4 Right: Click Discipline Map (Unique APM vs Repeat %) ----
+const pRows = ins.playerRows;
+document.getElementById('insDiscBadge').textContent = `${pRows.length} pros · ${PHASE_SHORT[state.phaseIdx]}`;
+const dW = 460, dH = 248;
+const dmL = 42, dmR = 18, dmT = 18, dmB = 34;
+const idW = dW - dmL - dmR, idH = dH - dmT - dmB;
+const uVals = pRows.map(p => p.s.uniqApm);
+const rVals = pRows.map(p => p.s.repPct);
+const uMin = Math.max(0, Math.floor((Math.min(...uVals) - 20) / 50) * 50);
+const uMax = Math.ceil((Math.max(...uVals) + 25) / 50) * 50;
+const rMax = Math.max(25, Math.ceil((Math.max(...rVals) + 3) / 5) * 5);
+const dx = v => dmL + ((v - uMin) / Math.max(50, uMax - uMin)) * idW;
+const dy = v => dmT + idH - (Math.max(0, Math.min(rMax, v)) / rMax) * idH;
+
+const medU = insPercentile([...uVals].sort((a, b) => a - b), 0.5);
+const medR = insPercentile([...rVals].sort((a, b) => a - b), 0.5);
+
+// Reserve quadrant label boxes so player callouts never overlap them
+const discBoxes = [
+{ x: dmL + 4, y: dmT + 2, w: 96, h: 14 },
+{ x: dW - dmR - 94, y: dmT + 2, w: 92, h: 14 },
+{ x: dmL + 4, y: dmT + idH - 54, w: 92, h: 14 },
+{ x: dW - dmR - 74, y: dmT + idH - 18, w: 72, h: 14 }
+];
+const calloutCandidates = [];
+const byUniq = [...pRows].sort((a, b) => b.s.uniqApm - a.s.uniqApm);
+const byRep = [...pRows].sort((a, b) => b.s.repPct - a.s.repPct);
+const seenCall = new Set();
+for (const c of [byUniq[0], byUniq[1], byRep[0], byRep[1], pRows.find(p => p.pl === 'watson'), pRows.find(p => p.pl === 'Malady')]) {
+if (c && !seenCall.has(c.pl)) { seenCall.add(c.pl); calloutCandidates.push(c); }
+}
+const discLabelsSvg = [];
+for (const p of calloutCandidates) {
+const cx = dx(p.s.uniqApm), cy = dy(p.s.repPct);
+const lbl = shortPl(p.pl);
+const wEst = lbl.length * 6.4 + 8;
+const opts = [
+{ x: cx, y: cy - 9, a: 'middle' },
+{ x: cx + 8, y: cy + 3, a: 'start' },
+{ x: cx - 8, y: cy + 3, a: 'end' },
+{ x: cx, y: cy + 15, a: 'middle' }
+];
+for (const o of opts) {
+const bx = o.a === 'start' ? o.x : o.a === 'end' ? o.x - wEst : o.x - wEst / 2;
+const by = o.y - 10;
+if (bx < dmL + 2 || bx + wEst > dW - dmR - 2 || by < dmT + 2 || by + 13 > dmT + idH - 2) continue;
+const hit = discBoxes.some(b => !(bx + wEst + 4 < b.x || bx > b.x + b.w + 4 || by + 13 < b.y || by > b.y + b.h));
+if (!hit) {
+discBoxes.push({ x: bx, y: by, w: wEst, h: 13 });
+discLabelsSvg.push(`<text x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" text-anchor="${o.a}" font-size="10" font-weight="700" fill="var(--foreground)" style="pointer-events:none;">${esc(lbl)}</text>`);
+break;
+}
+}
+}
+
+const uTicks = [];
+const uStep = (uMax - uMin) > 300 ? 100 : 50;
+for (let v = Math.ceil(uMin / uStep) * uStep; v <= uMax; v += uStep) uTicks.push(v);
+const rTicks = [];
+const rStep = rMax > 30 ? 10 : 5;
+for (let v = 0; v <= rMax; v += rStep) rTicks.push(v);
+
+const discHost = document.getElementById('insDiscWrap');
+discHost.innerHTML = `
+<svg viewBox="0 0 ${dW} ${dH}" class="w-full h-auto block select-none" role="img" aria-label="Click discipline map: unique APM vs repeat percentage">
+${rTicks.map(v => {
+const y = dy(v);
+return `
+<line x1="${dmL}" y1="${y.toFixed(1)}" x2="${dW - dmR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-opacity="0.32" stroke-dasharray="2 3"/>
+<text x="${dmL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">${v}%</text>
+`;
+}).join('')}
+${uTicks.map(v => {
+const x = dx(v);
+return `
+<line x1="${x.toFixed(1)}" y1="${dmT}" x2="${x.toFixed(1)}" y2="${dmT + idH}" stroke="var(--border)" stroke-opacity="0.28" stroke-dasharray="2 3"/>
+<text x="${x.toFixed(1)}" y="${dH - 16}" text-anchor="middle" font-size="10" font-family="ui-monospace,monospace" fill="var(--muted-foreground)">${v}</text>
+`;
+}).join('')}
+<line x1="${dx(medU).toFixed(1)}" y1="${dmT}" x2="${dx(medU).toFixed(1)}" y2="${dmT + idH}" stroke="var(--muted-foreground)" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+<line x1="${dmL}" y1="${dy(medR).toFixed(1)}" x2="${dW - dmR}" y2="${dy(medR).toFixed(1)}" stroke="var(--muted-foreground)" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+<text x="${dmL + 6}" y="${dmT + idH - 42}" font-size="9.5" font-weight="600" fill="var(--muted-foreground)" opacity="0.72">Manual Precision</text>
+<text x="${dW - dmR - 6}" y="${dmT + idH - 6}" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--muted-foreground)" opacity="0.72">Clean Speed</text>
+<text x="${dW - dmR - 6}" y="${dmT + 12}" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--muted-foreground)" opacity="0.72">Overdrive Spam</text>
+<text x="${dmL + 6}" y="${dmT + 12}" font-size="9.5" font-weight="600" fill="var(--muted-foreground)" opacity="0.72">Hold-RMB Cruise</text>
+<text x="${dmL + idW / 2}" y="${dH - 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--muted-foreground)">Unique APM (non-repeated) &rarr;</text>
+<text x="12" y="${dmT + idH / 2}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--muted-foreground)" transform="rotate(-90 12 ${dmT + idH / 2})">Exact Repeat %</text>
+${pRows.map((p, idx) => {
+const cx = dx(p.s.uniqApm), cy = dy(p.s.repPct);
+const col = p.armOn ? 'var(--warning)' : 'var(--chart-1)';
+const r = Math.min(6, 3.3 + (p.games / 28) * 2.4);
+return `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.82" stroke="var(--card)" stroke-width="1" class="cursor-pointer" data-jump-profile="${esc(p.pl)}" data-ins-pidx="${idx}"/>`;
+}).join('')}
+${discLabelsSvg.join('')}
+</svg>
+`;
+discHost.querySelectorAll('[data-ins-pidx]').forEach(el => {
+const p = pRows[Number(el.dataset.insPidx)];
+if (!p) return;
+const tip = `
+<div class="flex items-center gap-2 mb-1">
+${teamImg(p.tm, 'w-4 h-4 object-contain team-logo-img')}
+<strong>${esc(p.pl)}</strong>
+<span class="text-[var(--muted-foreground)] font-mono">Pos ${p.pos}</span>
+<span class="ml-auto px-1.5 py-0.5 rounded font-mono text-[10px] font-bold ${p.armOn ? 'badge-arm-on' : 'badge-arm-off'}">${p.armOn ? 'Auto-RMB' : 'Manual'}</span>
+</div>
+<div class="font-mono text-[11px] space-y-0.5">
+<div>Total: <strong>${p.s.allApm.toFixed(1)} APM</strong> &bull; ${fmtGames(p.games)} (${p.wins}W–${p.losses}L)</div>
+<div>Unique: <strong>${p.s.uniqApm.toFixed(1)}/min</strong> &bull; Repeats: <strong>${p.s.repApm.toFixed(1)}/min (${p.s.repPct.toFixed(1)}%)</strong></div>
+</div>
+<div class="mt-1 text-[10px] text-[var(--primary)]">Click dot to open Profile &rarr;</div>
+`;
+el.addEventListener('mouseenter', ev => showTip(ev, tip));
+el.addEventListener('mousemove', moveTip);
+el.addEventListener('mouseleave', hideTip);
+});
+
+const onReps = pRows.filter(p => p.armOn).map(p => p.s.repPct).sort((a, b) => a - b);
+const offReps = pRows.filter(p => !p.armOn).map(p => p.s.repPct).sort((a, b) => a - b);
+const topU = byUniq[0];
+const topR = byRep[0];
+document.getElementById('insDiscTakeaway').innerHTML =
+`The two clusters barely overlap: <strong class="text-[var(--warning)]">Auto-RMB pros</strong> hit a median <strong>${insPercentile(onReps, 0.5).toFixed(1)}% repeats</strong> vs just <strong>${insPercentile(offReps, 0.5).toFixed(1)}%</strong> for <strong style="color:${COL_A};">Manual pros</strong>.${topU && topR ? ` Fastest unique: <strong class="text-[var(--foreground)]">${esc(topU.pl)}</strong> (${topU.s.uniqApm.toFixed(0)}/min) &bull; highest repeat share: <strong class="text-[var(--foreground)]">${esc(topR.pl)}</strong> (${topR.s.repPct.toFixed(1)}%).` : ''}`;
+syncUrlFromState();
+}
+
+// =========================================================================
+// URL QUERY-PARAMETER STATE PERSISTENCE (Shareable Deep Links)
+// =========================================================================
+const PHASE_SLUGS = ['full', 'laning', 'early', 'mid', 'endgame'];
+const LB_SORT_KEYS = new Set(['apm', 'uniq', 'rep', 'repPct', 'p50', 'p95', 'aClick', 'games', 'arm', 'pl']);
+const VALID_TABS = new Set(['all', 'profile', 'diff', 'insights']);
+let isApplyingHistory = false;
+let lastUrlSearch = null;
+let lastNavSig = null;
+
+function resetStateToDefaults() {
+state.activeTab = 'all';
+state.mode = 'all';
+state.alive = true;
+state.phaseIdx = 0;
+state.smooth = 'smooth3';
+state.lbPosFilter = 0;
+state.lbArmFilter = 'all';
+state.lbMultiOnly = false;
+state.lbSearch = '';
+state.lbSortKey = 'apm';
+state.lbSortDir = 'desc';
+state.profPosFilter = 0;
+state.profTeamFilter = 'ALL';
+state.profTeamPopOpen = false;
+state.profSearch = '';
+state.profPlayer = DATA.profiles.some(p => p.pl === 'watson') ? 'watson' : (DATA.profiles[0] ? DATA.profiles[0].pl : '');
+state.profGameScope = 'avg';
+state.profRefMode = 'auto';
+state.posFilter = 0;
+state.heroSearch = '';
+state.groupKey = HERO_GROUPS.some(g => g.k === 'p1_kez') ? 'p1_kez' : (HERO_GROUPS[0] ? HERO_GROUPS[0].k : '');
+state.idxA = 0;
+state.idxB = 1;
+state.scopeA = 'avg';
+state.scopeB = 'avg';
+state.diffPopOpen = null;
+state.diffScopePopOpen = null;
+state.diffPopSearch = '';
+state.insRoleArm = 'all';
+}
+
+function syncSearchInputsFromState() {
+const lbEl = document.getElementById('lbSearchInput');
+if (lbEl && lbEl.value !== state.lbSearch) lbEl.value = state.lbSearch;
+const profEl = document.getElementById('profSearchInput');
+if (profEl && profEl.value !== state.profSearch) profEl.value = state.profSearch;
+const heroEl = document.getElementById('heroSearchInput');
+if (heroEl && heroEl.value !== state.heroSearch) heroEl.value = state.heroSearch;
+}
+
+function findGidByMatchParam(gids, rawVal) {
+if (!rawVal || rawVal === 'avg') return 'avg';
+const s = String(rawVal).trim();
+const byMid = gids.find(id => DATA.games[id] && String(DATA.games[id].mid) === s);
+if (byMid !== undefined) return byMid;
+const num = Number(s);
+if (Number.isInteger(num) && gids.includes(num)) return num;
+return 'avg';
+}
+
+function hydrateStateFromUrl(searchStr) {
+resetStateToDefaults();
+const raw = typeof searchStr === 'string' ? searchStr : (window.location.search || '');
+const sp = new URLSearchParams(raw);
+if (![...sp.keys()].length) {
+syncSearchInputsFromState();
+return;
+}
+
+// Global params
+const tabP = (sp.get('tab') || '').toLowerCase();
+if (VALID_TABS.has(tabP)) state.activeTab = tabP;
+
+const phP = (sp.get('phase') || '').toLowerCase();
+if (phP) {
+const slugIdx = PHASE_SLUGS.indexOf(phP);
+if (slugIdx >= 0) state.phaseIdx = slugIdx;
+else if (/^[0-4]$/.test(phP)) state.phaseIdx = Number(phP);
+}
+
+const modeP = (sp.get('mode') || '').toLowerCase();
+if (modeP === 'all' || modeP === 'unique' || modeP === 'repeated') state.mode = modeP;
+
+const aliveP = sp.get('alive');
+if (aliveP !== null) {
+const a = aliveP.toLowerCase();
+if (a === '0' || a === 'false' || a === 'off') state.alive = false;
+else if (a === '1' || a === 'true' || a === 'on') state.alive = true;
+}
+
+const smP = (sp.get('smooth') || '').toLowerCase();
+if (smP === 'raw' || smP === '1m') state.smooth = 'raw';
+else if (smP === 'smooth3' || smP === '3m') state.smooth = 'smooth3';
+
+// Tab-specific params
+const posRaw = sp.get('pos');
+const parsedPos = (posRaw !== null && /^[0-5]$/.test(posRaw)) ? Number(posRaw) : null;
+const qParam = sp.get('q');
+
+if (state.activeTab === 'all') {
+if (parsedPos !== null) state.lbPosFilter = parsedPos;
+const armP = (sp.get('arm') || '').toLowerCase();
+if (armP === 'all' || armP === 'on' || armP === 'off') state.lbArmFilter = armP;
+const multiP = (sp.get('multi') || '').toLowerCase();
+if (multiP === '1' || multiP === 'true') state.lbMultiOnly = true;
+if (qParam !== null) state.lbSearch = qParam;
+const sortP = sp.get('sort');
+if (sortP && LB_SORT_KEYS.has(sortP)) {
+state.lbSortKey = sortP;
+state.lbSortDir = sortP === 'pl' ? 'asc' : 'desc';
+}
+const dirP = (sp.get('dir') || '').toLowerCase();
+if (dirP === 'asc' || dirP === 'desc') state.lbSortDir = dirP;
+} else if (state.activeTab === 'profile') {
+if (parsedPos !== null) state.profPosFilter = parsedPos;
+const teamP = sp.get('team');
+if (teamP) {
+const exactTm = DATA.profiles.find(p => p.tm === teamP) || DATA.profiles.find(p => p.tm.toLowerCase() === teamP.toLowerCase());
+if (exactTm) state.profTeamFilter = exactTm.tm;
+}
+if (qParam !== null) state.profSearch = qParam;
+const plP = sp.get('player');
+if (plP) {
+const profMatch = DATA.profiles.find(p => p.pl === plP) || DATA.profiles.find(p => p.pl.toLowerCase() === plP.toLowerCase());
+if (profMatch) {
+state.profPlayer = profMatch.pl;
+const mParam = sp.get('match');
+state.profGameScope = mParam ? findGidByMatchParam(profMatch.gids, mParam) : (profMatch.gids.length >= 2 ? 'avg' : profMatch.gids[0]);
+}
+}
+const refP = (sp.get('ref') || '').toLowerCase();
+if (refP === 'auto' || refP === 'pos' || refP === 'own' || refP === 'off') state.profRefMode = refP;
+} else if (state.activeTab === 'diff') {
+if (parsedPos !== null) state.posFilter = parsedPos;
+if (qParam !== null) state.heroSearch = qParam;
+const heroP = sp.get('hero');
+if (heroP) {
+const gMatch = HERO_GROUPS.find(g => g.k === heroP)
+|| HERO_GROUPS.find(g => g.k.toLowerCase() === heroP.toLowerCase())
+|| HERO_GROUPS.find(g => g.hero.toLowerCase() === heroP.toLowerCase() && (state.posFilter === 0 || g.pos === state.posFilter));
+if (gMatch) state.groupKey = gMatch.k;
+}
+const g = currentGroup();
+if (g && g.players.length) {
+const aP = sp.get('a');
+const bP = sp.get('b');
+const findPlIdx = (name) => {
+if (!name) return -1;
+let idx = g.players.findIndex(p => p.pl === name);
+if (idx < 0) idx = g.players.findIndex(p => p.pl.toLowerCase() === name.toLowerCase());
+return idx;
+};
+const ia = findPlIdx(aP);
+const ib = findPlIdx(bP);
+if (ia >= 0) state.idxA = ia;
+if (ib >= 0) state.idxB = ib;
+if (g.players.length >= 2 && state.idxA === state.idxB) {
+state.idxB = state.idxA === 0 ? 1 : 0;
+} else if (state.idxB >= g.players.length) {
+state.idxB = Math.min(1, g.players.length - 1);
+}
+if (state.idxA >= g.players.length) state.idxA = 0;
+const pA = g.players[state.idxA];
+const pB = g.players[state.idxB];
+state.scopeA = pA ? findGidByMatchParam(pA.gids, sp.get('ma')) : 'avg';
+state.scopeB = pB ? findGidByMatchParam(pB.gids, sp.get('mb')) : 'avg';
+}
+} else if (state.activeTab === 'insights') {
+const armP = (sp.get('arm') || '').toLowerCase();
+if (armP === 'all' || armP === 'on' || armP === 'off') state.insRoleArm = armP;
+}
+
+syncSearchInputsFromState();
+}
+
+function buildSearchFromState() {
+const sp = new URLSearchParams();
+if (state.activeTab !== 'all') sp.set('tab', state.activeTab);
+if (state.phaseIdx !== 0) sp.set('phase', PHASE_SLUGS[state.phaseIdx] || String(state.phaseIdx));
+if (state.mode !== 'all') sp.set('mode', state.mode);
+if (!state.alive) sp.set('alive', '0');
+
+if (state.activeTab === 'all') {
+if (state.lbPosFilter !== 0) sp.set('pos', String(state.lbPosFilter));
+if (state.lbArmFilter !== 'all') sp.set('arm', state.lbArmFilter);
+if (state.lbMultiOnly) sp.set('multi', '1');
+if (state.lbSearch.trim()) sp.set('q', state.lbSearch.trim());
+if (state.lbSortKey !== 'apm') sp.set('sort', state.lbSortKey);
+const defaultDir = state.lbSortKey === 'pl' ? 'asc' : 'desc';
+if (state.lbSortDir !== defaultDir) sp.set('dir', state.lbSortDir);
+} else if (state.activeTab === 'profile') {
+const ctx = currentProfileContext();
+sp.set('player', ctx.prof.pl);
+if (ctx.isConcrete && ctx.activeEntry && ctx.activeEntry.mid !== undefined) {
+sp.set('match', String(ctx.activeEntry.mid));
+}
+if (state.profRefMode !== 'auto') sp.set('ref', state.profRefMode);
+if (state.profPosFilter !== 0) sp.set('pos', String(state.profPosFilter));
+if (state.profTeamFilter !== 'ALL') sp.set('team', state.profTeamFilter);
+if (state.profSearch.trim()) sp.set('q', state.profSearch.trim());
+if (state.smooth !== 'smooth3') sp.set('smooth', state.smooth);
+} else if (state.activeTab === 'diff') {
+const g = currentGroup();
+if (g) {
+sp.set('hero', g.k);
+const [pA, pB] = pairSlots();
+if (pA) sp.set('a', pA.pl);
+if (pB) sp.set('b', pB.pl);
+if (state.scopeA !== 'avg' && DATA.games[state.scopeA]) sp.set('ma', String(DATA.games[state.scopeA].mid));
+if (state.scopeB !== 'avg' && DATA.games[state.scopeB]) sp.set('mb', String(DATA.games[state.scopeB].mid));
+}
+if (state.posFilter !== 0) sp.set('pos', String(state.posFilter));
+if (state.heroSearch.trim()) sp.set('q', state.heroSearch.trim());
+if (state.smooth !== 'smooth3') sp.set('smooth', state.smooth);
+} else if (state.activeTab === 'insights') {
+if (state.insRoleArm !== 'all') sp.set('arm', state.insRoleArm);
+}
+
+const qs = sp.toString();
+return qs ? `?${qs}` : '';
+}
+
+function currentNavSig() {
+if (state.activeTab === 'profile') return `profile|${state.profPlayer}`;
+if (state.activeTab === 'diff') return `diff|${state.groupKey}`;
+return state.activeTab;
+}
+
+function syncUrlFromState() {
+try {
+if (!window.history || typeof window.history.replaceState !== 'function') return;
+if (window.location.protocol === 'about:') return;
+const nextSearch = buildSearchFromState();
+const navSig = currentNavSig();
+if (lastUrlSearch === null) {
+lastUrlSearch = nextSearch;
+lastNavSig = navSig;
+if (window.location.search !== nextSearch) {
+window.history.replaceState(null, '', `${window.location.pathname}${nextSearch}${window.location.hash}`);
+}
+return;
+}
+if (nextSearch === lastUrlSearch) {
+lastNavSig = navSig;
+return;
+}
+const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
+if (!isApplyingHistory && navSig !== lastNavSig && typeof window.history.pushState === 'function') {
+window.history.pushState(null, '', nextUrl);
+} else {
+window.history.replaceState(null, '', nextUrl);
+}
+lastUrlSearch = nextSearch;
+lastNavSig = navSig;
+} catch (_) {
+// Ignore SecurityError in opaque/sandboxed iframe origins
+}
+}
+
 function syncSmoothButtons() {
 for (const id of ['profSmoothGroup', 'smoothGroup']) {
 const el = document.getElementById(id);
@@ -2857,6 +4319,8 @@ renderProfilePhases();
 renderProfileDistribution();
 renderProfileTimeline();
 renderProfileDrivers();
+} else if (state.activeTab === 'insights') {
+renderInsights();
 } else {
 renderSelectorDeck();
 renderVerdictStage();
@@ -2865,13 +4329,14 @@ renderDistribution();
 renderTimeline();
 renderDrivers();
 }
+syncUrlFromState();
 }
 // -------------------------------------------------------------------------
 // Global Event Delegation
 // -------------------------------------------------------------------------
 document.body.addEventListener('click', e => {
 const tabBtn = e.target.closest('button[data-tab]');
-if (tabBtn) { state.activeTab = tabBtn.dataset.tab; state.diffPopOpen = null; state.diffScopePopOpen = null; state.profTeamPopOpen = false; renderAll(); return; }
+if (tabBtn) { state.activeTab = tabBtn.dataset.tab; state.diffPopOpen = null; state.diffScopePopOpen = null; state.profTeamPopOpen = false; hideTip(); renderAll(); return; }
 const fMode = e.target.closest('button[data-fmode]');
 if (fMode) { state.mode = fMode.dataset.fmode; renderAll(); return; }
 const fTog = e.target.closest('button[data-ftoggle]');
@@ -2882,6 +4347,57 @@ return;
 }
 const gPhase = e.target.closest('button[data-gphase]');
 if (gPhase) { state.phaseIdx = Number(gPhase.dataset.gphase); renderAll(); return; }
+// Insights tab interactions
+const insArm = e.target.closest('button[data-ins-rolearm]');
+if (insArm) { state.insRoleArm = insArm.dataset.insRolearm; renderInsights(); return; }
+const insPhase = e.target.closest('[data-ins-phase]');
+if (insPhase) {
+const nextP = Number(insPhase.dataset.insPhase);
+state.phaseIdx = state.phaseIdx === nextP ? 0 : nextP;
+hideTip();
+renderAll();
+return;
+}
+const insTeam = e.target.closest('[data-ins-team]');
+if (insTeam) {
+const tm = insTeam.dataset.insTeam;
+if (tm) {
+state.profTeamFilter = tm;
+state.profPosFilter = 0;
+state.profSearch = '';
+syncSearchInputsFromState();
+state.profTeamPopOpen = false;
+const firstPl = DATA.profiles.find(p => p.tm === tm);
+if (firstPl) {
+state.profPlayer = firstPl.pl;
+state.profGameScope = firstPl.gids.length >= 2 ? 'avg' : firstPl.gids[0];
+}
+state.activeTab = 'profile';
+hideTip();
+renderAll();
+}
+return;
+}
+const insHero = e.target.closest('button[data-ins-hero]');
+if (insHero) {
+const gk = insHero.dataset.insHero;
+if (gk && HERO_GROUPS.some(g => g.k === gk)) {
+state.groupKey = gk;
+state.posFilter = 0;
+state.heroSearch = '';
+syncSearchInputsFromState();
+state.idxA = 0;
+state.idxB = Math.min(1, currentGroup().players.length - 1);
+state.scopeA = 'avg';
+state.scopeB = 'avg';
+state.diffPopOpen = null;
+state.diffScopePopOpen = null;
+state.activeTab = 'diff';
+hideTip();
+renderAll();
+}
+return;
+}
 // All Players Leaderboard controls
 const lbPos = e.target.closest('button[data-lbpos]');
 if (lbPos) { state.lbPosFilter = Number(lbPos.dataset.lbpos); renderLeaderboard(); return; }
@@ -2903,6 +4419,8 @@ const info = GID_TO_GROUP.get(gid);
 if (info) {
 state.groupKey = info.groupKey;
 state.posFilter = 0;
+state.heroSearch = '';
+syncSearchInputsFromState();
 state.idxA = info.slotIdx;
 const g = currentGroup();
 state.idxB = info.slotIdx === 0 ? Math.min(1, g.players.length - 1) : 0;
@@ -2916,7 +4434,7 @@ renderAll();
 }
 return;
 }
-// Cross-tab jump: Leaderboard row or Diff player -> Player Profile
+// Cross-tab jump: Leaderboard row, Insights dot, or Diff player -> Player Profile
 const jumpProf = e.target.closest('[data-jump-profile]');
 if (jumpProf) {
 const pl = jumpProf.dataset.jumpProfile;
@@ -2926,12 +4444,14 @@ state.profPosFilter = 0;
 state.profTeamFilter = 'ALL';
 state.profTeamPopOpen = false;
 state.profSearch = '';
+syncSearchInputsFromState();
 const prof = currentProfile();
 const gidAttr = jumpProf.dataset.jumpGid;
 state.profGameScope = gidAttr !== undefined ? Number(gidAttr) : (prof.gids.length >= 2 ? 'avg' : prof.gids[0]);
 state.diffPopOpen = null;
 state.diffScopePopOpen = null;
 state.activeTab = 'profile';
+hideTip();
 renderAll();
 }
 return;
@@ -3093,12 +4613,16 @@ document.getElementById('profSearchInput').addEventListener('input', e => {
 state.profSearch = e.target.value;
 renderAll();
 });
-document.getElementById('heroSearchInput').addEventListener('input', e => {
+const heroSearchEl = document.getElementById('heroSearchInput');
+if (heroSearchEl) {
+heroSearchEl.addEventListener('input', e => {
 state.heroSearch = e.target.value;
 renderAll();
 });
+}
 document.getElementById('profResetPhaseBtn').addEventListener('click', () => { state.phaseIdx = 0; renderAll(); });
 document.getElementById('resetPhaseBtn').addEventListener('click', () => { state.phaseIdx = 0; renderAll(); });
+document.getElementById('insPhaseResetBtn').addEventListener('click', () => { state.phaseIdx = 0; renderAll(); });
 for (const id of ['profSmoothGroup', 'smoothGroup']) {
 document.getElementById(id).addEventListener('click', e => {
 const btn = e.target.closest('button[data-val]');
@@ -3107,6 +4631,7 @@ state.smooth = btn.dataset.val;
 syncSmoothButtons();
 if (state.activeTab === 'profile') renderProfileTimeline();
 else renderTimeline();
+syncUrlFromState();
 });
 }
 function safeRenderAll() {
@@ -3118,8 +4643,23 @@ host.classList.remove('hidden');
 host.innerHTML = `<div class="surface-card rounded-md p-4 text-sm"><div class="font-bold text-[var(--error)]">Dashboard render error</div><div class="mt-1 font-mono text-xs text-[var(--muted-foreground)]">${esc(err && err.message ? err.message : String(err))}</div></div>`;
 }
 }
-window.addEventListener('themechange', () => safeRenderAll());
+window.addEventListener('popstate', () => {
+isApplyingHistory = true;
+try {
+hydrateStateFromUrl(window.location.search);
 safeRenderAll();
+} finally {
+isApplyingHistory = false;
+}
+});
+window.addEventListener('themechange', () => safeRenderAll());
+isApplyingHistory = true;
+try {
+hydrateStateFromUrl(window.location.search);
+safeRenderAll();
+} finally {
+isApplyingHistory = false;
+}
 })();
 </script>
 </body>
