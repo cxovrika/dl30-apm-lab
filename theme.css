@@ -1,0 +1,208 @@
+:root {
+  --background: #0b0e14;
+  --content: #10151f;
+  --card: #151c29;
+  --border: #263247;
+  --foreground: #eef2f8;
+  --muted-foreground: #94a3b8;
+  --primary: #58a6ff;
+  --primary-foreground: #0b0e14;
+  --chart-1: #58a6ff;
+  --chart-2: #3fb950;
+  --chart-4: #c084fc;
+  --success: #3fb950;
+  --warning: #eab308;
+  --error: #f87171;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --background: #f4f6fa;
+  --content: #eef2f7;
+  --card: #ffffff;
+  --border: #cbd5e1;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --chart-1: #2563eb;
+  --chart-2: #16a34a;
+  --chart-4: #9333ea;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  color-scheme: light;
+}
+
+html, body {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.surface-panel {
+  background: var(--card);
+}
+.surface-well {
+  background: var(--content);
+}
+.surface-recessed {
+  background: color-mix(in srgb, var(--background) 65%, var(--content));
+}
+.sticky-hud {
+  background: color-mix(in srgb, var(--background) 90%, var(--card));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 42%, transparent);
+}
+.ghost-divider {
+  border-color: color-mix(in srgb, var(--border) 38%, transparent);
+}
+.nav-tab-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.nav-tab-idle {
+  color: var(--muted-foreground);
+}
+.nav-tab-idle:hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+}
+.seg-active,
+.seg-btn[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.chip-on {
+  background: color-mix(in srgb, var(--primary) 18%, var(--content));
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+.chip-off {
+  background: var(--content);
+  color: var(--muted-foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 35%, transparent);
+}
+.hero-tile {
+  background: var(--content);
+  transition: transform 140ms cubic-bezier(0.19, 1, 0.22, 1), background-color 140ms ease, opacity 140ms ease;
+}
+.hero-tile:hover {
+  background: color-mix(in srgb, var(--foreground) 7%, var(--content));
+}
+.hero-tile-active {
+  background: color-mix(in srgb, var(--primary) 15%, var(--card));
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.player-tile {
+  background: var(--content);
+  transition: transform 140ms cubic-bezier(0.19, 1, 0.22, 1), background-color 140ms ease;
+}
+.player-tile:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--content));
+}
+.player-tile-a {
+  background: color-mix(in srgb, var(--chart-1) 12%, var(--content));
+  box-shadow: inset 0 2.5px 0 0 var(--chart-1);
+}
+.player-tile-b {
+  background: color-mix(in srgb, var(--chart-4) 12%, var(--content));
+  box-shadow: inset 0 2.5px 0 0 var(--chart-4);
+}
+.badge-a {
+  background: color-mix(in srgb, var(--chart-1) 18%, transparent);
+  color: var(--chart-1);
+}
+.badge-b {
+  background: color-mix(in srgb, var(--chart-4) 18%, transparent);
+  color: var(--chart-4);
+}
+.badge-win {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+  color: var(--success);
+}
+.badge-loss {
+  background: color-mix(in srgb, var(--error) 16%, transparent);
+  color: var(--error);
+}
+.badge-arm-on {
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 35%, transparent);
+}
+.badge-arm-off {
+  background: color-mix(in srgb, var(--muted-foreground) 12%, transparent);
+  color: var(--muted-foreground);
+}
+.lb-row {
+  transition: background-color 110ms ease;
+}
+.lb-row:hover {
+  background: color-mix(in srgb, var(--primary) 8%, var(--content));
+}
+.lb-th-active {
+  color: var(--primary);
+}
+.team-logo-img {
+  filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--foreground) 35%, transparent));
+}
+.hero-stage-glow {
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 68%);
+}
+.tooltip-card {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 14px 36px color-mix(in srgb, var(--foreground) 18%, transparent),
+              0 0 0 1px color-mix(in srgb, var(--border) 55%, transparent);
+}
+.no-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.no-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 999px;
+}
+.sub-tree-border {
+  border-left: 2px solid color-mix(in srgb, var(--border) 55%, transparent);
+}
+.input-field {
+  background: var(--content);
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--border) 45%, transparent);
+}
+.input-field::placeholder {
+  color: var(--muted-foreground);
+}
+.input-field:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--primary);
+}
+.trigger-a {
+  background: color-mix(in srgb, var(--chart-1) 8%, var(--content));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--chart-1) 42%, transparent);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.trigger-a:hover {
+  background: color-mix(in srgb, var(--chart-1) 14%, var(--content));
+  box-shadow: inset 0 0 0 1.5px var(--chart-1);
+}
+.trigger-b {
+  background: color-mix(in srgb, var(--chart-4) 8%, var(--content));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--chart-4) 42%, transparent);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.trigger-b:hover {
+  background: color-mix(in srgb, var(--chart-4) 14%, var(--content));
+  box-shadow: inset 0 0 0 1.5px var(--chart-4);
+}
+.popover-menu {
+  background: var(--card);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--foreground) 22%, transparent),
+              0 0 0 1px color-mix(in srgb, var(--border) 65%, transparent);
+}
+.popover-row {
+  transition: background-color 100ms ease;
+}
+.popover-row:hover {
+  background: color-mix(in srgb, var(--primary) 10%, var(--content));
+}

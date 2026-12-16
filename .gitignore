@@ -1,0 +1,9 @@
+_site/
+tmp_dems/
+*.dem
+*.dem.bz2
+*.tmp
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
