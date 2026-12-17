@@ -51,7 +51,7 @@ class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-cent
 <div class="border-t ghost-divider">
 <div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap min-w-0">
-<span class="text-[var(--muted-foreground)] font-medium shrink-0">Phase:</span>
+<span class="text-[var(--muted-foreground)] font-medium shrink-0">Game Phase:</span>
 <div id="globalPhaseTabs" class="inline-flex rounded-md surface-panel p-0.5"></div>
 </div>
 <div class="flex flex-wrap items-center gap-1.5" data-filter-bar="top"></div>
@@ -77,21 +77,34 @@ class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-cent
 <section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <!-- Row 1: Role + Auto-RMB + Multi-game toggle + Search -->
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-<div class="flex flex-wrap items-center gap-2 min-w-0">
+<div class="flex flex-wrap items-center gap-1.5 min-w-0">
 <div id="lbPosPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
 <div id="lbArmGroup" class="inline-flex rounded-md surface-well p-0.5 whitespace-nowrap"></div>
-<button id="lbMultiBtn" type="button" aria-pressed="false" class="chip-off px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap">
+<button id="lbMultiBtn" type="button" aria-pressed="false" class="chip-off px-2 py-1 rounded-md font-semibold transition-colors whitespace-nowrap">
 2+ Games Only
 </button>
 </div>
-<input id="lbSearchInput" type="text" placeholder="Search player or team…" aria-label="Search leaderboard" class="input-field rounded-md px-2.5 py-1 text-xs w-44 sm:w-52" />
+<input id="lbSearchInput" type="text" placeholder="Search player or team…" aria-label="Search leaderboard" class="input-field rounded-md px-2.5 py-1 text-xs w-44" />
 </div>
 <div class="flex items-center justify-end text-xs text-[var(--muted-foreground)]">
 <span>Click column headers to sort &middot; click any player to open Profile</span>
 </div>
 <!-- Sortable Table -->
 <div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md">
-<table class="w-full text-xs border-collapse">
+<table class="w-full min-w-[1080px] table-fixed text-xs border-collapse">
+<colgroup>
+<col style="width:30px;" />
+<col />
+<col style="width:116px;" />
+<col style="width:114px;" />
+<col style="width:105px;" />
+<col style="width:106px;" />
+<col style="width:92px;" />
+<col style="width:75px;" />
+<col style="width:62px;" />
+<col style="width:91px;" />
+<col style="width:99px;" />
+</colgroup>
 <thead id="lbThead" class="border-b ghost-divider"></thead>
 <tbody id="lbTbody"></tbody>
 </table>
@@ -430,7 +443,7 @@ Reset to Full
 <div class="surface-well rounded-md p-3.5 space-y-2.5 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-bold text-sm text-[var(--foreground)]">Share of APM Variation Explained</span>
-<span class="text-[var(--muted-foreground)] font-mono">across all games</span>
+<span class="text-[var(--muted-foreground)] font-mono">across all player-games</span>
 </div>
 <div id="insVarWrap" class="space-y-2"></div>
 </div>
@@ -463,7 +476,7 @@ Reset to Full
 <div class="surface-well rounded-md p-3 space-y-2 min-w-0">
 <div class="flex items-center justify-between gap-2 text-xs">
 <span class="font-bold text-[var(--foreground)]">Laning &rarr; Endgame Shift</span>
-<span class="font-mono text-[var(--muted-foreground)]">all 2,030 games</span>
+<span class="font-mono text-[var(--muted-foreground)]">all 2,030 player-games</span>
 </div>
 <div id="insPhaseShiftWrap" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 </div>
@@ -551,6 +564,11 @@ const PHASE_TIPS = [
 '<span class="font-mono tabular-nums font-semibold">20:00&ndash;35:00</span>',
 '<span class="font-mono tabular-nums font-semibold">35:00+</span>'
 ];
+const ARM_FILTER_TIPS = {
+all: '<strong>All Players</strong><br/>Shows all players regardless of their right-click repeat setting.',
+on: '<strong>Auto-RMB</strong><br/>Players with Dota&rsquo;s &ldquo;Auto-Repeat Right Mouse&rdquo; enabled &mdash; holding right-click continuously fires move orders (~5/sec).',
+off: '<strong>Manual</strong><br/>Players clicking manually without Auto-Repeat Right Mouse enabled.'
+};
 const HERO_GROUPS = DATA.groups.map(cg => {
 const plOrder = [];
 const byPl = new Map();
@@ -628,11 +646,14 @@ vSvg(DOTA_PATHS.cast, 16),
 d300Svg(DOTA_BACKPACK_PATHS, 16)
 ];
 const SUB_ICONS = {
-atkTarget: vSvg(DOTA_PATHS.atkSword, 13),
-atkMove:   vSvg(DOTA_PATHS.atkAoe, 13),
-mouse:     '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.8" y="1.8" width="8.4" height="12.4" rx="4.2"/><path d="M8 1.8v4.7h4.2V6a4.2 4.2 0 00-4.2-4.2z" fill="currentColor" stroke="none"/><path d="M8 1.8v4.7M3.8 6.5h8.4"/></svg>',
-repeat:    '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M13 4.8A5.5 5.5 0 003.4 5.5M3 11.2a5.5 5.5 0 009.6-.7"/><path d="M13.2 2v3h-3M2.8 14v-3h3"/></svg>',
-alive:     vSvg(DOTA_PATHS.alive, 13)
+atkTarget:   vSvg(DOTA_PATHS.atkSword, 13),
+atkMove:     vSvg(DOTA_PATHS.atkAoe, 13),
+mouse:       '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect x="3.8" y="1.8" width="8.4" height="12.4" rx="4.2"/><path d="M8 1.8v4.7h4.2V6a4.2 4.2 0 00-4.2-4.2z" fill="currentColor" stroke="none"/><path d="M8 1.8v4.7M3.8 6.5h8.4"/></svg>',
+mouseAll:    '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect x="3.8" y="1.8" width="8.4" height="12.4" rx="4.2"/><path d="M8 1.8v4.7M3.8 6.5h8.4"/></svg>',
+mouseAuto:   '<svg width="14" height="13" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect x="2.2" y="1.8" width="8.2" height="12.4" rx="4.1"/><path d="M6.3 1.8v4.7h4.1V5.9a4.1 4.1 0 00-4.1-4.1z" fill="currentColor" stroke="none"/><path d="M6.3 1.8v4.7M2.2 6.5h8.2"/><path d="M12.6 3.5a2.8 2.8 0 010 3.6M14.7 2.1a4.9 4.9 0 010 6.4"/></svg>',
+mouseManual: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect x="3.8" y="1.8" width="8.4" height="12.4" rx="4.2"/><path d="M8 1.8v4.7M3.8 6.5h8.4"/><circle cx="10.1" cy="4.3" r="1.05" fill="currentColor" stroke="none"/></svg>',
+repeat:      '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M13 4.8A5.5 5.5 0 003.4 5.5M3 11.2a5.5 5.5 0 009.6-.7"/><path d="M13.2 2v3h-3M2.8 14v-3h3"/></svg>',
+alive:       vSvg(DOTA_PATHS.alive, 13)
 };
 const ZONE_DEFS_MAIN = [
 { label: 'Calm',      range: '<150',    col: 'var(--muted-foreground)', op: 0.42 },
@@ -715,13 +736,34 @@ function profDeltaColor(v) {
 if (Math.abs(v) < 0.5) return 'var(--muted-foreground)';
 return v > 0 ? 'var(--success)' : 'var(--chart-4)';
 }
+function isLightTheme() {
+if (document.documentElement.getAttribute('data-theme') === 'light') return true;
+if (document.documentElement.getAttribute('data-theme') === 'dark') return false;
+const bodyBg = document.body ? getComputedStyle(document.body).backgroundColor : '';
+const rm = bodyBg.match(/rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)/i);
+if (rm) {
+return (0.299 * Number(rm[1]) + 0.587 * Number(rm[2]) + 0.114 * Number(rm[3])) > 140;
+}
+const bg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+const m = bg.match(/^#([0-9a-f]{6})$/i);
+if (m) {
+const r = parseInt(m[1].slice(0, 2), 16), g = parseInt(m[1].slice(2, 4), 16), b = parseInt(m[1].slice(4, 6), 16);
+return (0.299 * r + 0.587 * g + 0.114 * b) > 140;
+}
+return false;
+}
+function teamLogoSrc(team) {
+if (!ICONS) return '';
+if (isLightTheme() && ICONS.teamsLight && ICONS.teamsLight[team]) return ICONS.teamsLight[team];
+return (ICONS.teams && ICONS.teams[team]) || '';
+}
 function heroImg(hero, cls = 'w-11 h-6 rounded-sm object-cover shrink-0') {
 const src = ICONS && ICONS.heroes && ICONS.heroes[hero];
 if (!src) return `<span class="${cls} inline-flex items-center justify-center surface-recessed text-xs font-bold" title="${esc(hero)}">${esc(hero.slice(0, 2))}</span>`;
 return `<img src="${src}" alt="${esc(hero)}" title="${esc(hero)}" class="${cls}" />`;
 }
 function teamImg(team, cls = 'w-6 h-6 object-contain shrink-0 team-logo-img') {
-const src = ICONS && ICONS.teams && ICONS.teams[team];
+const src = teamLogoSrc(team);
 if (!src) return `<span class="${cls} inline-flex items-center justify-center rounded surface-recessed text-xs font-mono font-bold text-[var(--muted-foreground)]" title="${esc(team)}">${esc(team.slice(0, 2).toUpperCase())}</span>`;
 return `<img src="${src}" alt="${esc(team)}" title="${esc(team)}" class="${cls}" />`;
 }
@@ -1231,7 +1273,7 @@ document.getElementById('diffView').classList.toggle('hidden', tab !== 'diff');
 document.getElementById('insightsView').classList.toggle('hidden', tab !== 'insights');
 const pill = document.getElementById('hudContextPill');
 if (tab === 'all') {
-pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-panel">${DATA.profiles.length} pros &middot; ${DATA.games.length.toLocaleString()} games</span>`;
+pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-panel">${DATA.profiles.length} pros &middot; ${DATA.games.length.toLocaleString()} player-games</span>`;
 } else if (tab === 'profile') {
 const ctx = currentProfileContext();
 const scopeTxt = ctx.isConcrete ? ctx.activeEntry.hero : `${ctx.prof.gids.length}-game avg`;
@@ -1252,16 +1294,22 @@ function renderLeaderboard() {
 // Controls
 document.getElementById('lbPosPills').innerHTML = [0, 1, 2, 3, 4, 5].map(p => {
 const on = state.lbPosFilter === p;
-const inner = p === 0 ? '<span>All Roles</span>' : `<span class="inline-flex items-center gap-1.5">${POS_META[p].svg}<span>${POS_META[p].short}</span></span>`;
-return `<button type="button" data-lbpos="${p}" class="px-2.5 py-1 rounded-md font-semibold transition-colors inline-flex items-center ${on ? 'seg-active' : 'surface-well text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${inner}</button>`;
+const inner = p === 0 ? '<span>All Roles</span>' : `<span class="inline-flex items-center gap-1">${POS_META[p].svg}<span>${POS_META[p].short}</span></span>`;
+return `<button type="button" data-lbpos="${p}" class="px-2 py-1 rounded-md font-semibold transition-colors inline-flex items-center ${on ? 'seg-active' : 'surface-well text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${inner}</button>`;
 }).join('');
-document.getElementById('lbArmGroup').innerHTML = [['all','All RMB'],['on','Auto-RMB'],['off','Manual']].map(([v, l]) => `
-<button type="button" data-lbarm="${v}" aria-pressed="${state.lbArmFilter === v}" class="seg-btn px-2 py-1 rounded font-semibold transition-colors">${l}</button>
+const lbArmEl = document.getElementById('lbArmGroup');
+lbArmEl.innerHTML = [
+['all', 'All RMB', SUB_ICONS.mouseAll],
+['on', 'Auto-RMB', SUB_ICONS.mouseAuto],
+['off', 'Manual', SUB_ICONS.mouseManual]
+].map(([v, l, ic]) => `
+<button type="button" data-lbarm="${v}" data-tip-html="${esc(ARM_FILTER_TIPS[v])}" aria-pressed="${state.lbArmFilter === v}" class="seg-btn px-2 py-1 rounded font-semibold transition-colors inline-flex items-center gap-1">${ic}<span>${l}</span></button>
 `).join('');
+bindStaticTips(lbArmEl);
 const multiBtn = document.getElementById('lbMultiBtn');
 multiBtn.textContent = DATA.meta.matches >= 100 ? '15+ Games Only' : '2+ Games Only';
 multiBtn.setAttribute('aria-pressed', String(state.lbMultiOnly));
-multiBtn.className = `${state.lbMultiOnly ? 'chip-on' : 'chip-off'} px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap`;
+multiBtn.className = `${state.lbMultiOnly ? 'chip-on' : 'chip-off'} px-2 py-1 rounded-md font-semibold transition-colors whitespace-nowrap`;
 const rows = getLeaderboardRows();
 // Summary strip (cohort average, fastest, highest repeat %, Auto-RMB split)
 const n = rows.length;
@@ -1278,7 +1326,7 @@ document.getElementById('lbSummaryStrip').innerHTML = `
 <div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[92px] min-w-0 font-mono tabular-nums">
 <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans"><span class="truncate">Cohort Avg (${PHASE_SHORT[state.phaseIdx]})</span><span class="shrink-0 tabular-nums">${n} pros</span></div>
 <div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none" style="color:${COL_A};"><span>${avgApm.toFixed(1)}</span><span class="text-xs font-normal text-[var(--muted-foreground)]">APM</span></div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans tabular-nums truncate whitespace-nowrap">${totGames} games &bull; ${avgRepPct.toFixed(1)}% repeats</div>
+<div class="text-xs text-[var(--muted-foreground)] font-sans tabular-nums truncate whitespace-nowrap">${totGames.toLocaleString()} player-games &bull; ${avgRepPct.toFixed(1)}% repeats</div>
 </div>
 <button type="button" ${fastest ? `data-jump-profile="${esc(fastest.pl)}"` : ''} class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[92px] min-w-0 text-left hover:opacity-90 transition-opacity font-mono tabular-nums">
 <div class="text-xs text-[var(--muted-foreground)] font-sans truncate">Fastest in View</div>
@@ -1324,12 +1372,13 @@ const cols = [
 { k: 'aClick', lbl: 'A-Click %', align: 'right', tip: 'Attack-Move share of all attack orders' },
 { k: 'arm',    lbl: 'Auto-RMB',  align: 'right', tip: 'Detected Auto-Repeat Right Mouse setting' }
 ];
-document.getElementById('lbThead').innerHTML = `<tr>` + cols.map(c => {
-if (!c.k) return `<th class="py-2.5 pl-3 pr-1.5 text-left font-semibold text-[var(--muted-foreground)] w-8">#</th>`;
+document.getElementById('lbThead').innerHTML = `<tr>` + cols.map((c, ci) => {
+if (!c.k) return `<th class="py-2.5 pl-2.5 pr-1 text-left font-semibold text-[var(--muted-foreground)]">#</th>`;
 const active = state.lbSortKey === c.k;
 const arrow = active ? (state.lbSortDir === 'desc' ? ' ↓' : ' ↑') : '';
+const padCls = ci === cols.length - 1 ? 'pl-1.5 pr-2.5' : 'px-1.5';
 return `
-<th class="py-2.5 px-2 ${c.align === 'right' ? 'text-right' : 'text-left'} whitespace-nowrap">
+<th class="py-2.5 ${padCls} ${c.align === 'right' ? 'text-right' : 'text-left'} whitespace-nowrap overflow-hidden">
 <button type="button" data-lbsort="${c.k}" ${c.tip ? `data-tip-html="${esc(c.tip)}"` : ''}
 class="font-semibold hover:text-[var(--foreground)] transition-colors ${active ? 'lb-th-active' : 'text-[var(--muted-foreground)]'}">
 ${esc(c.lbl)}${arrow}
@@ -1349,25 +1398,25 @@ tbody.innerHTML = rows.map((r, idx) => {
 const slotKey = `lb_${idx}`;
 armMap[slotKey] = r.entry;
 const barW = Math.min(100, (r.apm / maxApm) * 100);
-const heroThumbs = r.heroes.slice(0, 5).map(h => heroImg(h, 'w-7 h-4 rounded-sm object-cover')).join('');
-const extraH = r.heroes.length > 5 ? `<span class="text-[var(--muted-foreground)] font-mono ml-0.5">+${r.heroes.length - 5}</span>` : '';
+const heroThumbs = r.heroes.slice(0, 4).map(h => heroImg(h, 'w-6 h-3.5 rounded-sm object-cover shrink-0')).join('');
+const extraH = r.heroes.length > 4 ? `<span class="text-[var(--muted-foreground)] font-mono ml-0.5 shrink-0">+${r.heroes.length - 4}</span>` : '';
 return `
 <tr data-jump-profile="${esc(r.pl)}" class="lb-row border-t ghost-divider cursor-pointer">
-<td class="py-1.5 pl-3 pr-1.5 font-mono tabular-nums text-[var(--muted-foreground)]">${idx + 1}</td>
-<td class="py-1.5 px-2 whitespace-nowrap">
-<div class="flex items-center gap-2.5">
+<td class="py-1.5 pl-2.5 pr-1 font-mono tabular-nums text-[var(--muted-foreground)]">${idx + 1}</td>
+<td class="py-1.5 px-1.5 overflow-hidden">
+<div class="flex items-center gap-2 min-w-0">
 ${teamImg(r.tm, 'w-7 h-7 object-contain shrink-0 team-logo-img')}
-<div class="leading-tight min-w-0">
-<div class="flex items-center gap-1.5">
-<span class="font-bold text-[var(--foreground)]">${esc(r.pl)}</span>
-<span class="inline-flex items-center justify-center w-5 h-5 rounded surface-recessed text-[var(--muted-foreground)]">${posIcon(r.pos, 13)}</span>
+<div class="leading-tight min-w-0 flex-1">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-bold text-[var(--foreground)] truncate">${esc(r.pl)}</span>
+<span class="inline-flex items-center justify-center w-5 h-5 rounded surface-recessed text-[var(--muted-foreground)] shrink-0">${posIcon(r.pos, 13)}</span>
 </div>
-<div class="flex items-center gap-1 mt-1">${heroThumbs}${extraH}</div>
+<div class="flex items-center gap-1 mt-1 overflow-hidden">${heroThumbs}${extraH}</div>
 </div>
 </div>
 </td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">
-<span class="inline-grid items-baseline justify-end" style="grid-template-columns: 2.4ch 0.55rem 2.2ch 0.85ch 2.2ch;">
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">
+<span class="inline-grid items-baseline justify-end" style="grid-template-columns: 2.3ch 0.45rem 2.1ch 0.8ch 2.1ch;">
 <strong class="text-right text-[var(--foreground)]">${r.games}</strong>
 <span></span>
 <span class="text-right opacity-85">${r.wins}</span>
@@ -1375,21 +1424,21 @@ ${teamImg(r.tm, 'w-7 h-7 object-contain shrink-0 team-logo-img')}
 <span class="text-left opacity-85">${r.losses}</span>
 </span>
 </td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
-<div class="inline-flex items-center justify-end gap-2 w-28">
-<div class="w-14 h-2 rounded-sm overflow-hidden surface-recessed shrink-0">
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
+<div class="inline-flex items-center justify-end gap-1.5 w-[100px]">
+<div class="w-12 h-2 rounded-sm overflow-hidden surface-recessed shrink-0">
 <div class="h-full rounded-sm" style="width:${barW.toFixed(1)}%; background:${COL_A}; opacity:0.85;"></div>
 </div>
 <strong class="w-11 text-right" style="color:${COL_A};">${r.apm.toFixed(1)}</strong>
 </div>
 </td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.uniq.toFixed(1)}</td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.rep.toFixed(1)}</td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap font-semibold" style="color:${r.repPct >= 18 ? 'var(--warning)' : 'var(--muted-foreground)'};">${r.repPct.toFixed(1)}%</td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.p50}</td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap font-semibold" style="color:var(--warning);">${r.p95}</td>
-<td class="py-1.5 px-2 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">${r.aClick.toFixed(0)}%</td>
-<td class="py-1.5 pl-2 pr-3 text-right whitespace-nowrap">
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.uniq.toFixed(1)}</td>
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.rep.toFixed(1)}</td>
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap font-semibold" style="color:${r.repPct >= 18 ? 'var(--warning)' : 'var(--muted-foreground)'};">${r.repPct.toFixed(1)}%</td>
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.p50}</td>
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap font-semibold" style="color:var(--warning);">${r.p95}</td>
+<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">${r.aClick.toFixed(0)}%</td>
+<td class="py-1.5 pl-1.5 pr-2.5 text-right whitespace-nowrap">
 <span data-arm-slot="${slotKey}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-mono font-semibold cursor-help ${r.arm ? 'badge-arm-on' : 'badge-arm-off'}">
 ${r.arm ? 'ON' : 'OFF'}
 </span>
@@ -1638,7 +1687,7 @@ ${teamImg(ctx.prof.tm, 'w-full h-full object-contain team-logo-img')}
 <span class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none" style="color:${COL_A};">${esc(ctx.prof.pl)}</span>
 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded surface-recessed text-xs font-mono text-[var(--muted-foreground)]">${pm.svg}<span>${pm.short} ${pm.name}</span></span>
 <span data-arm-slot="prof" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold cursor-help ${armOn ? 'badge-arm-on' : 'badge-arm-off'}">
-${SUB_ICONS.mouse}
+${armOn ? SUB_ICONS.mouseAuto : SUB_ICONS.mouseManual}
 <span>Auto-RMB: ${armOn ? 'ON' : 'OFF'}</span>
 </span>
 </div>
@@ -2460,7 +2509,7 @@ ${isOpen ? popoverHtml(slotKey) : ''}
 ${SUB_ICONS.repeat}<span>Repeats <strong class="text-[var(--foreground)]">${s.repApm.toFixed(0)}/min</strong> (${s.repPct.toFixed(1)}%)</span>
 </div>
 <span data-arm-slot="${slotKey}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-mono font-semibold cursor-help ${armOn ? 'badge-arm-on' : 'badge-arm-off'}">
-${SUB_ICONS.mouse}
+${armOn ? SUB_ICONS.mouseAuto : SUB_ICONS.mouseManual}
 <span>Auto-RMB: ${armOn ? 'ON' : 'OFF'}</span>
 </span>
 <button type="button" data-jump-profile="${esc(e.pl)}"${jumpGidAttr} class="text-xs font-semibold text-[var(--primary)] hover:underline whitespace-nowrap" title="Open ${esc(e.pl)}'s Player Profile">Profile &rarr;</button>
@@ -2868,9 +2917,9 @@ document.getElementById('decompPhaseBadge').textContent = phName;
 document.getElementById('catDiffFormula').innerHTML =
 `<span class="font-bold" style="color:${COL_A};">${esc(a.pl)}</span> <span class="text-[var(--muted-foreground)]">&minus;</span> <span class="font-bold" style="color:${COL_B};">${esc(b.pl)}</span>`;
 document.getElementById('catAxisHint').innerHTML = `
-<span style="color:${COL_B};">&larr; ${esc(b.pl)} higher</span>
+<span style="color:${COL_A};">&larr; ${esc(a.pl)} higher</span>
 <span>0</span>
-<span style="color:${COL_A};">${esc(a.pl)} higher &rarr;</span>
+<span style="color:${COL_B};">${esc(b.pl)} higher &rarr;</span>
 `;
 const cA = getCatApms(a, state.phaseIdx), cB = getCatApms(b, state.phaseIdx);
 const subA = getAtkSubApms(a, state.phaseIdx), subB = getAtkSubApms(b, state.phaseIdx);
@@ -2883,7 +2932,8 @@ const maxAbs = Math.max(15, ...rows.map(r => Math.abs(r.diff)), ...atkSubs.map(r
 const armA = a.arm, armB = b.arm, armMismatch = armA[0] !== armB[0];
 const renderSubRow = s => {
 const wPct = Math.min(50, (Math.abs(s.diff) / maxAbs) * 50);
-const leftPct = s.diff >= 0 ? 50 : 50 - wPct;
+const wDraw = Math.abs(s.diff) < 0.05 ? 0 : Math.max(1, wPct);
+const leftPct = s.diff >= 0 ? 50 - wDraw : 50;
 const col = diffColor(s.diff);
 return `
 <div class="space-y-1 text-xs">
@@ -2900,7 +2950,7 @@ return `
 </div>
 <div class="relative w-full h-1.5 rounded-sm overflow-hidden surface-recessed">
 <div class="absolute top-0 bottom-0 w-px" style="left: 50%; background: var(--muted-foreground); opacity: 0.45;"></div>
-<div class="absolute top-0 bottom-0 rounded-sm" style="left: ${leftPct.toFixed(1)}%; width: ${Math.max(1, wPct).toFixed(1)}%; background: ${col}; opacity: 0.78;"></div>
+${wDraw > 0 ? `<div class="absolute top-0 bottom-0 rounded-sm" style="left: ${leftPct.toFixed(1)}%; width: ${wDraw.toFixed(1)}%; background: ${col}; opacity: 0.78;"></div>` : ''}
 </div>
 </div>
 `;
@@ -2908,7 +2958,8 @@ return `
 const catWrap = document.getElementById('catDiffWrap');
 catWrap.innerHTML = rows.map(r => {
 const wPct = Math.min(50, (Math.abs(r.diff) / maxAbs) * 50);
-const leftPct = r.diff >= 0 ? 50 : 50 - wPct;
+const wDraw = Math.abs(r.diff) < 0.05 ? 0 : Math.max(1, wPct);
+const leftPct = r.diff >= 0 ? 50 - wDraw : 50;
 const col = diffColor(r.diff);
 const moveExtra = r.idx === 0 ? `
 <div class="ml-3 pl-3 sub-tree-border pt-1 space-y-1 text-xs">
@@ -2941,7 +2992,7 @@ return `
 </div>
 <div class="relative w-full h-2.5 rounded-sm overflow-hidden surface-recessed">
 <div class="absolute top-0 bottom-0 w-px" style="left: 50%; background: var(--muted-foreground); opacity: 0.45;"></div>
-<div class="absolute top-0 bottom-0 rounded-sm" style="left: ${leftPct.toFixed(1)}%; width: ${Math.max(1, wPct).toFixed(1)}%; background: ${col}; opacity: 0.88;"></div>
+${wDraw > 0 ? `<div class="absolute top-0 bottom-0 rounded-sm" style="left: ${leftPct.toFixed(1)}%; width: ${wDraw.toFixed(1)}%; background: ${col}; opacity: 0.88;"></div>` : ''}
 </div>
 ${moveExtra}
 ${atkExtra}
@@ -3410,14 +3461,16 @@ Auto-RMB ${ins.drivers[1].r2.toFixed(0)}% &bull; Hero ${ins.drivers[2].r2.toFixe
 `;
 
 // ---- 1. Row 1 Left: Do Supports Click Less? ----
-document.getElementById('insRoleArmGroup').innerHTML = [
-['all', 'All Pros'],
-['on', 'Auto-RMB'],
-['off', 'Manual']
-].map(([v, l]) => `
-<button type="button" data-ins-rolearm="${v}" aria-pressed="${state.insRoleArm === v}"
-class="seg-btn px-2 py-1 rounded font-semibold transition-colors">${l}</button>
+const insRoleArmEl = document.getElementById('insRoleArmGroup');
+insRoleArmEl.innerHTML = [
+['all', 'All Pros', SUB_ICONS.mouseAll],
+['on', 'Auto-RMB', SUB_ICONS.mouseAuto],
+['off', 'Manual', SUB_ICONS.mouseManual]
+].map(([v, l, ic]) => `
+<button type="button" data-ins-rolearm="${v}" data-tip-html="${esc(ARM_FILTER_TIPS[v])}" aria-pressed="${state.insRoleArm === v}"
+class="seg-btn px-2 py-1 rounded font-semibold transition-colors inline-flex items-center gap-1.5">${ic}<span>${l}</span></button>
 `).join('');
+bindStaticTips(insRoleArmEl);
 
 const rList = ins.roleStats[state.insRoleArm];
 const rTotalGames = rList.reduce((a, r) => a + r.nGames, 0);
@@ -3425,7 +3478,7 @@ const rOverallMean = rTotalGames > 0 ? rList.reduce((a, r) => a + r.mean * r.nGa
 const rMaxScale = Math.max(60, ...rList.map(r => Math.max(r.mean, r.p75))) * 1.12;
 const armLabel = state.insRoleArm === 'all' ? 'All Pros' : state.insRoleArm === 'on' ? 'Auto-RMB ON only' : 'Manual clickers only';
 document.getElementById('insRoleSub').textContent =
-`${phName} · ${modeLbl} · ${armLabel} (${rTotalGames.toLocaleString()} games) · bar = avg, bracket = middle 50%`;
+`${phName} · ${modeLbl} · ${armLabel} (${rTotalGames.toLocaleString()} player-games) · bar = avg, bracket = middle 50%`;
 
 const roleWrap = document.getElementById('insRoleWrap');
 roleWrap.innerHTML = rList.map(r => {
@@ -3436,7 +3489,7 @@ const p25X = Math.min(100, (r.p25 / rMaxScale) * 100);
 const p75X = Math.min(100, (r.p75 / rMaxScale) * 100);
 const medX = Math.min(100, (r.med / rMaxScale) * 100);
 const deltaAvg = r.mean - rOverallMean;
-const tipHtml = `<strong>${pm.short} ${pm.name}</strong> (${r.nGames} games)<br/>Avg: <strong>${r.mean.toFixed(1)} APM</strong> &bull; Median: <strong>${r.med.toFixed(1)}</strong><br/>Middle 50% range: <strong>${r.p25.toFixed(0)}–${r.p75.toFixed(0)} APM</strong><br/>Unique: ${r.uniqMean.toFixed(1)}/min &bull; Repeats: ${r.repPct.toFixed(1)}% &bull; A-Click: ${r.aClick.toFixed(0)}%<br/>Auto-RMB adoption: <strong>${r.posArmOn}/${r.posPros} pros (${r.armPct.toFixed(0)}%)</strong>`;
+const tipHtml = `<strong>${pm.short} ${pm.name}</strong> (${r.nGames} player-games)<br/>Avg: <strong>${r.mean.toFixed(1)} APM</strong> &bull; Median: <strong>${r.med.toFixed(1)}</strong><br/>Middle 50% range: <strong>${r.p25.toFixed(0)}–${r.p75.toFixed(0)} APM</strong><br/>Unique: ${r.uniqMean.toFixed(1)}/min &bull; Repeats: ${r.repPct.toFixed(1)}% &bull; A-Click: ${r.aClick.toFixed(0)}%<br/>Auto-RMB adoption: <strong>${r.posArmOn}/${r.posPros} pros (${r.armPct.toFixed(0)}%)</strong>`;
 return `
 <div class="space-y-1.5 cursor-help" data-tip-html="${esc(tipHtml)}">
 <div class="flex items-center justify-between gap-2 text-xs">
@@ -3605,7 +3658,7 @@ const placedBoxes = [];
 const logoNodes = tRows.map((t, i) => {
 const cx = sx(t.apm), cy = sy(t.wr);
 const ringCol = t.wr >= 50 ? 'var(--success)' : 'var(--muted-foreground)';
-const logoSrc = (ICONS.teams && ICONS.teams[t.tm]) || '';
+const logoSrc = teamLogoSrc(t.tm);
 const mono = t.tm.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
 let lblSvg = '';
 if (labelTeamSet.has(t.tm)) {
@@ -3780,7 +3833,7 @@ ${heroImg(h.hero, 'w-8 h-5 rounded-sm object-cover shrink-0')}
 bindStaticTips(heroLiftWrap);
 
 // ---- 5. Row 3 Right: What Actually Explains APM? (R^2 + Action DNA) ----
-document.getElementById('insDriverBadge').textContent = `${phName} · ${ins.validCount.toLocaleString()} games`;
+document.getElementById('insDriverBadge').textContent = `${phName} · ${ins.validCount.toLocaleString()} player-games`;
 const varWrap = document.getElementById('insVarWrap');
 varWrap.innerHTML = ins.drivers.map(d => `
 <div class="grid items-center gap-2.5 text-xs cursor-help" style="grid-template-columns: 126px 1fr 48px;" data-tip-html="${esc(`<strong>${d.lbl}: ${d.r2.toFixed(1)}%</strong><br/>${d.tip}`)}">
@@ -3891,7 +3944,7 @@ ${vals.map((v, i) => `<circle cx="${pxAt(i).toFixed(1)}" cy="${pyAt(v).toFixed(1
 ${[0, 1, 2, 3].map(i => {
 const x = pxAt(i);
 const tipRows = [1, 2, 3, 4, 5].map(pos => ({ pos, v: ins.phaseEvo.byRole[pos][i] })).sort((a, b) => b.v - a.v);
-const tipHtml = `<strong>${DATA.phases[i]} (${phaseMinsShort[i]})</strong> &middot; ${ins.phaseEvo.counts[i].toLocaleString()} games<br/>` +
+const tipHtml = `<strong>${DATA.phases[i]} (${phaseMinsShort[i]})</strong> &middot; ${ins.phaseEvo.counts[i].toLocaleString()} player-games<br/>` +
 tipRows.map(r => `<span style="color:${POS_COLORS[r.pos]};">&bull;</span> <strong>Pos ${r.pos}</strong> (${POS_META[r.pos].name}): <strong class="font-mono">${r.v.toFixed(1)}</strong>`).join('<br/>') +
 `<br/><span class="text-[var(--primary)]">Click column to focus global phase</span>`;
 return `<rect x="${(x - 46).toFixed(1)}" y="${pmT}" width="92" height="${ipH + pmB}" fill="transparent" class="cursor-pointer" data-ins-phase="${i + 1}" data-tip-html="${esc(tipHtml)}"/>`;
@@ -4349,7 +4402,7 @@ const gPhase = e.target.closest('button[data-gphase]');
 if (gPhase) { state.phaseIdx = Number(gPhase.dataset.gphase); renderAll(); return; }
 // Insights tab interactions
 const insArm = e.target.closest('button[data-ins-rolearm]');
-if (insArm) { state.insRoleArm = insArm.dataset.insRolearm; renderInsights(); return; }
+if (insArm) { state.insRoleArm = insArm.dataset.insRolearm; hideTip(); renderInsights(); return; }
 const insPhase = e.target.closest('[data-ins-phase]');
 if (insPhase) {
 const nextP = Number(insPhase.dataset.insPhase);
@@ -4402,7 +4455,7 @@ return;
 const lbPos = e.target.closest('button[data-lbpos]');
 if (lbPos) { state.lbPosFilter = Number(lbPos.dataset.lbpos); renderLeaderboard(); return; }
 const lbArm = e.target.closest('button[data-lbarm]');
-if (lbArm) { state.lbArmFilter = lbArm.dataset.lbarm; renderLeaderboard(); return; }
+if (lbArm) { state.lbArmFilter = lbArm.dataset.lbarm; hideTip(); renderLeaderboard(); return; }
 const lbSort = e.target.closest('button[data-lbsort]');
 if (lbSort) {
 const key = lbSort.dataset.lbsort;
