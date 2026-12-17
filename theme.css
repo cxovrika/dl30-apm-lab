@@ -206,3 +206,22 @@ html, body {
 .popover-row:hover {
   background: color-mix(in srgb, var(--primary) 10%, var(--content));
 }
+.bar-hold-pulse {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--muted-foreground) 46%, var(--content)),
+    color-mix(in srgb, var(--muted-foreground) 46%, var(--content)) 4px,
+    color-mix(in srgb, var(--muted-foreground) 22%, var(--content)) 4px,
+    color-mix(in srgb, var(--muted-foreground) 22%, var(--content)) 8px
+  );
+}
+.bar-hold-pulse-off {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--muted-foreground) 26%, var(--content)),
+    color-mix(in srgb, var(--muted-foreground) 26%, var(--content)) 4px,
+    color-mix(in srgb, var(--muted-foreground) 10%, var(--content)) 4px,
+    color-mix(in srgb, var(--muted-foreground) 10%, var(--content)) 8px
+  );
+  opacity: 0.55;
+}

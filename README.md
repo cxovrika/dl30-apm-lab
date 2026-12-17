@@ -9,7 +9,7 @@ Every action is extracted directly from Dota 2 Source 2 replays (`.dem`) via `DO
 - **Human Unit Orders only**: Synthetic key-up `CONTINUE (33)` events are excluded automatically; pause periods and post-game ticks are stripped via the replay game clock.
 - **Exact Repeat Deduplication**: Distinguishes unique intentional orders from exact back-to-back identical spam clicks (matching order type, unit selection, target, ability, coordinates, and queue flag).
 - **Alive Only (default)**: Excludes dead time and orders issued while dead so APM reflects active play speed.
-- **Auto-Repeat Right Mouse Detection**: Identifies players holding right-click (`dota_player_auto_repeat_right_mouse`) from consecutive `MOVE_TO_POSITION` tick-delta bursts.
+- **Auto-Repeat Right Mouse Detection & `No Hold-RMB` Filter**: Identifies players using `dota_player_auto_repeat_right_mouse` and optionally filters out automatic right-click hold/repeat pulses so Auto-RMB and Manual players can be compared on an equal footing.
 - **Action Breakdown**: Splits APM across Move, Attack (Attack Target vs Attack-Move / A-click), Cast, Hold/Stop, and Items/Other.
 - **Distribution & Tempo Zones**: 15-second window KDE curves, Typical (median) & Peak (95th percentile burst) APM, and phase-by-phase / minute-by-minute trajectories.
 
