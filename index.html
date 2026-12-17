@@ -18,49 +18,62 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
 <!-- Top Web App Navigation & Single Global Filter Bar -->
 <nav id="topNav" class="sticky top-0 z-30 sticky-hud">
-<div class="max-w-6xl mx-auto px-3 sm:px-5 pt-2 pb-1.5 flex flex-wrap items-center justify-between gap-2 min-w-0">
+<div class="max-w-6xl mx-auto px-2.5 sm:px-5 pt-1.5 sm:pt-2 pb-1.5 flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
 <!-- Primary 4-Tab Switcher -->
-<div class="inline-flex rounded-md surface-panel p-0.5 text-xs font-bold shrink-0 overflow-x-auto no-scrollbar" role="tablist" aria-label="Dashboard views">
+<div class="grid grid-cols-4 flex-1 sm:flex-none sm:inline-flex rounded-md surface-panel p-0.5 text-xs font-bold min-w-0" role="tablist" aria-label="Dashboard views">
 <button id="tabAllBtn" type="button" role="tab" data-tab="all" aria-selected="true"
-class="nav-tab-active px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
-<svg width="15" height="15" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><g transform="translate(0,100) scale(0.01953125,-0.01953125)"><path d="M2393 4910 c-28 -5 -74 -19 -102 -30 -29 -11 -60 -20 -71 -20 -81 0 -353 -211 -450 -350 -173 -247 -238 -628 -108 -630 13 -1 39 -7 58 -15 138 -53 147 -53 165 12 13 46 43 54 107 28 22 -9 72 -22 112 -31 39 -8 94 -23 121 -34 28 -11 79 -26 115 -34 36 -8 92 -24 124 -36 71 -26 142 -28 185 -5 18 9 72 25 121 36 49 10 111 28 138 38 27 11 77 25 110 31 34 6 81 20 104 30 75 34 117 28 135 -20 20 -50 44 -57 103 -31 25 10 64 22 87 26 239 38 32 620 -310 868 -36 26 -68 45 -152 90 -132 70 -419 107 -592 77z M1080 3721 c-171 -50 -200 -61 -269 -100 -126 -70 -308 -240 -356 -331 -98 -189 -116 -236 -130 -328 -7 -48 -20 -136 -29 -197 -9 -60 -25 -222 -36 -360 -11 -137 -27 -288 -35 -335 -34 -193 -3 -283 130 -372 39 -26 75 -47 80 -47 9 -1 169 -79 240 -118 11 -6 69 -35 128 -64 60 -30 111 -57 113 -61 9 -14 52 -8 58 8 12 32 6 828 -7 845 -17 22 -45 35 -92 43 -22 4 -54 16 -71 26 -17 10 -58 25 -90 35 -37 11 -69 28 -91 50 l-33 33 0 134 c0 177 16 196 119 143 27 -13 79 -29 116 -35 37 -6 84 -19 104 -30 21 -10 75 -26 120 -34 46 -9 104 -25 129 -36 78 -35 109 -35 208 -2 49 17 112 35 139 42 31 7 69 26 100 51 98 78 161 124 205 153 60 39 230 126 247 126 26 0 113 50 129 75 20 30 -4 90 -104 261 -39 65 -191 219 -271 273 -72 49 -190 111 -209 111 -9 0 -50 12 -91 26 -105 37 -349 45 -451 15z M3640 3721 c-171 -50 -200 -61 -269 -100 -127 -71 -309 -241 -355 -331 -13 -25 -30 -58 -39 -75 -71 -135 -80 -171 -50 -201 21 -20 91 -53 115 -54 20 0 210 -96 259 -130 44 -31 99 -75 160 -127 63 -54 93 -69 154 -78 28 -4 78 -18 112 -32 98 -38 119 -39 219 -4 49 16 107 33 129 37 22 4 67 17 100 30 33 13 94 30 137 38 42 8 94 24 117 35 87 45 101 24 101 -143 0 -164 -5 -175 -102 -211 -40 -15 -98 -38 -128 -50 -30 -12 -72 -25 -92 -29 -69 -13 -68 -3 -68 -457 0 -224 3 -414 6 -423 6 -16 49 -22 58 -8 2 4 53 31 113 61 59 29 117 58 128 64 71 39 231 117 240 118 28 1 153 98 182 142 48 71 49 97 20 342 -14 121 -29 265 -32 320 -9 152 -58 537 -75 591 -16 52 -71 178 -84 194 -7 8 -25 37 -41 64 -34 60 -187 213 -264 265 -72 49 -190 111 -209 111 -9 0 -50 12 -91 26 -105 37 -349 45 -451 15z M2414 2750 c-228 -32 -434 -139 -608 -315 -79 -80 -226 -279 -226 -307 0 -5 -13 -43 -29 -83 -20 -50 -34 -107 -41 -177 -7 -57 -18 -150 -26 -208 -7 -58 -20 -179 -28 -270 -32 -348 -38 -408 -50 -504 -31 -253 2 -293 430 -507 164 -83 303 -154 309 -160 17 -17 74 -10 85 11 7 13 10 159 8 449 -3 489 0 472 -89 500 -24 7 -64 23 -89 34 -25 11 -67 25 -93 33 -139 37 -164 75 -162 246 1 187 10 192 210 132 175 -52 328 -96 487 -138 63 -16 116 -7 343 62 494 149 467 152 470 -52 3 -173 -16 -207 -128 -237 -21 -6 -74 -26 -117 -45 -43 -19 -90 -34 -104 -34 -13 0 -38 -11 -53 -24 l-28 -24 -3 -434 c-2 -238 0 -443 3 -456 9 -37 50 -50 83 -26 15 11 158 85 317 164 319 159 368 193 419 294 l28 55 -22 183 c-12 101 -26 244 -30 318 -8 124 -13 171 -40 390 -9 73 -24 200 -34 291 -5 42 -52 178 -78 224 -6 11 -25 47 -41 80 -67 136 -312 374 -425 413 -18 6 -46 20 -62 32 -25 18 -131 54 -240 81 -52 13 -276 19 -346 9z"/></g></svg>
-<span>All Players</span>
+class="nav-tab-active px-1.5 sm:px-3 py-1.5 rounded transition-colors inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+<svg width="14" height="14" viewBox="0 0 100 100" fill="currentColor" class="shrink-0" aria-hidden="true"><g transform="translate(0,100) scale(0.01953125,-0.01953125)"><path d="M2393 4910 c-28 -5 -74 -19 -102 -30 -29 -11 -60 -20 -71 -20 -81 0 -353 -211 -450 -350 -173 -247 -238 -628 -108 -630 13 -1 39 -7 58 -15 138 -53 147 -53 165 12 13 46 43 54 107 28 22 -9 72 -22 112 -31 39 -8 94 -23 121 -34 28 -11 79 -26 115 -34 36 -8 92 -24 124 -36 71 -26 142 -28 185 -5 18 9 72 25 121 36 49 10 111 28 138 38 27 11 77 25 110 31 34 6 81 20 104 30 75 34 117 28 135 -20 20 -50 44 -57 103 -31 25 10 64 22 87 26 239 38 32 620 -310 868 -36 26 -68 45 -152 90 -132 70 -419 107 -592 77z M1080 3721 c-171 -50 -200 -61 -269 -100 -126 -70 -308 -240 -356 -331 -98 -189 -116 -236 -130 -328 -7 -48 -20 -136 -29 -197 -9 -60 -25 -222 -36 -360 -11 -137 -27 -288 -35 -335 -34 -193 -3 -283 130 -372 39 -26 75 -47 80 -47 9 -1 169 -79 240 -118 11 -6 69 -35 128 -64 60 -30 111 -57 113 -61 9 -14 52 -8 58 8 12 32 6 828 -7 845 -17 22 -45 35 -92 43 -22 4 -54 16 -71 26 -17 10 -58 25 -90 35 -37 11 -69 28 -91 50 l-33 33 0 134 c0 177 16 196 119 143 27 -13 79 -29 116 -35 37 -6 84 -19 104 -30 21 -10 75 -26 120 -34 46 -9 104 -25 129 -36 78 -35 109 -35 208 -2 49 17 112 35 139 42 31 7 69 26 100 51 98 78 161 124 205 153 60 39 230 126 247 126 26 0 113 50 129 75 20 30 -4 90 -104 261 -39 65 -191 219 -271 273 -72 49 -190 111 -209 111 -9 0 -50 12 -91 26 -105 37 -349 45 -451 15z M3640 3721 c-171 -50 -200 -61 -269 -100 -127 -71 -309 -241 -355 -331 -13 -25 -30 -58 -39 -75 -71 -135 -80 -171 -50 -201 21 -20 91 -53 115 -54 20 0 210 -96 259 -130 44 -31 99 -75 160 -127 63 -54 93 -69 154 -78 28 -4 78 -18 112 -32 98 -38 119 -39 219 -4 49 16 107 33 129 37 22 4 67 17 100 30 33 13 94 30 137 38 42 8 94 24 117 35 87 45 101 24 101 -143 0 -164 -5 -175 -102 -211 -40 -15 -98 -38 -128 -50 -30 -12 -72 -25 -92 -29 -69 -13 -68 -3 -68 -457 0 -224 3 -414 6 -423 6 -16 49 -22 58 -8 2 4 53 31 113 61 59 29 117 58 128 64 71 39 231 117 240 118 28 1 153 98 182 142 48 71 49 97 20 342 -14 121 -29 265 -32 320 -9 152 -58 537 -75 591 -16 52 -71 178 -84 194 -7 8 -25 37 -41 64 -34 60 -187 213 -264 265 -72 49 -190 111 -209 111 -9 0 -50 12 -91 26 -105 37 -349 45 -451 15z M2414 2750 c-228 -32 -434 -139 -608 -315 -79 -80 -226 -279 -226 -307 0 -5 -13 -43 -29 -83 -20 -50 -34 -107 -41 -177 -7 -57 -18 -150 -26 -208 -7 -58 -20 -179 -28 -270 -32 -348 -38 -408 -50 -504 -31 -253 2 -293 430 -507 164 -83 303 -154 309 -160 17 -17 74 -10 85 11 7 13 10 159 8 449 -3 489 0 472 -89 500 -24 7 -64 23 -89 34 -25 11 -67 25 -93 33 -139 37 -164 75 -162 246 1 187 10 192 210 132 175 -52 328 -96 487 -138 63 -16 116 -7 343 62 494 149 467 152 470 -52 3 -173 -16 -207 -128 -237 -21 -6 -74 -26 -117 -45 -43 -19 -90 -34 -104 -34 -13 0 -38 -11 -53 -24 l-28 -24 -3 -434 c-2 -238 0 -443 3 -456 9 -37 50 -50 83 -26 15 11 158 85 317 164 319 159 368 193 419 294 l28 55 -22 183 c-12 101 -26 244 -30 318 -8 124 -13 171 -40 390 -9 73 -24 200 -34 291 -5 42 -52 178 -78 224 -6 11 -25 47 -41 80 -67 136 -312 374 -425 413 -18 6 -46 20 -62 32 -25 18 -131 54 -240 81 -52 13 -276 19 -346 9z"/></g></svg>
+<span class="hidden sm:inline">All Players</span><span class="sm:hidden">All</span>
 </button>
 <button id="tabProfileBtn" type="button" role="tab" data-tab="profile" aria-selected="false"
-class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
-<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="5.2" r="3.1"/><path d="M2.2 14c.6-2.9 2.7-4.5 5.8-4.5s5.2 1.6 5.8 4.5z"/></svg>
-<span>Player Profile</span>
+class="nav-tab-idle px-1.5 sm:px-3 py-1.5 rounded transition-colors inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" class="shrink-0" aria-hidden="true"><circle cx="8" cy="5.2" r="3.1"/><path d="M2.2 14c.6-2.9 2.7-4.5 5.8-4.5s5.2 1.6 5.8 4.5z"/></svg>
+<span class="hidden sm:inline">Player Profile</span><span class="sm:hidden">Profile</span>
 </button>
 <button id="tabDiffBtn" type="button" role="tab" data-tab="diff" aria-selected="false"
-class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
-<svg width="14" height="14" viewBox="0 0 300 300" fill="currentColor" aria-hidden="true"><path d="M64.7,103.9l44.9-44.9c0.6-0.6,0.6-1.6,0-2.2L96.1,43.5c-0.6-0.6-1.6-0.6-2.2,0l-6.9,6.9c-0.6,0.6-1.6,0.6-2.2,0L48.4,13.8C30.1-4.5,28.9-3.4,15.6,10C2.2,23.4,1.1,24.5,19.4,42.8L56,79.4c0.6,0.6,0.6,1.6,0,2.2l-6.9,6.9c-0.6,0.6-0.6,1.6,0,2.2l13.4,13.4C63.1,104.5,64.1,104.5,64.7,103.9z M30.5,37.7l12.8-12.9c1.7-1.7,4.4-1.7,6,0c1.7,1.7,1.7,4.4,0,6L36.5,43.8c-1.7,1.7-4.4,1.7-6,0C28.8,42.1,28.8,39.4,30.5,37.7z M49,56.2l12.9-12.9c1.7-1.7,4.4-1.7,6,0c1.7,1.7,1.7,4.4,0,6L55,62.2c-1.7,1.7-4.4,1.7-6,0C47.3,60.6,47.3,57.9,49,56.2z"/><path d="M114.3,128.9c9.2-8,17.3-14.6,25.8-21.5c0.4-0.3,1.1-1.2,0.2-1.8C125.7,94,115,86.1,109.8,82.2c-2-1.4-3-2.2-4.4-0.9C101,85.8,92.5,94.3,87.7,99c-1.3,1.3-1,2.4,0.3,3.8c3.8,4.2,13,14,24.2,26.2C112.5,129.3,113.2,129.9,114.3,128.9z"/><path d="M186.5,146c-9.8,10.6-18.6,20.1-28.4,30.7c-0.5,0.6,0,1.7,0.3,2.1c7.6,8.1,14.2,15.3,18.9,20.3c22.8,24.5,81.7,98.8,81.7,98.8s4.1,5.4,5.6-0.7c2.5-10.1,7.1-33.4-3.8-65.3c-8.3-24.3-39.6-56.9-71.8-85.7C188.5,145.7,187.4,145.2,186.5,146z"/><path d="M35.4,297.1c1.5,6.1,5.6,0.7,5.6,0.7s58.9-74.3,81.7-98.8c20.6-22,77.9-84,89.2-96.2c1.3-1.4,1.6-2.5,0.3-3.8c-4.7-4.7-13.3-13.3-17.7-17.7c-1.3-1.3-2.4-0.6-4.4,0.9C170.1,97,56.2,182,39.2,231.8C28.3,263.7,32.9,287,35.4,297.1z"/><path d="M237.5,103.9l13.4-13.4c0.6-0.6,0.6-1.6,0-2.2l-6.9-6.9c-0.6-0.6-0.6-1.6,0-2.2l36.6-36.6c18.3-18.3,17.2-19.5,3.9-32.8c-13.4-13.4-14.5-14.5-32.8,3.9L215,50.4c-0.6,0.6-1.6,0.6-2.2,0l-6.9-6.9c-0.6-0.6-1.6-0.6-2.2,0l-13.4,13.4c-0.6,0.6-0.6,1.6,0,2.2l44.9,44.9C235.9,104.5,236.9,104.5,237.5,103.9z M269.5,43.8c-1.7,1.7-4.4,1.7-6,0l-12.9-12.9c-1.7-1.7-1.7-4.4,0-6c1.7-1.7,4.4-1.7,6,0l12.9,12.9C271.2,39.4,271.2,42.1,269.5,43.8z M251,62.2c-1.7,1.7-4.4,1.7-6,0l-12.9-12.9c-1.7-1.7-1.7-4.4,0-6c1.7-1.7,4.4-1.7,6,0L251,56.2C252.7,57.9,252.7,60.6,251,62.2z"/></svg>
-<span>Same-Hero Diff</span>
+class="nav-tab-idle px-1.5 sm:px-3 py-1.5 rounded transition-colors inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+<svg width="13" height="13" viewBox="0 0 300 300" fill="currentColor" class="shrink-0" aria-hidden="true"><path d="M64.7,103.9l44.9-44.9c0.6-0.6,0.6-1.6,0-2.2L96.1,43.5c-0.6-0.6-1.6-0.6-2.2,0l-6.9,6.9c-0.6,0.6-1.6,0.6-2.2,0L48.4,13.8C30.1-4.5,28.9-3.4,15.6,10C2.2,23.4,1.1,24.5,19.4,42.8L56,79.4c0.6,0.6,0.6,1.6,0,2.2l-6.9,6.9c-0.6,0.6-0.6,1.6,0,2.2l13.4,13.4C63.1,104.5,64.1,104.5,64.7,103.9z M30.5,37.7l12.8-12.9c1.7-1.7,4.4-1.7,6,0c1.7,1.7,1.7,4.4,0,6L36.5,43.8c-1.7,1.7-4.4,1.7-6,0C28.8,42.1,28.8,39.4,30.5,37.7z M49,56.2l12.9-12.9c1.7-1.7,4.4-1.7,6,0c1.7,1.7,1.7,4.4,0,6L55,62.2c-1.7,1.7-4.4,1.7-6,0C47.3,60.6,47.3,57.9,49,56.2z"/><path d="M114.3,128.9c9.2-8,17.3-14.6,25.8-21.5c0.4-0.3,1.1-1.2,0.2-1.8C125.7,94,115,86.1,109.8,82.2c-2-1.4-3-2.2-4.4-0.9C101,85.8,92.5,94.3,87.7,99c-1.3,1.3-1,2.4,0.3,3.8c3.8,4.2,13,14,24.2,26.2C112.5,129.3,113.2,129.9,114.3,128.9z"/><path d="M186.5,146c-9.8,10.6-18.6,20.1-28.4,30.7c-0.5,0.6,0,1.7,0.3,2.1c7.6,8.1,14.2,15.3,18.9,20.3c22.8,24.5,81.7,98.8,81.7,98.8s4.1,5.4,5.6-0.7c2.5-10.1,7.1-33.4-3.8-65.3c-8.3-24.3-39.6-56.9-71.8-85.7C188.5,145.7,187.4,145.2,186.5,146z"/><path d="M35.4,297.1c1.5,6.1,5.6,0.7,5.6,0.7s58.9-74.3,81.7-98.8c20.6-22,77.9-84,89.2-96.2c1.3-1.4,1.6-2.5,0.3-3.8c-4.7-4.7-13.3-13.3-17.7-17.7c-1.3-1.3-2.4-0.6-4.4,0.9C170.1,97,56.2,182,39.2,231.8C28.3,263.7,32.9,287,35.4,297.1z"/><path d="M237.5,103.9l13.4-13.4c0.6-0.6,0.6-1.6,0-2.2l-6.9-6.9c-0.6-0.6-0.6-1.6,0-2.2l36.6-36.6c18.3-18.3,17.2-19.5,3.9-32.8c-13.4-13.4-14.5-14.5-32.8,3.9L215,50.4c-0.6,0.6-1.6,0.6-2.2,0l-6.9-6.9c-0.6-0.6-1.6-0.6-2.2,0l-13.4,13.4c-0.6,0.6-0.6,1.6,0,2.2l44.9,44.9C235.9,104.5,236.9,104.5,237.5,103.9z M269.5,43.8c-1.7,1.7-4.4,1.7-6,0l-12.9-12.9c-1.7-1.7-1.7-4.4,0-6c1.7-1.7,4.4-1.7,6,0l12.9,12.9C271.2,39.4,271.2,42.1,269.5,43.8z M251,62.2c-1.7,1.7-4.4,1.7-6,0l-12.9-12.9c-1.7-1.7-1.7-4.4,0-6c1.7-1.7,4.4-1.7,6,0L251,56.2C252.7,57.9,252.7,60.6,251,62.2z"/></svg>
+<span class="hidden sm:inline">Same-Hero Diff</span><span class="sm:hidden">Diff</span>
 </button>
 <button id="tabInsightsBtn" type="button" role="tab" data-tab="insights" aria-selected="false"
-class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
-<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12.8h12"/><path d="M3.2 10.2l3-3.2 2.5 2.1 3.9-4.7"/><path d="M10.4 4.4h2.2v2.2"/></svg>
+class="nav-tab-idle px-1.5 sm:px-3 py-1.5 rounded transition-colors inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap">
+<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M2 12.8h12"/><path d="M3.2 10.2l3-3.2 2.5 2.1 3.9-4.7"/><path d="M10.4 4.4h2.2v2.2"/></svg>
 <span>Insights</span>
 </button>
 </div>
-<div class="flex items-center gap-2 shrink-0 min-w-0">
-<span id="hudContextPill" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono text-[var(--muted-foreground)] truncate"></span>
-<button id="themeToggleBtn" type="button" class="px-2.5 py-1 rounded-md surface-panel text-xs font-mono text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors whitespace-nowrap cursor-pointer" title="Toggle light/dark theme">☀ Light</button>
+<div class="flex items-center gap-1.5 sm:gap-2 shrink-0 min-w-0">
+<span id="hudContextPill" class="hidden md:inline-flex items-center gap-1.5 text-xs font-mono text-[var(--muted-foreground)] truncate"></span>
+<button id="themeToggleBtn" type="button" class="px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md surface-panel text-xs font-mono text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors whitespace-nowrap cursor-pointer inline-flex items-center justify-center" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">☀<span class="hidden sm:inline ml-1">Light</span></button>
 </div>
 </div>
-<!-- Unified Global Filters Row: Phase + Action Mode + Alive Only -->
-<div class="border-t ghost-divider">
-<div class="max-w-6xl mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
-<div class="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap min-w-0">
+<!-- Mobile Slim Active-Filter Bar (collapses global filters on <md so sticky HUD stays slim) -->
+<div class="border-t ghost-divider md:hidden">
+<div class="max-w-6xl mx-auto px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs min-w-0">
+<button id="mobileFilterToggle" type="button" aria-expanded="false" aria-controls="globalFilterDrawer"
+class="flex-1 flex items-center justify-between gap-2 min-w-0 text-left">
+<div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
+<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-[var(--muted-foreground)]" aria-hidden="true"><path d="M2 3.5h12l-4.5 5.2v3.8l-3 1.2V8.7L2 3.5z"/></svg>
+<div id="mobileFilterSummary" class="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+</div>
+<span id="mobileFilterBtnLbl" class="px-2 py-0.5 rounded surface-panel text-[var(--primary)] font-semibold shrink-0 inline-flex items-center gap-1">Filters &#9662;</span>
+</button>
+</div>
+</div>
+<!-- Unified Global Filters Row: Phase + Action Mode + No Hold-RMB + Alive Only -->
+<div id="globalFilterDrawer" class="hidden md:block border-t ghost-divider">
+<div class="max-w-6xl mx-auto px-2.5 sm:px-5 py-2 md:py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs min-w-0">
+<div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0">
 <span class="text-[var(--muted-foreground)] font-medium shrink-0">Game Phase:</span>
-<div id="globalPhaseTabs" class="inline-flex rounded-md surface-panel p-0.5"></div>
+<div id="globalPhaseTabs" class="inline-flex flex-wrap sm:flex-nowrap rounded-md surface-panel p-0.5"></div>
 </div>
 <div class="flex flex-wrap items-center gap-1.5" data-filter-bar="top"></div>
 </div>
 </div>
 </nav>
-<div class="max-w-6xl mx-auto px-3 sm:px-5 py-3.5 space-y-4 min-w-0">
+<div class="max-w-6xl mx-auto px-2.5 sm:px-5 py-3 sm:py-3.5 space-y-3.5 sm:space-y-4 min-w-0">
 <!-- Slim Tournament Context Line -->
-<div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted-foreground)]">
+<div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono text-[var(--muted-foreground)]">
 <span id="metaStrip">DreamLeague S30 &bull; Patch 7.42a &bull; Loading tournament data…</span>
 </div>
 <!-- =================================================================== -->
@@ -70,40 +83,41 @@ class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-cent
 <div class="text-sm font-bold text-[var(--foreground)]">Loading DreamLeague Season 30 APM dataset…</div>
 <div class="text-xs font-mono text-[var(--muted-foreground)]">Fetching parsed human unit orders &amp; icons</div>
 </div>
-<main id="allView" class="hidden space-y-4 min-w-0">
+<main id="allView" class="hidden space-y-3.5 sm:space-y-4 min-w-0">
 <!-- Cohort KPI Summary Strip -->
-<section id="lbSummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 min-w-0"></section>
+<section id="lbSummaryStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 min-w-0"></section>
 <!-- Leaderboard Controls & Sortable Table -->
-<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3 sm:p-4 space-y-2.5 sm:space-y-3 min-w-0">
 <!-- Row 1: Role + Auto-RMB + Multi-game toggle + Search -->
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-<div id="lbPosPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+<div id="lbPosPills" class="flex flex-wrap items-center gap-1"></div>
 <div id="lbArmGroup" class="inline-flex rounded-md surface-well p-0.5 whitespace-nowrap"></div>
 <button id="lbMultiBtn" type="button" aria-pressed="false" class="chip-off px-2 py-1 rounded-md font-semibold transition-colors whitespace-nowrap">
 2+ Games Only
 </button>
 </div>
-<input id="lbSearchInput" type="text" placeholder="Search player or team…" aria-label="Search leaderboard" class="input-field rounded-md px-2.5 py-1 text-xs w-44" />
+<input id="lbSearchInput" type="text" placeholder="Search player or team…" aria-label="Search leaderboard" class="input-field rounded-md px-2.5 py-1.5 sm:py-1 text-xs w-full sm:w-44" />
 </div>
-<div class="flex items-center justify-end text-xs text-[var(--muted-foreground)]">
-<span>Click column headers to sort &middot; click any player to open Profile</span>
+<div class="flex items-center justify-between sm:justify-end text-[11px] sm:text-xs text-[var(--muted-foreground)]">
+<span class="sm:hidden">Tap player for Profile &middot; swipe table &rarr;</span>
+<span class="hidden sm:inline">Click column headers to sort &middot; click any player to open Profile</span>
 </div>
 <!-- Sortable Table -->
 <div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md">
-<table class="w-full min-w-[1080px] table-fixed text-xs border-collapse">
+<table class="lb-table w-full min-w-[1080px] table-fixed text-xs border-collapse">
 <colgroup>
-<col style="width:30px;" />
-<col />
-<col style="width:116px;" />
-<col style="width:114px;" />
-<col style="width:105px;" />
-<col style="width:106px;" />
-<col style="width:92px;" />
-<col style="width:75px;" />
-<col style="width:62px;" />
-<col style="width:91px;" />
-<col style="width:99px;" />
+<col class="lb-col-rank" style="width:30px;" />
+<col class="lb-col-player" />
+<col class="lb-col-games" style="width:116px;" />
+<col class="lb-col-apm" style="width:114px;" />
+<col class="lb-col-uniq" style="width:105px;" />
+<col class="lb-col-rep" style="width:106px;" />
+<col class="lb-col-reppct" style="width:92px;" />
+<col class="lb-col-p50" style="width:75px;" />
+<col class="lb-col-p95" style="width:62px;" />
+<col class="lb-col-aclick" style="width:91px;" />
+<col class="lb-col-arm" style="width:99px;" />
 </colgroup>
 <thead id="lbThead" class="border-b ghost-divider"></thead>
 <tbody id="lbTbody"></tbody>
@@ -114,40 +128,40 @@ class="nav-tab-idle px-3 py-1.5 rounded transition-colors inline-flex items-cent
 <!-- =================================================================== -->
 <!-- VIEW 2: PLAYER PROFILE (Averaged Across Games OR Concrete Game)     -->
 <!-- =================================================================== -->
-<main id="profileView" class="hidden space-y-4 min-w-0">
+<main id="profileView" class="hidden space-y-3.5 sm:space-y-4 min-w-0">
 <!-- Clean Selection Deck: Player -> Matches -->
-<section class="relative z-20 surface-panel rounded-lg p-3.5 space-y-3.5 min-w-0">
+<section class="relative z-20 surface-panel rounded-lg p-3 sm:p-3.5 space-y-3 sm:space-y-3.5 min-w-0">
 <div class="space-y-2.5">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <div class="flex items-center gap-2">
 <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Player</span>
 <span id="profRosterNote" class="font-mono text-[var(--muted-foreground)]"></span>
 </div>
-<div class="flex flex-wrap items-center gap-2 min-w-0">
+<div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
 <div id="profTeamDrop" class="relative shrink-0"></div>
-<input id="profSearchInput" type="text" placeholder="Search player…" aria-label="Search player" class="input-field rounded-md px-2.5 py-1 text-xs w-36 sm:w-44" />
+<input id="profSearchInput" type="text" placeholder="Search player…" aria-label="Search player" class="input-field rounded-md px-2.5 py-1.5 sm:py-1 text-xs flex-1 min-w-[110px] sm:flex-none sm:w-44" />
 </div>
 </div>
-<div class="flex flex-wrap items-center gap-2 text-xs">
+<div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
 <span class="text-[var(--muted-foreground)] font-medium shrink-0">Role:</span>
-<div id="profPosPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar whitespace-nowrap"></div>
+<div id="profPosPills" class="flex flex-wrap items-center gap-1"></div>
 </div>
 <div id="profPlayerStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 </div>
-<div class="pt-3 border-t ghost-divider space-y-2.5">
+<div class="pt-3 border-t ghost-divider space-y-2">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span id="profScopeTitle" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)] truncate"></span>
-<div id="profRefGroup" class="inline-flex items-center gap-1 rounded-md surface-well p-0.5"></div>
+<div id="profRefGroup" class="inline-flex items-center gap-1 rounded-md surface-well p-0.5 overflow-x-auto no-scrollbar max-w-full"></div>
 </div>
-<div id="profGameStrip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 max-h-[296px] overflow-y-auto no-scrollbar pr-0.5"></div>
+<div id="profGameStrip" class="flex overflow-x-auto gap-2 pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:max-h-[296px] sm:overflow-y-auto no-scrollbar pr-0.5"></div>
 </div>
 </section>
 <!-- Player Hero Profile Stage -->
-<section id="profStage" class="surface-panel rounded-lg p-4 sm:p-5 hero-stage-glow min-w-0"></section>
+<section id="profStage" class="surface-panel rounded-lg p-3.5 sm:p-5 hero-stage-glow min-w-0"></section>
 <!-- Profile Row 1 (50/50 equal height): APM by Game Phase + Action Breakdown & Input Composition -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-<div class="flex flex-col gap-4 min-w-0 h-full">
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 flex-1">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+<div class="flex flex-col gap-3.5 sm:gap-4 min-w-0 h-full">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 flex-1">
 <div class="flex items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Phase Trajectory</div>
@@ -158,16 +172,16 @@ Reset to Full
 </button>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-<span id="profPhaseLegend" class="inline-flex items-center gap-3"></span>
-<span class="text-[var(--muted-foreground)]">Click a phase to focus</span>
+<span id="profPhaseLegend" class="inline-flex flex-wrap items-center gap-3"></span>
+<span class="text-[var(--muted-foreground)]">Tap a phase to focus</span>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md p-2.5 flex-1 flex items-center">
-<div id="profPhaseWrap" class="w-full min-w-[360px]"></div>
+<div class="w-full surface-well rounded-md p-2 sm:p-2.5 flex-1 flex items-center min-w-0">
+<div id="profPhaseWrap" class="w-full min-w-0"></div>
 </div>
 </section>
-<section id="profGameConsistencyCard" class="hidden surface-panel rounded-lg p-4 space-y-2.5 min-w-0"></section>
+<section id="profGameConsistencyCard" class="hidden surface-panel rounded-lg p-3.5 sm:p-4 space-y-2.5 min-w-0"></section>
 </div>
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Mechanical Profile</div>
@@ -176,14 +190,14 @@ Reset to Full
 <span id="profDriverPhaseBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
 <div class="flex-1 flex flex-col gap-3">
-<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col gap-2.5 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 flex-1 flex flex-col gap-2.5 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-bold text-sm text-[var(--foreground)]">By Action Type</span>
 <span id="profCatRefLabel" class="font-mono text-xs text-[var(--muted-foreground)]"></span>
 </div>
 <div id="profCatWrap" class="flex-1 flex flex-col justify-between gap-2.5"></div>
 </div>
-<div class="surface-well rounded-md p-3.5 space-y-2.5 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 space-y-2.5 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-bold text-sm text-[var(--foreground)]">Action Composition: Unique · Repeats · Hold-RMB</span>
 <span class="text-[var(--muted-foreground)]">Total APM composition</span>
@@ -194,7 +208,7 @@ Reset to Full
 </section>
 </div>
 <!-- Profile Module 3: APM Distribution & Tempo Zones (Full Width) -->
-<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Intensity Profile</div>
@@ -202,16 +216,16 @@ Reset to Full
 </div>
 <span id="profDistPhaseBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
-<div class="surface-well rounded-md p-3 space-y-1.5">
+<div class="surface-well rounded-md p-2.5 sm:p-3 space-y-1.5">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-semibold text-[var(--foreground)]">Smooth Density Curve <span class="font-normal text-[var(--muted-foreground)]">(15s windows &middot; equal area)</span></span>
 <span id="profKdeSummary" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar">
-<div id="profKdeWrap" class="min-w-[560px]"></div>
+<div class="w-full min-w-0">
+<div id="profKdeWrap" class="w-full min-w-0"></div>
 </div>
 </div>
-<div class="surface-well rounded-md p-3 space-y-2.5">
+<div class="surface-well rounded-md p-2.5 sm:p-3 space-y-2.5">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span id="profZoneTitle" class="font-semibold text-[var(--foreground)]"></span>
 <span id="profZoneLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--muted-foreground)]"></span>
@@ -220,13 +234,13 @@ Reset to Full
 </div>
 </section>
 <!-- Profile Module 4: Minute-by-Minute Pace -->
-<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Match Pace Over Time</div>
 <h2 id="profTlHeading" class="text-base font-bold tracking-tight mt-0.5">Minute-by-Minute APM Trajectory</h2>
 </div>
-<div class="flex flex-wrap items-center gap-3 text-xs">
+<div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
 <div id="profTlLegend" class="flex flex-wrap items-center gap-3"></div>
 <div id="profSmoothGroup" class="inline-flex rounded-md surface-well p-0.5">
 <button type="button" data-val="smooth3" aria-pressed="true" class="seg-btn px-2.5 py-1 rounded font-semibold whitespace-nowrap">3-min Avg</button>
@@ -234,37 +248,37 @@ Reset to Full
 </div>
 </div>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md p-2.5">
-<div id="profTimelineWrap" class="min-w-[600px]"></div>
+<div class="w-full surface-well rounded-md p-2 sm:p-2.5 min-w-0">
+<div id="profTimelineWrap" class="w-full min-w-0"></div>
 </div>
 </section>
 </main>
 <!-- =================================================================== -->
 <!-- VIEW 3: SAME-HERO APM DIFF (Head-to-Head Players Comparison)        -->
 <!-- =================================================================== -->
-<main id="diffView" class="hidden space-y-4 min-w-0">
+<main id="diffView" class="hidden space-y-3.5 sm:space-y-4 min-w-0">
 <!-- Clean Hero Selection Deck -->
-<section class="surface-panel rounded-lg p-3.5 space-y-2.5 min-w-0">
+<section class="surface-panel rounded-lg p-3 sm:p-3.5 space-y-2.5 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <div class="flex items-center gap-2">
 <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Hero</span>
 <span id="heroPoolNote" class="font-mono text-[var(--muted-foreground)]"></span>
 </div>
-<div class="flex flex-wrap items-center gap-2 min-w-0">
-<div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+<div class="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
+<div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
 <span class="text-[var(--muted-foreground)] font-medium shrink-0">Role:</span>
-<div id="posPills" class="flex items-center gap-1 whitespace-nowrap"></div>
+<div id="posPills" class="flex flex-wrap items-center gap-1"></div>
 </div>
-<input id="heroSearchInput" type="text" placeholder="Search hero…" aria-label="Search hero" class="input-field rounded-md px-2.5 py-1 text-xs w-36 sm:w-44" />
+<input id="heroSearchInput" type="text" placeholder="Search hero…" aria-label="Search hero" class="input-field rounded-md px-2.5 py-1.5 sm:py-1 text-xs w-full sm:w-44" />
 </div>
 </div>
 <div id="heroStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 </section>
 <!-- Hero Matchup Verdict Stage (with Direct VS Player Dropdowns) -->
-<section id="verdictStage" class="relative z-20 surface-panel rounded-lg p-4 sm:p-5 hero-stage-glow min-w-0"></section>
+<section id="verdictStage" class="relative z-20 surface-panel rounded-lg p-3.5 sm:p-5 hero-stage-glow min-w-0"></section>
 <!-- Diff Row 1 (50/50 equal height): APM Gap by Game Phase + By Action Type -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Phase Trajectory</div>
@@ -276,13 +290,13 @@ Reset to Full
 </div>
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span id="dumbbellLegend" class="inline-flex items-center gap-3"></span>
-<span class="text-[var(--muted-foreground)]">Click a phase to focus</span>
+<span class="text-[var(--muted-foreground)]">Tap a phase to focus</span>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md p-2.5 flex-1 flex items-center">
-<div id="dumbbellWrap" class="w-full min-w-[360px]"></div>
+<div class="w-full surface-well rounded-md p-2 sm:p-2.5 flex-1 flex items-center min-w-0">
+<div id="dumbbellWrap" class="w-full min-w-0"></div>
 </div>
 </section>
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Root Cause</div>
@@ -293,14 +307,14 @@ Reset to Full
 <span id="driverPhaseBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)]"></span>
 </div>
 </div>
-<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col gap-3 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 flex-1 flex flex-col gap-3 min-w-0">
 <div id="catAxisHint" class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)] pb-1.5 border-b ghost-divider"></div>
 <div id="catDiffWrap" class="flex-1 flex flex-col justify-between gap-3"></div>
 </div>
 </section>
 </div>
 <!-- Diff Module 2 (Full Width): APM Distribution & Tempo Zones -->
-<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Intensity Profile</div>
@@ -308,16 +322,16 @@ Reset to Full
 </div>
 <span id="diffDistPhaseBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
-<div class="surface-well rounded-md p-3 space-y-1.5">
+<div class="surface-well rounded-md p-2.5 sm:p-3 space-y-1.5">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-semibold text-[var(--foreground)]">Smooth Density Curve <span class="font-normal text-[var(--muted-foreground)]">(15s windows &middot; equal area)</span></span>
 <span id="kdeSummary" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar">
-<div id="kdeWrap" class="min-w-[560px]"></div>
+<div class="w-full min-w-0">
+<div id="kdeWrap" class="w-full min-w-0"></div>
 </div>
 </div>
-<div class="surface-well rounded-md p-3 space-y-2.5">
+<div class="surface-well rounded-md p-2.5 sm:p-3 space-y-2.5">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span id="zoneTitle" class="font-semibold text-[var(--foreground)]"></span>
 <span id="zoneLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--muted-foreground)]"></span>
@@ -326,13 +340,13 @@ Reset to Full
 </div>
 </section>
 <!-- Diff Module 3 (Full Width): Minute-by-Minute Trajectory & Shaded Diff Ribbon -->
-<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Match Pace Over Time</div>
 <h2 class="text-base font-bold tracking-tight mt-0.5">Minute-by-Minute Trajectory &amp; Diff Gap</h2>
 </div>
-<div class="flex flex-wrap items-center gap-3 text-xs">
+<div class="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs">
 <div id="tlLegend" class="flex items-center gap-3"></div>
 <div id="smoothGroup" class="inline-flex rounded-md surface-well p-0.5">
 <button type="button" data-val="smooth3" aria-pressed="true" class="seg-btn px-2.5 py-1 rounded font-semibold whitespace-nowrap">3-min Avg</button>
@@ -340,12 +354,12 @@ Reset to Full
 </div>
 </div>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md p-2.5">
-<div id="timelineWrap" class="min-w-[600px]"></div>
+<div class="w-full surface-well rounded-md p-2 sm:p-2.5 min-w-0">
+<div id="timelineWrap" class="w-full min-w-0"></div>
 </div>
 </section>
 <!-- Diff Module 4: Action Composition: Unique · Repeats · Hold-RMB -->
-<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Root Cause</div>
@@ -353,7 +367,7 @@ Reset to Full
 </div>
 <span id="decompPhaseBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
-<div class="surface-well rounded-md p-3.5 space-y-3 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-bold text-sm text-[var(--foreground)]">Total APM Composition</span>
 <span class="text-[var(--muted-foreground)]">Unique + manual repeats + Hold-RMB</span>
@@ -365,12 +379,12 @@ Reset to Full
 <!-- =================================================================== -->
 <!-- VIEW 4: TOURNAMENT INSIGHTS (Trends, Auto-RMB, Win Rate & Mechanics)-->
 <!-- =================================================================== -->
-<main id="insightsView" class="hidden space-y-4 min-w-0">
+<main id="insightsView" class="hidden space-y-3.5 sm:space-y-4 min-w-0">
 <!-- 4-Up Headline KPI Cards -->
-<section id="insKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 min-w-0"></section>
+<section id="insKpiStrip" class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 min-w-0"></section>
 <!-- Row 1 (50/50 equal height): Role APM Comparison + Auto-Repeat RMB -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Role Comparison</div>
@@ -379,12 +393,12 @@ Reset to Full
 <div id="insRoleArmGroup" class="inline-flex rounded-md surface-well p-0.5 text-xs whitespace-nowrap shrink-0"></div>
 </div>
 <div id="insRoleSub" class="text-xs text-[var(--muted-foreground)]"></div>
-<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col justify-between gap-3 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-3 min-w-0">
 <div id="insRoleWrap" class="flex-1 flex flex-col justify-between gap-2.5"></div>
 </div>
 <div id="insRoleTakeaway" class="surface-recessed rounded-md px-3 py-2 text-xs text-[var(--muted-foreground)] leading-snug"></div>
 </section>
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Settings Impact</div>
@@ -396,7 +410,7 @@ Reset to Full
 </section>
 </div>
 <!-- Row 2 (Full Width): Does Higher APM Win Games? Team Speed vs Win Rate -->
-<section class="surface-panel rounded-lg p-4 space-y-3 min-w-0">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Win-Rate Reality Check</div>
@@ -407,17 +421,17 @@ Reset to Full
 </div>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-<span>All 24 teams plotted by average APM vs tournament map win rate &middot; click any logo to inspect its roster</span>
+<span>All 24 teams plotted by average APM vs tournament map win rate &middot; tap any logo to inspect its roster</span>
 <span id="insWinPhaseNote" class="font-mono"></span>
 </div>
-<div class="w-full overflow-x-auto no-scrollbar surface-well rounded-md p-2.5">
-<div id="insTeamScatterWrap" class="min-w-[640px]"></div>
+<div class="w-full surface-well rounded-md p-2 sm:p-2.5 min-w-0">
+<div id="insTeamScatterWrap" class="w-full min-w-0"></div>
 </div>
 <div id="insWinProofStrip" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 min-w-0"></div>
 </section>
 <!-- Row 3 (50/50 equal height): Hero Mechanical Impact + What Drives APM & Action DNA -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Hero Mechanical Lift</div>
@@ -426,12 +440,12 @@ Reset to Full
 <span id="insHeroBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
 <div id="insHeroSub" class="text-xs text-[var(--muted-foreground)]"></div>
-<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col gap-2 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 flex-1 flex flex-col gap-2 min-w-0">
 <div id="insHeroAxis" class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)] pb-1.5 border-b ghost-divider"></div>
 <div id="insHeroLiftWrap" class="flex-1 flex flex-col justify-between gap-1.5"></div>
 </div>
 </section>
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Root Drivers &amp; Composition</div>
@@ -440,14 +454,14 @@ Reset to Full
 <span id="insDriverBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
 <div class="flex-1 flex flex-col justify-between gap-3 min-w-0">
-<div class="surface-well rounded-md p-3.5 space-y-2.5 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 space-y-2.5 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-bold text-sm text-[var(--foreground)]">Share of APM Variation Explained</span>
 <span class="text-[var(--muted-foreground)] font-mono">across all player-games</span>
 </div>
 <div id="insVarWrap" class="space-y-2"></div>
 </div>
-<div class="surface-well rounded-md p-3.5 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
+<div class="surface-well rounded-md p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 min-w-0">
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
 <span class="font-bold text-sm text-[var(--foreground)]">Action DNA by Role</span>
 <span class="text-[var(--muted-foreground)] font-mono">% of total orders</span>
@@ -458,8 +472,8 @@ Reset to Full
 </section>
 </div>
 <!-- Row 4 (50/50 equal height): Phase Evolution + Click Discipline Map -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 items-stretch">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Match Rhythm</div>
@@ -470,8 +484,8 @@ Reset to Full
 </button>
 </div>
 <div id="insPhaseLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"></div>
-<div class="surface-well rounded-md p-2.5 flex-1 flex items-center min-w-0 overflow-x-auto no-scrollbar">
-<div id="insPhaseChartWrap" class="w-full min-w-[380px]"></div>
+<div class="surface-well rounded-md p-2 sm:p-2.5 flex-1 flex items-center min-w-0">
+<div id="insPhaseChartWrap" class="w-full min-w-0"></div>
 </div>
 <div class="surface-well rounded-md p-3 space-y-2 min-w-0">
 <div class="flex items-center justify-between gap-2 text-xs">
@@ -481,7 +495,7 @@ Reset to Full
 <div id="insPhaseShiftWrap" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 </div>
 </section>
-<section class="surface-panel rounded-lg p-4 flex flex-col gap-3 min-w-0 h-full">
+<section class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 min-w-0 h-full">
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div class="min-w-0">
 <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Player Archetypes</div>
@@ -490,14 +504,14 @@ Reset to Full
 <span id="insDiscBadge" class="font-mono text-xs px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] shrink-0"></span>
 </div>
 <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-<span>Unique speed vs exact repeat share &middot; click any player dot to open Profile</span>
+<span>Unique speed vs exact repeat share &middot; tap any player dot to open Profile</span>
 <span class="inline-flex items-center gap-3 shrink-0">
 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--warning);"></span><span class="font-semibold text-[var(--foreground)]">Auto-RMB</span></span>
 <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1);"></span><span class="font-semibold text-[var(--foreground)]">Manual</span></span>
 </span>
 </div>
-<div class="surface-well rounded-md p-2.5 flex-1 flex items-center min-w-0 overflow-x-auto no-scrollbar">
-<div id="insDiscWrap" class="w-full min-w-[380px]"></div>
+<div class="surface-well rounded-md p-2 sm:p-2.5 flex-1 flex items-center min-w-0">
+<div id="insDiscWrap" class="w-full min-w-0"></div>
 </div>
 <div id="insDiscTakeaway" class="surface-recessed rounded-md px-3 py-2 text-xs text-[var(--muted-foreground)] leading-snug"></div>
 </section>
@@ -505,13 +519,15 @@ Reset to Full
 </main>
 </div>
 <!-- Shared Tooltip -->
-<div id="tooltip" class="fixed z-50 pointer-events-none hidden tooltip-card rounded-md px-3 py-2 text-xs max-w-xs leading-snug"></div>
+<div id="tooltip" class="fixed z-50 pointer-events-none hidden tooltip-card rounded-md px-3 py-2 text-xs max-w-[min(20rem,calc(100vw-16px))] leading-snug"></div>
 <script>
 (async function bootstrapApp() {
 function syncThemeBtn() {
   const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   const btn = document.getElementById('themeToggleBtn');
-  if (btn) btn.textContent = isLight ? '☾ Dark' : '☀ Light';
+  if (btn) btn.innerHTML = isLight
+    ? '☾<span class="hidden sm:inline ml-1">Dark</span>'
+    : '☀<span class="hidden sm:inline ml-1">Light</span>';
 }
 syncThemeBtn();
 const themeBtn = document.getElementById('themeToggleBtn');
@@ -704,8 +720,11 @@ diffPopOpen: null,    // null | 'a' | 'b'
 diffScopePopOpen: null, // null | 'a' | 'b'
 diffPopSearch: '',
 // Insights tab state
-insRoleArm: 'all'     // 'all' | 'on' | 'off'
+insRoleArm: 'all',    // 'all' | 'on' | 'off'
+// Mobile UI state
+mobileFiltersOpen: false
 };
+const isMob = () => window.innerWidth < 640;
 const CHEV_SVG = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M4.5 6.25L8 9.75l3.5-3.5"/></svg>';
 // -------------------------------------------------------------------------
 // Shared Pure Helpers (CONTINUE 33 already stripped from all data!)
@@ -1232,20 +1251,39 @@ return rows;
 }
 // Tooltip
 const tipEl = document.getElementById('tooltip');
+let tipTapTarget = null;
 function showTip(e, html) {
 tipEl.innerHTML = html;
 tipEl.classList.remove('hidden');
 moveTip(e);
 }
-function moveTip(e) {
-const pad = 14, w = tipEl.offsetWidth || 250, h = tipEl.offsetHeight || 130;
-let x = e.clientX + pad, y = e.clientY + pad;
-if (x + w > window.innerWidth - 10) x = e.clientX - w - pad;
-if (y + h > window.innerHeight - 10) y = e.clientY - h - pad;
-tipEl.style.left = `${Math.max(8, x)}px`;
-tipEl.style.top = `${Math.max(8, y)}px`;
+function showTipAtEl(el, html) {
+tipEl.innerHTML = html;
+tipEl.classList.remove('hidden');
+const r = el.getBoundingClientRect();
+const w = tipEl.offsetWidth || 240, h = tipEl.offsetHeight || 110;
+let x = r.left + r.width / 2 - w / 2;
+let y = r.bottom + 8;
+if (y + h > window.innerHeight - 8) y = r.top - h - 8;
+x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
+y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+tipEl.style.left = `${x}px`;
+tipEl.style.top = `${y}px`;
 }
-function hideTip() { tipEl.classList.add('hidden'); }
+function moveTip(e) {
+const pt = (e && e.touches && e.touches[0]) ? e.touches[0] : (e && e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : e;
+if (!pt || pt.clientX == null) return;
+const pad = 14, w = tipEl.offsetWidth || 250, h = tipEl.offsetHeight || 130;
+let x = pt.clientX + pad, y = pt.clientY + pad;
+if (x + w > window.innerWidth - 8) x = pt.clientX - w - pad;
+if (y + h > window.innerHeight - 8) y = pt.clientY - h - pad;
+x = Math.max(8, Math.min(x, window.innerWidth - w - 8));
+y = Math.max(8, Math.min(y, window.innerHeight - h - 8));
+tipEl.style.left = `${x}px`;
+tipEl.style.top = `${y}px`;
+}
+function hideTip() { tipEl.classList.add('hidden'); tipTapTarget = null; }
+function isTouchLike() { return window.matchMedia && window.matchMedia('(hover: none)').matches; }
 function bindArmTipsMap(container, entryMap) {
 container.querySelectorAll('[data-arm-slot]').forEach(el => {
 const entry = entryMap[el.dataset.armSlot];
@@ -1253,6 +1291,13 @@ if (!entry) return;
 el.addEventListener('mouseenter', ev => showTip(ev, armTooltipHtml(entry)));
 el.addEventListener('mousemove', moveTip);
 el.addEventListener('mouseleave', hideTip);
+el.addEventListener('click', ev => {
+if (!isTouchLike()) return;
+ev.stopPropagation();
+if (tipTapTarget === el && !tipEl.classList.contains('hidden')) { hideTip(); return; }
+tipTapTarget = el;
+showTipAtEl(el, armTooltipHtml(entry));
+});
 });
 }
 function bindStaticTips(container) {
@@ -1260,11 +1305,44 @@ container.querySelectorAll('[data-tip-html]').forEach(el => {
 el.addEventListener('mouseenter', ev => showTip(ev, el.dataset.tipHtml));
 el.addEventListener('mousemove', moveTip);
 el.addEventListener('mouseleave', hideTip);
+if (el.tagName !== 'BUTTON' && !el.hasAttribute('data-pscope') && !el.hasAttribute('data-jump-profile')) {
+el.addEventListener('click', ev => {
+if (!isTouchLike()) return;
+ev.stopPropagation();
+if (tipTapTarget === el && !tipEl.classList.contains('hidden')) { hideTip(); return; }
+tipTapTarget = el;
+showTipAtEl(el, el.dataset.tipHtml);
+});
+}
 });
 }
 // -------------------------------------------------------------------------
 // Shared Synced Filter Bars
 // -------------------------------------------------------------------------
+function renderMobileFilterBar() {
+const drawer = document.getElementById('globalFilterDrawer');
+const tog = document.getElementById('mobileFilterToggle');
+const lbl = document.getElementById('mobileFilterBtnLbl');
+const sum = document.getElementById('mobileFilterSummary');
+if (!drawer || !tog || !sum) return;
+drawer.classList.toggle('hidden', !state.mobileFiltersOpen);
+tog.setAttribute('aria-expanded', String(state.mobileFiltersOpen));
+if (lbl) lbl.innerHTML = state.mobileFiltersOpen ? 'Done &#9652;' : 'Filters &#9662;';
+const pills = [];
+pills.push(`<span class="px-1.5 py-0.5 rounded surface-panel text-[var(--foreground)] font-semibold">${esc(PHASE_SHORT[state.phaseIdx])}</span>`);
+if (state.mode !== 'all') {
+pills.push(`<span class="px-1.5 py-0.5 rounded chip-on font-semibold">${state.mode === 'unique' ? 'No Repeats' : 'Repeats'}</span>`);
+}
+if (state.noHoldRmb) {
+pills.push(`<span class="px-1.5 py-0.5 rounded chip-on font-semibold">No Hold-RMB</span>`);
+}
+if (state.alive) {
+pills.push(`<span class="px-1.5 py-0.5 rounded surface-panel text-[var(--primary)] font-semibold">Alive</span>`);
+} else {
+pills.push(`<span class="px-1.5 py-0.5 rounded surface-panel text-[var(--muted-foreground)]">All Time</span>`);
+}
+sum.innerHTML = pills.join('');
+}
 function renderFilterBars() {
 const barHtml = (compact) => `
 <div class="inline-flex rounded-md ${compact ? 'surface-well' : 'surface-panel'} p-0.5">
@@ -1297,9 +1375,10 @@ btn.addEventListener('mouseleave', hideTip);
 const gpEl = document.getElementById('globalPhaseTabs');
 gpEl.innerHTML = PHASE_SHORT.map((lbl, idx) => {
 const on = state.phaseIdx === idx;
-return `<button type="button" data-gphase="${idx}" data-tip-html="${esc(PHASE_TIPS[idx])}" aria-pressed="${on}" class="seg-btn px-2.5 py-1 rounded font-semibold transition-colors whitespace-nowrap ${on ? 'seg-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${lbl}</button>`;
+return `<button type="button" data-gphase="${idx}" data-tip-html="${esc(PHASE_TIPS[idx])}" aria-pressed="${on}" class="seg-btn px-2 sm:px-2.5 py-1 rounded font-semibold transition-colors whitespace-nowrap ${on ? 'seg-active' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">${lbl}</button>`;
 }).join('');
 bindStaticTips(gpEl);
+renderMobileFilterBar();
 }
 function renderTopNav() {
 const tab = state.activeTab;
@@ -1307,7 +1386,7 @@ for (const [id, key] of [['tabAllBtn','all'], ['tabProfileBtn','profile'], ['tab
 const btn = document.getElementById(id);
 const on = tab === key;
 btn.setAttribute('aria-selected', String(on));
-btn.className = `${on ? 'nav-tab-active' : 'nav-tab-idle'} px-3 py-1.5 rounded transition-colors inline-flex items-center gap-1.5 whitespace-nowrap`;
+btn.className = `${on ? 'nav-tab-active' : 'nav-tab-idle'} px-1.5 sm:px-3 py-1.5 rounded transition-colors inline-flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap`;
 }
 document.getElementById('allView').classList.toggle('hidden', tab !== 'all');
 document.getElementById('profileView').classList.toggle('hidden', tab !== 'profile');
@@ -1365,38 +1444,38 @@ const armOffRows = rows.filter(r => r.arm === 0);
 const onAvg = armOnRows.length ? armOnRows.reduce((a, r) => a + r.apm, 0) / armOnRows.length : null;
 const offAvg = armOffRows.length ? armOffRows.reduce((a, r) => a + r.apm, 0) / armOffRows.length : null;
 document.getElementById('lbSummaryStrip').innerHTML = `
-<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[92px] min-w-0 font-mono tabular-nums">
-<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans"><span class="truncate">Cohort Avg (${PHASE_SHORT[state.phaseIdx]})</span><span class="shrink-0 tabular-nums">${n} pros</span></div>
-<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none" style="color:${COL_A};"><span>${avgApm.toFixed(1)}</span><span class="text-xs font-normal text-[var(--muted-foreground)]">APM</span></div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans tabular-nums truncate whitespace-nowrap">${totGames.toLocaleString()} player-games &bull; ${avgRepPct.toFixed(1)}% repeats</div>
+<div class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[86px] sm:h-[92px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans"><span class="truncate">Cohort Avg (${PHASE_SHORT[state.phaseIdx]})</span><span class="shrink-0 tabular-nums">${n} pros</span></div>
+<div class="h-8 flex items-baseline gap-1.5 text-xl sm:text-2xl font-extrabold leading-none" style="color:${COL_A};"><span>${avgApm.toFixed(1)}</span><span class="text-xs font-normal text-[var(--muted-foreground)]">APM</span></div>
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans tabular-nums sm:truncate leading-tight">${totGames.toLocaleString()} player-games &bull; ${avgRepPct.toFixed(1)}% rep</div>
 </div>
-<button type="button" ${fastest ? `data-jump-profile="${esc(fastest.pl)}"` : ''} class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[92px] min-w-0 text-left hover:opacity-90 transition-opacity font-mono tabular-nums">
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">Fastest in View</div>
+<button type="button" ${fastest ? `data-jump-profile="${esc(fastest.pl)}"` : ''} class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[86px] sm:h-[92px] min-w-0 text-left hover:opacity-90 transition-opacity font-mono tabular-nums">
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans truncate">Fastest in View</div>
 ${fastest ? `
-<div class="h-8 flex items-center gap-2 min-w-0 w-full">
+<div class="h-8 flex items-center gap-1.5 sm:gap-2 min-w-0 w-full">
 ${teamImg(fastest.tm, 'w-5 h-5 object-contain team-logo-img')}
-<span class="text-base font-extrabold text-[var(--foreground)] font-sans truncate">${esc(fastest.pl)}</span>
-<span class="text-base font-extrabold ml-auto shrink-0" style="color:${COL_A};">${fastest.apm.toFixed(0)}</span>
+<span class="text-sm sm:text-base font-extrabold text-[var(--foreground)] font-sans truncate">${esc(fastest.pl)}</span>
+<span class="text-sm sm:text-base font-extrabold ml-auto shrink-0" style="color:${COL_A};">${fastest.apm.toFixed(0)}</span>
 </div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans tabular-nums flex items-center gap-1.5 min-w-0 whitespace-nowrap overflow-hidden"><span class="inline-flex items-center gap-1 shrink-0">${posIcon(fastest.pos, 12)}<span>Pos ${fastest.pos}</span></span><span class="shrink-0">&bull;</span><span class="shrink-0">Peak ${fastest.p95}</span><span class="shrink-0">&bull;</span><span class="truncate">${fastest.arm ? 'Auto-RMB' : 'Manual'}</span></div>
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans tabular-nums flex flex-wrap sm:flex-nowrap items-center gap-x-1 gap-y-0.5 min-w-0 leading-tight"><span class="inline-flex items-center gap-0.5 shrink-0">${posIcon(fastest.pos, 11)}<span>Pos ${fastest.pos}</span></span><span class="shrink-0">&bull;</span><span class="shrink-0">Peak ${fastest.p95}</span><span class="hidden sm:inline shrink-0">&bull;</span><span class="hidden sm:inline truncate">${fastest.arm ? 'Auto-RMB' : 'Manual'}</span></div>
 ` : '<div class="h-8 flex items-center text-sm text-[var(--muted-foreground)]">—</div><div class="text-xs">&nbsp;</div>'}
 </button>
-<button type="button" ${topRep ? `data-jump-profile="${esc(topRep.pl)}"` : ''} class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[92px] min-w-0 text-left hover:opacity-90 transition-opacity font-mono tabular-nums">
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">Highest Repeat Share</div>
+<button type="button" ${topRep ? `data-jump-profile="${esc(topRep.pl)}"` : ''} class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[86px] sm:h-[92px] min-w-0 text-left hover:opacity-90 transition-opacity font-mono tabular-nums">
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans truncate">Highest Repeat Share</div>
 ${topRep ? `
-<div class="h-8 flex items-center gap-2 min-w-0 w-full">
+<div class="h-8 flex items-center gap-1.5 sm:gap-2 min-w-0 w-full">
 ${teamImg(topRep.tm, 'w-5 h-5 object-contain team-logo-img')}
-<span class="text-base font-extrabold text-[var(--foreground)] font-sans truncate">${esc(topRep.pl)}</span>
-<span class="text-base font-extrabold ml-auto shrink-0" style="color:var(--warning);">${topRep.repPct.toFixed(1)}%</span>
+<span class="text-sm sm:text-base font-extrabold text-[var(--foreground)] font-sans truncate">${esc(topRep.pl)}</span>
+<span class="text-sm sm:text-base font-extrabold ml-auto shrink-0" style="color:var(--warning);">${topRep.repPct.toFixed(1)}%</span>
 </div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans tabular-nums truncate whitespace-nowrap">${topRep.rep.toFixed(1)}/min repeats &bull; ${topRep.allApm.toFixed(0)} total</div>
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans tabular-nums sm:truncate leading-tight">${topRep.rep.toFixed(1)}/min rep &bull; ${topRep.allApm.toFixed(0)} total</div>
 ` : '<div class="h-8 flex items-center text-sm text-[var(--muted-foreground)]">—</div><div class="text-xs">&nbsp;</div>'}
 </button>
-<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[92px] min-w-0 font-mono tabular-nums">
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">Auto-RMB Split</div>
-<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none text-[var(--foreground)]"><span>${n ? Math.round((armOnRows.length / n) * 100) : 0}%</span><span class="text-xs font-normal text-[var(--warning)]">ON</span></div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans tabular-nums truncate whitespace-nowrap">
-${onAvg !== null ? `Auto ${onAvg.toFixed(0)} APM` : 'Auto —'} &bull; ${offAvg !== null ? `Manual ${offAvg.toFixed(0)} APM` : 'Manual —'}
+<div class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[86px] sm:h-[92px] min-w-0 font-mono tabular-nums">
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans truncate">Auto-RMB Split</div>
+<div class="h-8 flex items-baseline gap-1.5 text-xl sm:text-2xl font-extrabold leading-none text-[var(--foreground)]"><span>${n ? Math.round((armOnRows.length / n) * 100) : 0}%</span><span class="text-xs font-normal text-[var(--warning)]">ON</span></div>
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans tabular-nums sm:truncate leading-tight">
+${onAvg !== null ? `Auto ${onAvg.toFixed(0)}` : 'Auto —'} &bull; ${offAvg !== null ? `Manual ${offAvg.toFixed(0)}` : 'Manual —'}
 </div>
 </div>
 `;
@@ -1404,8 +1483,8 @@ ${onAvg !== null ? `Auto ${onAvg.toFixed(0)} APM` : 'Auto —'} &bull; ${offAvg 
 const cols = [
 { k: null,     lbl: '#',         align: 'left',  tip: null },
 { k: 'pl',     lbl: 'Player',    align: 'left',  tip: 'Sort alphabetically by player name' },
-{ k: 'games',  lbl: 'Games (W–L)', align: 'right', tip: 'Total parsed DL30 matches and Win–Loss record for this player' },
-{ k: 'apm',    lbl: state.mode === 'all' ? 'APM' : state.mode === 'unique' ? 'Unique APM' : 'Repeat APM', align: 'right', tip: 'Active metric APM for selected mode &amp; phase' },
+{ k: 'games',  lbl: 'Games (W–L)', mobLbl: 'Games', align: 'right', tip: 'Total parsed DL30 matches and Win–Loss record for this player' },
+{ k: 'apm',    lbl: state.mode === 'all' ? 'APM' : state.mode === 'unique' ? 'Unique APM' : 'Repeat APM', mobLbl: 'APM', align: 'right', tip: 'Active metric APM for selected mode &amp; phase' },
 { k: 'uniq',   lbl: 'Unique/min',  align: 'right', tip: 'Non-repeated actions per minute' },
 { k: 'rep',    lbl: 'Repeat/min',  align: 'right', tip: 'Exact back-to-back repeated orders per minute' },
 { k: 'repPct', lbl: 'Repeat %',  align: 'right', tip: 'Share of total actions that are exact repeats' },
@@ -1415,15 +1494,18 @@ const cols = [
 { k: 'arm',    lbl: 'Auto-RMB',  align: 'right', tip: 'Detected Auto-Repeat Right Mouse setting' }
 ];
 document.getElementById('lbThead').innerHTML = `<tr>` + cols.map((c, ci) => {
-if (!c.k) return `<th class="py-2.5 pl-2.5 pr-1 text-left font-semibold text-[var(--muted-foreground)]">#</th>`;
+if (!c.k) return `<th class="py-2.5 pl-2 sm:pl-2.5 pr-1 text-left font-semibold text-[var(--muted-foreground)]">#</th>`;
 const active = state.lbSortKey === c.k;
 const arrow = active ? (state.lbSortDir === 'desc' ? ' ↓' : ' ↑') : '';
 const padCls = ci === cols.length - 1 ? 'pl-1.5 pr-2.5' : 'px-1.5';
+const lblHtml = c.mobLbl
+  ? `<span class="hidden sm:inline">${esc(c.lbl)}</span><span class="sm:hidden">${esc(c.mobLbl)}</span>`
+  : esc(c.lbl);
 return `
 <th class="py-2.5 ${padCls} ${c.align === 'right' ? 'text-right' : 'text-left'} whitespace-nowrap overflow-hidden">
 <button type="button" data-lbsort="${c.k}" ${c.tip ? `data-tip-html="${esc(c.tip)}"` : ''}
 class="font-semibold hover:text-[var(--foreground)] transition-colors ${active ? 'lb-th-active' : 'text-[var(--muted-foreground)]'}">
-${esc(c.lbl)}${arrow}
+${lblHtml}${arrow}
 </button>
 </th>
 `;
@@ -1440,38 +1522,42 @@ tbody.innerHTML = rows.map((r, idx) => {
 const slotKey = `lb_${idx}`;
 armMap[slotKey] = r.entry;
 const barW = Math.min(100, (r.apm / maxApm) * 100);
-const heroThumbs = r.heroes.slice(0, 4).map(h => heroImg(h, 'w-6 h-3.5 rounded-sm object-cover shrink-0')).join('');
+const heroThumbs = r.heroes.slice(0, 4).map(h => heroImg(h, 'w-5 h-3 sm:w-6 sm:h-3.5 rounded-sm object-cover shrink-0')).join('');
 const extraH = r.heroes.length > 4 ? `<span class="text-[var(--muted-foreground)] font-mono ml-0.5 shrink-0">+${r.heroes.length - 4}</span>` : '';
 return `
 <tr data-jump-profile="${esc(r.pl)}" class="lb-row border-t ghost-divider cursor-pointer">
-<td class="py-1.5 pl-2.5 pr-1 font-mono tabular-nums text-[var(--muted-foreground)]">${idx + 1}</td>
+<td class="py-1.5 pl-2 sm:pl-2.5 pr-1 font-mono tabular-nums text-[var(--muted-foreground)]">${idx + 1}</td>
 <td class="py-1.5 px-1.5 overflow-hidden">
-<div class="flex items-center gap-2 min-w-0">
-${teamImg(r.tm, 'w-7 h-7 object-contain shrink-0 team-logo-img')}
+<div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+${teamImg(r.tm, 'w-6 h-6 sm:w-7 sm:h-7 object-contain shrink-0 team-logo-img')}
 <div class="leading-tight min-w-0 flex-1">
-<div class="flex items-center gap-1.5 min-w-0">
+<div class="flex items-center gap-1 sm:gap-1.5 min-w-0">
 <span class="font-bold text-[var(--foreground)] truncate">${esc(r.pl)}</span>
-<span class="inline-flex items-center justify-center w-5 h-5 rounded surface-recessed text-[var(--muted-foreground)] shrink-0">${posIcon(r.pos, 13)}</span>
+<span class="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded surface-recessed text-[var(--muted-foreground)] shrink-0">${posIcon(r.pos, 12)}</span>
 </div>
-<div class="flex items-center gap-1 mt-1 overflow-hidden">${heroThumbs}${extraH}</div>
+<div class="flex items-center gap-0.5 sm:gap-1 mt-1 overflow-hidden">${heroThumbs}${extraH}</div>
 </div>
 </div>
 </td>
-<td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">
-<span class="inline-grid items-baseline justify-end" style="grid-template-columns: 2.3ch 0.45rem 2.1ch 0.8ch 2.1ch;">
+<td class="py-1.5 px-1 sm:px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--muted-foreground)]">
+<span class="hidden sm:inline-grid items-baseline justify-end" style="grid-template-columns: 2.3ch 0.45rem 2.1ch 0.8ch 2.1ch;">
 <strong class="text-right text-[var(--foreground)]">${r.games}</strong>
 <span></span>
 <span class="text-right opacity-85">${r.wins}</span>
 <span class="text-center opacity-55">&ndash;</span>
 <span class="text-left opacity-85">${r.losses}</span>
 </span>
+<span class="sm:hidden inline-flex flex-col items-end leading-tight">
+<strong class="text-[var(--foreground)]">${r.games}g</strong>
+<span class="text-[10px] opacity-80">${r.wins}&ndash;${r.losses}</span>
+</span>
 </td>
 <td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap">
-<div class="inline-flex items-center justify-end gap-1.5 w-[100px]">
-<div class="w-12 h-2 rounded-sm overflow-hidden surface-recessed shrink-0">
+<div class="inline-flex items-center justify-end gap-1.5 sm:w-[100px]">
+<div class="hidden sm:block w-12 h-2 rounded-sm overflow-hidden surface-recessed shrink-0">
 <div class="h-full rounded-sm" style="width:${barW.toFixed(1)}%; background:${COL_A}; opacity:0.85;"></div>
 </div>
-<strong class="w-11 text-right" style="color:${COL_A};">${r.apm.toFixed(1)}</strong>
+<strong class="sm:w-11 text-right" style="color:${COL_A};">${r.apm.toFixed(1)}</strong>
 </div>
 </td>
 <td class="py-1.5 px-1.5 text-right font-mono tabular-nums whitespace-nowrap text-[var(--foreground)]">${r.uniq.toFixed(1)}</td>
@@ -1506,7 +1592,7 @@ const trigInner = cur === 'ALL'
 ? '<span>All Teams</span>'
 : `${teamImg(cur, 'w-4 h-4 object-contain shrink-0 team-logo-img')}<span class="truncate">${esc(cur)}</span>`;
 const popHtml = isOpen ? `
-<div class="popover-menu absolute z-40 top-full mt-1.5 right-0 w-60 rounded-lg p-1.5 space-y-0.5 text-left" data-prof-team-popover="1">
+<div class="popover-menu absolute z-40 top-full mt-1.5 left-0 sm:left-auto sm:right-0 w-60 max-w-[calc(100vw-2rem)] rounded-lg p-1.5 space-y-0.5 text-left" data-prof-team-popover="1">
 <div class="max-h-72 overflow-y-auto space-y-0.5">
 <button type="button" data-prof-team-pick="ALL"
 class="popover-row w-full rounded-md px-2 py-1.5 flex items-center justify-between gap-2 text-left text-xs ${cur === 'ALL' ? 'surface-recessed font-bold text-[var(--primary)]' : 'font-semibold text-[var(--foreground)]'}">
@@ -1607,7 +1693,7 @@ const heroThumbs = ctx.games.slice(0, 4).map(g => heroImg(g.hero, 'w-7 h-4 round
 const avgRepTip = `<strong>Exact Repeats (${ctx.games.length}-Game Avg)</strong><br/><strong>${sAvg.repPct.toFixed(1)}%</strong> of all actions (<strong>${sAvg.repApm.toFixed(1)}/min</strong>) are exact back-to-back duplicate clicks; the remaining <strong>${sAvg.uniqApm.toFixed(1)}/min</strong> are unique actions.`;
 cardsHtml += `
 <button type="button" data-pscope="avg"
-class="player-tile ${isAvg ? 'player-tile-a' : ''} rounded-md p-2.5 flex flex-col justify-between gap-2 text-left">
+class="player-tile ${isAvg ? 'player-tile-a' : ''} w-[238px] shrink-0 sm:w-auto rounded-md p-2.5 flex flex-col justify-between gap-2 text-left">
 <div class="flex items-center justify-between gap-2">
 <div>
 <div class="text-xs font-extrabold" style="color:${isAvg ? COL_A : 'var(--foreground)'};">All ${ctx.games.length} Games (Avg)</div>
@@ -1627,7 +1713,7 @@ const on = ctx.isConcrete && ctx.activeEntry.id === g.id;
 const s = getPhaseStats(g, state.phaseIdx);
 const inH2H = GID_TO_GROUP.has(g.id);
 return `
-<div data-pscope="${g.id}" class="player-tile ${on ? 'player-tile-a' : ''} rounded-md p-2.5 flex flex-col justify-between gap-2 cursor-pointer">
+<div data-pscope="${g.id}" class="player-tile ${on ? 'player-tile-a' : ''} w-[224px] shrink-0 sm:w-auto rounded-md p-2.5 flex flex-col justify-between gap-2 cursor-pointer">
 <div class="flex items-center justify-between gap-2 min-w-0">
 <div class="flex items-center gap-2 min-w-0">
 ${heroImg(g.hero, 'w-11 h-6 rounded-sm object-cover shrink-0')}
@@ -1868,7 +1954,7 @@ document.getElementById('profKdeSummary').innerHTML = `
 <span class="font-semibold" style="color:${COL_A};">${esc(shortPl(ctx.prof.pl))}</span> Typical <strong>${dP.p50}</strong> &middot; Peak <strong style="color:var(--warning);">${dP.p95}</strong>
 ${dR ? `&nbsp;&bull;&nbsp; <span class="text-[var(--muted-foreground)]">${esc(ctx.refKind === 'own' ? 'Own Avg' : `Pos ${ctx.prof.pos} Avg`)}</span> Typical <strong>${dR.p50}</strong>` : ''}
 `;
-const W = 920, H = 216;
+const W = isMob() ? 520 : 920, H = isMob() ? 200 : 216;
 const padL = 20, padR = 20, padT = 34, padB = 26;
 const plotW = W - padL - padR, plotH = H - padT - padB;
 const baseY = padT + plotH;
@@ -2033,7 +2119,7 @@ for (const pt of env) if (pt.max !== null && pt.max > yRaw) yRaw = pt.max;
 }
 const yStep = yRaw <= 160 ? 40 : yRaw <= 320 ? 80 : 100;
 const yMax = Math.ceil(yRaw / yStep) * yStep;
-const W = 920, H = 236;
+const W = isMob() ? 520 : 920, H = isMob() ? 210 : 236;
 const padL = 46, padR = 14, padT = 24, padB = 26;
 const plotW = W - padL - padR, plotH = H - padT - padB;
 const sx = m => padL + (m / maxM) * plotW;
@@ -2108,7 +2194,7 @@ for (const seg of segs) {
 if (seg.length > 1) svg += `<polyline points="${seg.join(' ')}" fill="none" stroke="${COL_A}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
 }
 }
-const mStep = maxM > 50 ? 10 : 5;
+const mStep = isMob() ? (maxM > 40 ? 15 : 10) : (maxM > 50 ? 10 : 5);
 for (let m = 0; m <= maxM; m += mStep) {
 svg += `<text x="${sx(m).toFixed(1)}" y="${H - 6}" font-size="12" text-anchor="middle" fill="var(--muted-foreground)" class="font-mono tabular-nums">${m}:00</text>`;
 }
@@ -2305,7 +2391,7 @@ consCard.innerHTML = `
 <span class="text-[var(--muted-foreground)]">Click any match to inspect</span>
 </div>
 <div class="overflow-auto max-h-[268px] no-scrollbar surface-well rounded-md p-2.5">
-<table class="w-full text-xs font-mono tabular-nums">
+<table class="w-full min-w-[390px] text-xs font-mono tabular-nums whitespace-nowrap">
 <thead>
 <tr class="text-[var(--muted-foreground)] text-left font-sans">
 <th class="pb-1.5 pr-2 font-semibold">Hero</th>
@@ -2395,9 +2481,9 @@ const items = g.players.map((plObj, i) => {
 const e = getPooledHeroEntry(g.k, plObj);
 return { i, plObj, e, s: getPhaseStats(e, state.phaseIdx) };
 }).filter(x => !q || x.plObj.pl.toLowerCase().includes(q) || x.plObj.tm.toLowerCase().includes(q) || x.plObj.gids.some(id => DATA.games[id].opp.toLowerCase().includes(q)));
-const alignCls = slotKey === 'b' ? 'right-0' : 'left-0';
+const alignCls = slotKey === 'b' ? 'left-0 md:left-auto md:right-0' : 'left-0';
 return `
-<div class="popover-menu absolute z-40 top-full mt-1.5 ${alignCls} w-full min-w-[300px] rounded-lg p-2 space-y-1.5 text-left" data-diff-popover="${slotKey}">
+<div class="popover-menu absolute z-40 top-full mt-1.5 ${alignCls} w-full sm:min-w-[300px] max-w-[calc(100vw-2rem)] rounded-lg p-2 space-y-1.5 text-left" data-diff-popover="${slotKey}">
 ${g.players.length > 6 ? `
 <input type="text" data-diff-popsearch="1" value="${esc(state.diffPopSearch)}" placeholder="Search ${g.players.length} ${esc(g.hero)} players..."
 class="input-field w-full rounded-md px-2.5 py-1.5 text-xs" autocomplete="off" />
@@ -2461,9 +2547,9 @@ const curGm = activeScope === 'avg' ? null : DATA.games[activeScope];
 const trigHtml = curGm
 ? `<span class="inline-flex items-center gap-1.5 min-w-0 truncate"><span>vs</span>${teamImg(curGm.opp, 'w-4 h-4 object-contain shrink-0 team-logo-img')}<span class="font-sans font-semibold text-[var(--foreground)] truncate">${esc(curGm.opp)}</span><span class="text-[var(--muted-foreground)] shrink-0">&middot; ${fmtDur(curGm.dur)}</span><span class="font-bold shrink-0" style="color:${curGm.w ? 'var(--success)' : 'var(--error)'};">${curGm.w ? 'W' : 'L'}</span></span>`
 : `<span class="truncate">All ${plObj.gids.length} games (Avg &middot; ${avgS.apm.toFixed(0)} APM)</span>`;
-const scopeAlignCls = alignRight ? 'right-0' : 'left-0';
+const scopeAlignCls = alignRight ? 'left-0 md:left-auto md:right-0' : 'left-0';
 const scopePopHtml = isScopeOpen ? `
-<div class="popover-menu absolute z-40 top-full mt-1.5 ${scopeAlignCls} w-full min-w-[336px] rounded-lg p-1.5 space-y-0.5 text-left" data-diff-scope-popover="${slotKey}">
+<div class="popover-menu absolute z-40 top-full mt-1.5 ${scopeAlignCls} w-[min(336px,calc(100vw-2.5rem))] sm:min-w-[336px] rounded-lg p-1.5 space-y-0.5 text-left" data-diff-scope-popover="${slotKey}">
 <div class="max-h-64 overflow-y-auto space-y-0.5">
 <button type="button" data-diff-scope-pick="${slotKey}:avg"
 class="popover-row w-full rounded-md px-2 py-1.5 flex items-center justify-between gap-2 text-left ${activeScope === 'avg' ? 'surface-recessed' : ''}">
@@ -2709,7 +2795,7 @@ document.getElementById('kdeSummary').innerHTML = `
 &nbsp;&bull;&nbsp;
 <span class="font-semibold" style="color:${COL_B};">${esc(shortPl(b.pl))}</span> Typical <strong>${dB.p50}</strong> &middot; Peak <strong>${dB.p95}</strong>
 `;
-const W = 920, H = 216;
+const W = isMob() ? 520 : 920, H = isMob() ? 200 : 216;
 const padL = 20, padR = 20, padT = 34, padB = 26;
 const plotW = W - padL - padR, plotH = H - padT - padB;
 const baseY = padT + plotH;
@@ -2848,7 +2934,7 @@ ${teamImg(b.tm, 'w-4 h-4 object-contain team-logo-img')}
 <span>${esc(b.pl)}${b.isPooled ? ` <span class="font-normal text-[var(--muted-foreground)]">(${b.nGames}-game avg)</span>` : ''}</span>
 </span>
 `;
-const W = 920, H = 236;
+const W = isMob() ? 520 : 920, H = isMob() ? 210 : 236;
 const padL = 46, padR = 14, padT = 24, padB = 26;
 const plotW = W - padL - padR, plotH = H - padT - padB;
 const sx = m => padL + (m / maxM) * plotW;
@@ -2911,7 +2997,7 @@ if (seg.length > 1) svg += `<polyline points="${seg.join(' ')}" fill="none" stro
 };
 drawSeries(sB, COL_B, '6 3');
 drawSeries(sA, COL_A, '');
-const mStep = maxM > 50 ? 10 : 5;
+const mStep = isMob() ? (maxM > 40 ? 15 : 10) : (maxM > 50 ? 10 : 5);
 for (let m = 0; m <= maxM; m += mStep) {
 svg += `<text x="${sx(m).toFixed(1)}" y="${H - 6}" font-size="12" text-anchor="middle" fill="var(--muted-foreground)" class="font-mono tabular-nums">${m}:00</text>`;
 }
@@ -3473,52 +3559,52 @@ const fastWinPct = ins.teamMaps ? (ins.fastTeamWins / ins.teamMaps) * 100 : 0;
 const topDriver = ins.drivers[0];
 
 document.getElementById('insKpiStrip').innerHTML = `
-<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
-<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
-<span class="truncate">Pos 5 vs Fastest Role</span>
-<span class="shrink-0 inline-flex items-center gap-1">${posIcon(5, 12)}<span>Pos 5</span></span>
+<div class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[88px] sm:h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">Pos 5 vs Fastest</span>
+<span class="shrink-0 inline-flex items-center gap-0.5 sm:gap-1">${posIcon(5, 11)}<span class="hidden sm:inline">Pos 5</span></span>
 </div>
-<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none" style="color:${posGap < 0 ? 'var(--chart-4)' : 'var(--chart-2)'};">
+<div class="h-8 flex items-baseline gap-1.5 text-xl sm:text-2xl font-extrabold leading-none" style="color:${posGap < 0 ? 'var(--chart-4)' : 'var(--chart-2)'};">
 <span>${fmtDiff(posGap, 0)}</span><span class="text-xs font-normal text-[var(--muted-foreground)]">APM</span>
 </div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
-Pos 5 <strong>${pos5Role.mean.toFixed(0)}</strong> vs Pos ${fastestRole.pos} <strong>${fastestRole.mean.toFixed(0)}</strong> &bull; Pos 1 ${pos1Role.mean.toFixed(0)}
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans sm:truncate leading-tight">
+Pos 5 <strong>${pos5Role.mean.toFixed(0)}</strong> vs Pos ${fastestRole.pos} <strong>${fastestRole.mean.toFixed(0)}</strong><span class="hidden sm:inline"> &bull; Pos 1 ${pos1Role.mean.toFixed(0)}</span>
 </div>
 </div>
-<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
-<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
-<span class="truncate">Auto-RMB Adoption</span>
-<span class="shrink-0 font-mono">${ins.plOnCount}/${ins.plTotCount} pros</span>
+<div class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[88px] sm:h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">Auto-RMB</span>
+<span class="shrink-0 font-mono">${ins.plOnCount}/${ins.plTotCount}</span>
 </div>
-<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none text-[var(--warning)]">
+<div class="h-8 flex items-baseline gap-1.5 text-xl sm:text-2xl font-extrabold leading-none text-[var(--warning)]">
 <span>${armPct}%</span><span class="text-xs font-normal text-[var(--muted-foreground)]">ON</span>
 </div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
-Auto <strong>${ins.armOnStats.totalApm.toFixed(0)}</strong> vs Manual <strong>${ins.armOffStats.totalApm.toFixed(0)}</strong> (${armLiftStr})
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans sm:truncate leading-tight">
+Auto <strong>${ins.armOnStats.totalApm.toFixed(0)}</strong> vs Man <strong>${ins.armOffStats.totalApm.toFixed(0)}</strong> (${armLiftStr})
 </div>
 </div>
-<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
-<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
-<span class="truncate">Faster Team Win Rate</span>
+<div class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[88px] sm:h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans">
+<span class="truncate">Faster Team WR</span>
 <span class="shrink-0 font-mono">${ins.fastTeamWins}/${ins.teamMaps}</span>
 </div>
-<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none text-[var(--foreground)]">
-<span>${fastWinPct.toFixed(1)}%</span><span class="text-xs font-normal text-[var(--muted-foreground)]">coin flip</span>
+<div class="h-8 flex items-baseline gap-1.5 text-xl sm:text-2xl font-extrabold leading-none text-[var(--foreground)]">
+<span>${fastWinPct.toFixed(1)}%</span><span class="text-[11px] sm:text-xs font-normal text-[var(--muted-foreground)]">coin flip</span>
 </div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
-Team speed vs WR: <strong class="font-mono">r = ${ins.teamCorr >= 0 ? '+' : '−'}${Math.abs(ins.teamCorr).toFixed(2)}</strong>
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans sm:truncate leading-tight">
+Speed vs WR: <strong class="font-mono">r = ${ins.teamCorr >= 0 ? '+' : '−'}${Math.abs(ins.teamCorr).toFixed(2)}</strong>
 </div>
 </div>
-<div class="surface-panel rounded-lg p-3 flex flex-col justify-between h-[96px] min-w-0 font-mono tabular-nums">
-<div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)] font-sans">
+<div class="surface-panel rounded-lg p-2.5 sm:p-3 flex flex-col justify-between min-h-[88px] sm:h-[96px] min-w-0 font-mono tabular-nums">
+<div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans">
 <span class="truncate">#1 APM Driver</span>
 <span class="shrink-0 font-mono">R&sup2;</span>
 </div>
-<div class="h-8 flex items-baseline gap-1.5 text-2xl font-extrabold leading-none" style="color:${COL_A};">
-<span>${topDriver.r2.toFixed(0)}%</span><span class="text-xs font-normal text-[var(--muted-foreground)] font-sans truncate">Player Habit</span>
+<div class="h-8 flex items-baseline gap-1.5 text-xl sm:text-2xl font-extrabold leading-none" style="color:${COL_A};">
+<span>${topDriver.r2.toFixed(0)}%</span><span class="text-[11px] sm:text-xs font-normal text-[var(--muted-foreground)] font-sans truncate">Player Habit</span>
 </div>
-<div class="text-xs text-[var(--muted-foreground)] font-sans truncate">
-Auto-RMB ${ins.drivers[1].r2.toFixed(0)}% &bull; Hero ${ins.drivers[2].r2.toFixed(0)}% &bull; Role ${ins.drivers[4].r2.toFixed(0)}%
+<div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] font-sans sm:truncate leading-tight">
+RMB ${ins.drivers[1].r2.toFixed(0)}% &bull; Hero ${ins.drivers[2].r2.toFixed(0)}% &bull; Role ${ins.drivers[4].r2.toFixed(0)}%
 </div>
 </div>
 `;
@@ -3694,8 +3780,9 @@ document.getElementById('insWinBadge').textContent = `r = ${ins.teamCorr >= 0 ? 
 document.getElementById('insWinPhaseNote').textContent = `${phName} · ${modeLbl}`;
 
 const tRows = ins.teamRows;
-const scW = 900, scH = 300;
-const mL = 54, mR = 24, mT = 22, mB = 38;
+const mobSc = isMob();
+const scW = mobSc ? 500 : 900, scH = mobSc ? 275 : 300;
+const mL = mobSc ? 42 : 54, mR = mobSc ? 16 : 24, mT = 22, mB = 38;
 const pW = scW - mL - mR, pH = scH - mT - mB;
 const tApms = tRows.map(t => t.apm);
 const minX = Math.max(0, Math.floor((Math.min(...tApms) - 18) / 20) * 20);
@@ -3722,10 +3809,13 @@ const byApm = [...tRows].sort((a, b) => b.apm - a.apm);
 }
 
 const xTicks = [];
-const stepX = xSpan > 160 ? 40 : 20;
+const stepX = (mobSc && xSpan > 120) ? 40 : (xSpan > 160 ? 40 : 20);
 for (let v = Math.ceil(minX / stepX) * stepX; v <= maxX; v += stepX) xTicks.push(v);
 const yTicks = [0, 20, 40, 50, 60, 80, 100];
 
+const nodeR = mobSc ? 11 : 14;
+const imgSz = mobSc ? 16 : 20;
+const imgHalf = imgSz / 2;
 const placedBoxes = [];
 const logoNodes = tRows.map((t, i) => {
 const cx = sx(t.apm), cy = sy(t.wr);
@@ -3734,13 +3824,14 @@ const logoSrc = teamLogoSrc(t.tm);
 const mono = t.tm.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
 let lblSvg = '';
 if (labelTeamSet.has(t.tm)) {
-const shortTm = t.tm.replace(/^Team\s+/i, '').slice(0, 13);
+const shortTm = t.tm.replace(/^Team\s+/i, '').slice(0, mobSc ? 10 : 13);
 const wEst = shortTm.length * 6.5 + 10;
+const offX = nodeR + 4;
 const candidates = [
-{ x: cx + 18, y: cy + 4, anchor: 'start' },
-{ x: cx - 18, y: cy + 4, anchor: 'end' },
-{ x: cx, y: cy - 20, anchor: 'middle' },
-{ x: cx, y: cy + 28, anchor: 'middle' }
+{ x: cx + offX, y: cy + 4, anchor: 'start' },
+{ x: cx - offX, y: cy + 4, anchor: 'end' },
+{ x: cx, y: cy - (nodeR + 6), anchor: 'middle' },
+{ x: cx, y: cy + (nodeR + 14), anchor: 'middle' }
 ];
 let chosen = candidates[0];
 for (const c of candidates) {
@@ -3750,13 +3841,13 @@ if (bx < mL + 2 || bx + wEst > scW - mR - 2 || by < mT + 2 || by + 14 > mT + pH 
 const hit = placedBoxes.some(b => !(bx + wEst + 3 < b.x || bx > b.x + b.w + 3 || by + 14 < b.y || by > b.y + b.h));
 if (!hit) { chosen = c; placedBoxes.push({ x: bx, y: by, w: wEst, h: 14 }); break; }
 }
-lblSvg = `<text x="${chosen.x.toFixed(1)}" y="${chosen.y.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="11" font-weight="700" fill="var(--foreground)" style="pointer-events:none;">${esc(shortTm)}</text>`;
+lblSvg = `<text x="${chosen.x.toFixed(1)}" y="${chosen.y.toFixed(1)}" text-anchor="${chosen.anchor}" font-size="${mobSc ? '10.5' : '11'}" font-weight="700" fill="var(--foreground)" style="pointer-events:none;">${esc(shortTm)}</text>`;
 }
 return `
 <g data-ins-team="${esc(t.tm)}" data-ins-tidx="${i}" class="cursor-pointer">
-<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="14" fill="var(--card)" stroke="${ringCol}" stroke-width="${t.wr >= 60 ? '2' : '1.4'}" stroke-opacity="${t.wr >= 50 ? '0.85' : '0.45'}"/>
+<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${nodeR}" fill="var(--card)" stroke="${ringCol}" stroke-width="${t.wr >= 60 ? '2' : '1.4'}" stroke-opacity="${t.wr >= 50 ? '0.85' : '0.45'}"/>
 ${logoSrc
-? `<image href="${logoSrc}" x="${(cx - 10).toFixed(1)}" y="${(cy - 10).toFixed(1)}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/>`
+? `<image href="${logoSrc}" x="${(cx - imgHalf).toFixed(1)}" y="${(cy - imgHalf).toFixed(1)}" width="${imgSz}" height="${imgSz}" preserveAspectRatio="xMidYMid meet"/>`
 : `<text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--foreground)">${esc(mono)}</text>`}
 </g>
 ${lblSvg}
@@ -4469,7 +4560,7 @@ syncUrlFromState();
 // -------------------------------------------------------------------------
 document.body.addEventListener('click', e => {
 const tabBtn = e.target.closest('button[data-tab]');
-if (tabBtn) { state.activeTab = tabBtn.dataset.tab; state.diffPopOpen = null; state.diffScopePopOpen = null; state.profTeamPopOpen = false; hideTip(); renderAll(); return; }
+if (tabBtn) { state.activeTab = tabBtn.dataset.tab; state.diffPopOpen = null; state.diffScopePopOpen = null; state.profTeamPopOpen = false; hideTip(); renderAll(); window.scrollTo(0, 0); return; }
 const fMode = e.target.closest('button[data-fmode]');
 if (fMode) { state.mode = fMode.dataset.fmode; renderAll(); return; }
 const fTog = e.target.closest('button[data-ftoggle]');
@@ -4710,7 +4801,8 @@ state.diffScopePopOpen = null;
 renderAll();
 return;
 }
-// Close open popovers when clicking outside
+// Close open popovers and touch tooltips when clicking outside
+if (tipTapTarget && !tipTapTarget.contains(e.target)) hideTip();
 if (state.profTeamPopOpen && !e.target.closest('[data-prof-team-popover]')) {
 state.profTeamPopOpen = false;
 renderProfileTeamDropdown();
@@ -4720,6 +4812,26 @@ state.diffPopOpen = null;
 state.diffScopePopOpen = null;
 renderVerdictStage();
 }
+});
+const mobFiltBtn = document.getElementById('mobileFilterToggle');
+if (mobFiltBtn) {
+mobFiltBtn.addEventListener('click', () => {
+state.mobileFiltersOpen = !state.mobileFiltersOpen;
+renderMobileFilterBar();
+});
+}
+window.addEventListener('scroll', () => { if (tipTapTarget) hideTip(); }, { passive: true });
+let lastMobState = isMob();
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+clearTimeout(resizeTimer);
+resizeTimer = setTimeout(() => {
+const nowMob = isMob();
+if (nowMob !== lastMobState) {
+lastMobState = nowMob;
+safeRenderAll();
+}
+}, 140);
 });
 document.addEventListener('input', e => {
 const inp = e.target.closest('input[data-diff-popsearch]');
@@ -4732,6 +4844,8 @@ if (next) { next.focus(); next.setSelectionRange(pos, pos); }
 });
 document.addEventListener('keydown', e => {
 if (e.key !== 'Escape') return;
+hideTip();
+if (state.mobileFiltersOpen) { state.mobileFiltersOpen = false; renderMobileFilterBar(); }
 if (state.profTeamPopOpen) { state.profTeamPopOpen = false; renderProfileTeamDropdown(); }
 if (state.diffPopOpen || state.diffScopePopOpen) { state.diffPopOpen = null; state.diffScopePopOpen = null; renderVerdictStage(); }
 });
