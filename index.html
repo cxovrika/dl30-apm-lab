@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DL30 Habits Lab — Dota 2 Behavioral Insights</title>
-  <script>
+    <script>
 (function(){
   try {
     var t = localStorage.getItem('dl30_apm_theme');
@@ -190,12 +190,6 @@
 </nav>
 
 <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3.5 space-y-4 min-w-0">
-  <!-- Slim Context Strip -->
-  <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted-foreground)]">
-    <span id="metaStrip">Unpacking DL30 behavioral dataset…</span>
-    <span class="hidden sm:inline">Human APM &middot; Item Awareness &middot; Map Scanning &middot; Mouse Distance &middot; Laning Micro</span>
-  </div>
-
   <!-- Loading Banner -->
   <div id="loadingBanner" class="surface-panel rounded-lg p-8 text-center space-y-2">
     <div class="text-sm font-bold text-[var(--foreground)]">Loading DL30 Behavioral Habits &amp; APM Lab…</div>
@@ -230,7 +224,7 @@
           <span id="habScopeTitle" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)] truncate"></span>
           <span class="font-mono text-[var(--muted-foreground)]">Select average or single match</span>
         </div>
-        <div id="habGameStrip" class="flex items-stretch overflow-x-auto gap-2 pb-1 no-scrollbar"></div>
+        <div id="habGameStrip" class="flex items-stretch overflow-x-auto gap-1.5 pb-1 no-scrollbar"></div>
       </div>
     </section>
 
@@ -243,10 +237,7 @@
     <!-- #1 Signature Visual: 0-7 min Laning Awareness Event Strip -->
     <section id="habTimelineCard" class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0"></section>
 
-    <!-- #2 Four Thematic Behavioral Scorecard Cards (2x2 Grid, Equal Heights) -->
-    <section id="habScorecardGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch min-w-0"></section>
-
-    <!-- #3 Human APM & 8-Category Action Distribution -->
+    <!-- #2 Human APM & 8-Category Action Distribution -->
     <section id="habActionBreakdownCard" class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0"></section>
   </main>
 
@@ -445,7 +436,7 @@
   };
 
   function teamImg(tm, sz = 18) {
-    const isLight = document.documentElement.classList.contains('light') || document.documentElement.getAttribute('data-theme') === 'light';
+    const isLight = document.documentElement.classList.contains('light');
     const src = (isLight && ICONS.teamsLight && ICONS.teamsLight[tm]) || ICONS.teams[tm];
     if (tm === 'You (Immortal)') {
       if (src) {
@@ -1106,7 +1097,7 @@
     const xOf = (s) => padL + Math.max(0, Math.min(420, s)) / 420 * plotW;
 
     const r0H = compact ? 32 : 36;
-    const r1H = compact ? 42 : 46;
+    const r1H = compact ? 52 : 58;
     const topY = 12;
     const y0Mid = topY + r0H * 0.5;
     const y1Top = topY + r0H;
@@ -1122,7 +1113,38 @@
     }
     const maxGapS = visGaps.reduce((m, g) => Math.max(m, g[2]), 0);
 
+    // Pre-compute Row 1 item icon positions so we can declare unique SVG clipPaths cleanly in <defs>
+    const iw = compact ? 20 : 22;
+    const ih = compact ? 15 : 16;
+    const hd = compact ? 10 : 11; // mini hero sub-icon diameter
+    const gapX = 7;
+    const trackY = [y1Top + 4, y1Top + r1H - ih - 6];
+    const trackRight = [-999, -999];
+    const placedItems = strip.oppItems.map((ev, idx) => {
+      const [visS, hero, pl, itemsLbl, reacted, delay] = ev;
+      const rawX = xOf(visS);
+      const desiredX = Math.max(padL + 6, Math.min(W - padR - iw - 3, rawX - iw / 2));
+      let tr = 0;
+      if (desiredX >= trackRight[0] + gapX) {
+        tr = 0;
+      } else if (desiredX >= trackRight[1] + gapX) {
+        tr = 1;
+      } else {
+        tr = trackRight[0] <= trackRight[1] ? 0 : 1;
+      }
+      const ix = Math.min(W - padR - iw - 3, Math.max(desiredX, trackRight[tr] + gapX));
+      trackRight[tr] = ix + iw;
+      const iy = trackY[tr];
+      const hx = ix - 4;
+      const hy = iy + ih - hd + 3;
+      const clipId = `hc_${game.id}_${idx}_${compact ? 'c' : 'f'}`;
+      return { visS, hero, pl, itemsLbl, reacted, delay, idx, rawX, ix, iy, icx: ix + iw / 2, hx, hy, clipId };
+    });
+
     let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" style="min-width:620px">`;
+    if (placedItems.length) {
+      svg += `<defs>${placedItems.map(it => `<clipPath id="${it.clipId}"><circle cx="${it.hx + hd / 2}" cy="${it.hy + hd / 2}" r="${hd / 2}"/></clipPath>`).join('')}</defs>`;
+    }
 
     // Row backgrounds & crisp labels
     svg += `<rect x="${padL}" y="${topY}" width="${plotW}" height="${r0H}" fill="var(--card)" opacity="0.55" rx="4"/>`;
@@ -1167,34 +1189,12 @@
         class="svg-hit" data-tip-kind="laneInsp" data-gid="${game.id}" data-idx="${idx}"/>`;
     });
 
-    // Row 1: Enemy Item Arrivals — compact 20x15 / 18x13 icons with 2-track collision-free layout
-    const iw = compact ? 18 : 20;
-    const ih = compact ? 13 : 15;
-    const gapX = 4;
-    const trackY = [y1Top + 4, y1Top + r1H - ih - 4];
-    const trackRight = [-999, -999];
-
-    strip.oppItems.forEach((ev, idx) => {
-      const [visS, hero, pl, itemsLbl, reacted, delay] = ev;
-      const rawX = xOf(visS);
-      const desiredX = Math.max(padL + 2, Math.min(W - padR - iw - 2, rawX - iw / 2));
-
-      // Pick the first track that fits without overlap; otherwise nudge cleanly on the less crowded track
-      let tr = 0;
-      if (desiredX >= trackRight[0] + gapX) {
-        tr = 0;
-      } else if (desiredX >= trackRight[1] + gapX) {
-        tr = 1;
-      } else {
-        tr = trackRight[0] <= trackRight[1] ? 0 : 1;
-      }
-      const ix = Math.min(W - padR - iw - 2, Math.max(desiredX, trackRight[tr] + gapX));
-      trackRight[tr] = ix + iw;
-      const iy = trackY[tr];
-      const icx = ix + iw / 2;
-
+    // Row 1: Enemy Item Arrivals — compact item icon + mini enemy hero sub-icon + check badge
+    placedItems.forEach((it) => {
+      const { visS, hero, itemsLbl, reacted, delay, idx, rawX, ix, iy, icx, hx, hy, clipId } = it;
       const firstItem = (itemsLbl || '').split(', ')[0];
       const iconUri = ICONS.items && ICONS.items[firstItem];
+      const heroUri = ICONS.heroes && ICONS.heroes[hero];
 
       // Subtle anchor stem if nudged horizontally so exact arrival timestamp stays accurate
       if (Math.abs(icx - rawX) > 4) {
@@ -1208,7 +1208,7 @@
       }
 
       const borderCol = reacted ? 'var(--success)' : 'var(--warning)';
-      const op = reacted ? '1' : '0.72';
+      const op = reacted ? '1' : '0.82';
       svg += `<g class="svg-hit" opacity="${op}" data-tip-kind="oppItem" data-gid="${game.id}" data-idx="${idx}">`;
       if (iconUri) {
         svg += `<image href="${iconUri}" x="${ix}" y="${iy}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`;
@@ -1216,6 +1216,11 @@
         svg += `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="2.5" fill="var(--card)"/>`;
       }
       svg += `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="2.5" fill="none" stroke="${borderCol}" stroke-width="${reacted ? 1.8 : 1.3}"/>`;
+      if (heroUri) {
+        svg += `<circle cx="${hx + hd / 2}" cy="${hy + hd / 2}" r="${hd / 2 + 0.9}" fill="var(--card)"/>`;
+        svg += `<image href="${heroUri}" x="${hx - 3}" y="${hy}" width="${hd + 6}" height="${hd}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`;
+        svg += `<circle cx="${hx + hd / 2}" cy="${hy + hd / 2}" r="${hd / 2}" fill="none" stroke="${borderCol}" stroke-width="1"/>`;
+      }
       if (reacted) {
         svg += `<circle cx="${ix + iw - 0.5}" cy="${iy + 0.5}" r="3.6" fill="var(--success)" stroke="var(--card)" stroke-width="0.9"/>`;
         svg += `<path d="M${ix + iw - 2.1} ${iy + 0.5} l1.1 1.1 1.9-2.1" stroke="#fff" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1691,24 +1696,15 @@
     if (state.habGid != null && !prof.gids.includes(state.habGid)) state.habGid = null;
     if (!prof.gids.includes(state.habStripGid)) state.habStripGid = prof.gids[0];
 
-    // Player strip
+    // Player strip (compact single-row chips: team logo + name + role icon + games count)
     $('habPlayerStrip').innerHTML = filtered.map(pr => {
       const active = pr.pl === prof.pl;
-      const gList = pr.gids.map(id => DATA.games[id]);
-      const agg = aggregateGames(gList);
-      const quickTag = state.win === 'lane'
-        ? (agg.aw.lane.oppMedGap != null ? fmtGap(agg.aw.lane.oppMedGap) : `${agg.aw.lane.oppPm.toFixed(1)}/m`)
-        : `${agg.mouse.full.swPm} SW/m`;
       return `<button type="button" data-pick-pl="${esc(pr.pl)}"
-        class="shrink-0 rounded-lg px-2.5 py-1.5 text-left transition-colors ${active ? 'chip-on' : 'chip-off'} flex items-center gap-2">
-        ${teamImg(pr.tm, 20)}
-        <div class="min-w-0">
-          <div class="flex items-center gap-1 text-xs font-bold whitespace-nowrap">
-            <span>${esc(pr.pl)}</span>
-            <span class="opacity-75">${posIcon(pr.pos, 12)}</span>
-          </div>
-          <div class="text-xs font-mono opacity-80 whitespace-nowrap">${pr.gids.length}g &middot; ${quickTag}</div>
-        </div>
+        class="shrink-0 rounded-lg px-2.5 py-1.5 text-left transition-colors ${active ? 'chip-on' : 'chip-off'} inline-flex items-center gap-1.5">
+        ${teamImg(pr.tm, 18)}
+        <span class="text-xs font-bold whitespace-nowrap">${esc(pr.pl)}</span>
+        <span class="opacity-75 shrink-0">${posIcon(pr.pos, 12)}</span>
+        <span class="text-xs font-mono opacity-75 whitespace-nowrap">${pr.gids.length}g</span>
       </button>`;
     }).join('');
     $('habPlayerStrip').querySelectorAll('[data-pick-pl]').forEach(b => {
@@ -1721,34 +1717,29 @@
       });
     });
 
-    // Game selector strip
+    // Game selector strip (compact chips without lane/chk clutter)
     $('habScopeTitle').textContent = `${prof.pl} · Matches (${pGames.length})`;
     const avgAgg = aggregateGames(pGames);
     const avgCard = pGames.length > 1 ? `
       <button type="button" data-pick-gid="AVG"
-        class="shrink-0 w-[225px] rounded-lg p-2.5 text-left transition-colors ${state.habGid == null ? 'chip-on' : 'chip-off'}">
-        <div class="flex items-center justify-between gap-1 text-xs font-bold">
-          <span>All ${pGames.length} Games (Avg)</span>
-          <span class="font-mono shrink-0">${avgAgg.wins}W–${avgAgg.losses}L</span>
-        </div>
-        <div class="text-xs font-mono opacity-85 mt-1 truncate">
-          Lane chk: ${avgAgg.aw.lane.oppMedGap != null ? fmtGap(avgAgg.aw.lane.oppMedGap) : `${avgAgg.aw.lane.oppPm.toFixed(1)}/m`} &middot; ${avgAgg.mouse.full.swPm} SW/m
-        </div>
+        class="shrink-0 w-[160px] rounded-lg px-2.5 py-1.5 text-left transition-colors flex flex-col justify-between gap-1 ${state.habGid == null ? 'chip-on' : 'chip-off'}">
+        <div class="text-xs font-bold truncate">All ${pGames.length} Games (Avg)</div>
+        <div class="text-xs font-mono opacity-85">${avgAgg.wins}W–${avgAgg.losses}L</div>
       </button>` : '';
     const singleCards = pGames.map(g => {
       const on = state.habGid === g.id || (pGames.length === 1 && state.habGid == null);
       return `<button type="button" data-pick-gid="${g.id}"
-        class="shrink-0 w-[225px] rounded-lg p-2.5 text-left transition-colors ${on ? 'chip-on' : 'chip-off'}">
+        class="shrink-0 w-[168px] rounded-lg px-2.5 py-1.5 text-left transition-colors flex flex-col justify-between gap-1 ${on ? 'chip-on' : 'chip-off'}">
         <div class="flex items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
-            ${heroImg(g.hero, 30, 17)}
+            ${heroImg(g.hero, 24, 14)}
             <span class="text-xs font-bold truncate">${esc(g.hero)}</span>
           </div>
-          <span class="text-xs font-mono px-1.5 py-0.5 rounded shrink-0 ${g.w ? 'pill-good' : 'pill-bad'}">${g.w ? 'W' : 'L'}</span>
+          <span class="text-xs font-mono px-1.5 py-0.5 rounded shrink-0 leading-none ${g.w ? 'pill-good' : 'pill-bad'}">${g.w ? 'W' : 'L'}</span>
         </div>
-        <div class="flex items-center justify-between gap-2 text-xs font-mono opacity-85 mt-1.5">
-          <span class="truncate flex items-center gap-1 min-w-0">${teamImg(g.opp, 13)} <span class="truncate">${esc(g.opp)}</span></span>
-          <span class="shrink-0 whitespace-nowrap">${g.lane} &middot; ${g.aw.lane.oppCnt} chk</span>
+        <div class="flex items-center gap-1 text-xs opacity-85 min-w-0">
+          ${teamImg(g.opp, 13)}
+          <span class="truncate">${esc(g.opp)}</span>
         </div>
       </button>`;
     }).join('');
@@ -1858,7 +1849,7 @@
             </div>
             <div class="h-[24px] flex items-center gap-2 overflow-hidden">
               <span class="px-2 py-0.5 rounded-md surface-well text-xs font-mono text-[var(--muted-foreground)] shrink-0 whitespace-nowrap">
-                ${sg ? `${sg.lane} · ${fmtClock(sg.durS)} · ${sg.kda}` : `${agg.n} Games (${agg.wins}W–${agg.losses}L) · avg ${fmtClock(agg.avgDurS)}`}
+                ${sg ? `${sg.lane} · ${fmtClock(sg.durS)} · ${Array.isArray(sg.kda) ? sg.kda.join('/') : sg.kda}` : `${agg.n} Games (${agg.wins}W–${agg.losses}L) · avg ${fmtClock(agg.avgDurS)}`}
               </span>
               ${oppsHtml}
             </div>
@@ -1917,7 +1908,7 @@
             <span class="font-bold uppercase tracking-wider text-[var(--chart-1)]">&uarr; Higher than Pos ${prof.pos} Peers</span>
             <span class="font-mono text-[var(--muted-foreground)]">Descriptive</span>
           </div>
-          <div class="divide-y divide-[var(--border)]/50">
+          <div class="space-y-0.5">
             ${peerDiff.above.length
               ? peerDiff.above.map(it => renderDiffRow(it, 'var(--chart-1)')).join('')
               : `<div class="text-xs text-[var(--muted-foreground)] py-2">Near Pos ${prof.pos} average across tracked metrics.</div>`}
@@ -1929,7 +1920,7 @@
             <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">&darr; Lower than Pos ${prof.pos} Peers</span>
             <span class="font-mono text-[var(--muted-foreground)]">Descriptive</span>
           </div>
-          <div class="divide-y divide-[var(--border)]/50">
+          <div class="space-y-0.5">
             ${peerDiff.below.length
               ? peerDiff.below.map(it => renderDiffRow(it, 'var(--chart-4)')).join('')
               : `<div class="text-xs text-[var(--muted-foreground)] py-2">Near Pos ${prof.pos} average across tracked metrics.</div>`}
@@ -1982,12 +1973,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--chart-4) 14%,transparent);color:var(--chart-4)">${IC.swords.replace(/width="\d+" height="\d+"/, 'width="20" height="20"')}</span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h2 class="text-base font-bold tracking-tight">Hero Pool Habit Shifts</h2>
-                ${infoBadge('Shows ' + prof.pl + '\'s Human APM (with +/- delta vs their overall average) and Item React % per hero in ' + phaseMeta(scopeK).lbl + ' (' + phaseMeta(scopeK).range + '). Click any hero to inspect a match on that hero.')}
-              </div>
-              <div class="text-xs text-[var(--muted-foreground)]">${heroGroups.length} heroes across ${pGames.length} games &middot; ${phaseMeta(scopeK).lbl} (${phaseMeta(scopeK).range}) &middot; click a hero to inspect match</div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-base font-bold tracking-tight">Hero Pool Habit Shifts</h2>
+              ${infoBadge('Shows ' + prof.pl + '\'s Human APM (with +/- delta vs their overall average) and Item React % per hero in ' + phaseMeta(scopeK).lbl + ' (' + phaseMeta(scopeK).range + '). Click any hero to inspect a match on that hero.')}
             </div>
           </div>
           ${state.habGid != null ? `<button type="button" id="habHeroResetAvgBtn" class="chip-off px-2.5 py-1 rounded-md text-xs font-semibold">Show All ${pGames.length} Games Avg</button>` : ''}
@@ -2040,8 +2028,8 @@
       $('habHeroPoolCard').classList.add('hidden');
     }
 
-    // 3. #1 Signature Visual: 0-7m Laning Item & Enemy Check Strip (2 clean rows + real Dota 2 item icons)
-    let stripPicker = `<span class="text-xs font-mono text-[var(--muted-foreground)]">${esc(stripGame.hero)} (${stripGame.lane}) vs ${stripGame.laneOpps.map(o => esc(o.pl)).join(' & ')}</span>`;
+    // 3. #1 Signature Visual: 0-7m Laning Item & Enemy Check Strip (2 clean rows + item & hero sub-icons)
+    let stripPicker = '';
     if (state.habGid == null && pGames.length > 1) {
       if (pGames.length <= 4) {
         stripPicker = `<div class="flex items-center gap-1.5 flex-wrap text-xs">
@@ -2088,7 +2076,7 @@
             <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">0–7 Min Lane Timeline</div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Enemy Clicks &amp; Item Arrivals</h2>
-              ${infoBadge('Shows every time you clicked your lane opponent (top row) vs when meaningful enemy items (excluding consumables &amp; Iron Branch) first became visible in your team\'s vision (bottom row).')}
+              ${infoBadge('Shows every time you clicked your lane opponent (top row) vs when meaningful enemy items (excluding consumables &amp; Iron Branch) first became visible in your team\'s vision (bottom row). The mini portrait on each item shows which enemy hero bought it.')}
             </div>
           </div>
         </div>
@@ -2101,7 +2089,6 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border-2" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 20%,transparent)"></span>Checked &le;20s of sight</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border-2 opacity-75" style="border-color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)"></span>Not Checked</span>
         <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>Visible No-Check Gaps (&ge;45s)</strong><br/>Every stretch between clicks where your lane opponent was alive &amp; visible in vision for at least 45 seconds without being clicked (fog &amp; death time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
-        <span class="ml-auto font-mono">Excl. consumables &amp; Iron Branch</span>
       </div>
 
       <div class="surface-well rounded-md p-2 sm:p-3 overflow-x-auto no-scrollbar">
@@ -2125,336 +2112,8 @@
     });
     bindTimelineTooltips($('habTimelineCard'));
 
-    // 4. Four Visually Distinct, Low-Text Behavioral Scorecard Cards
+    // 4. Blended Human APM & 8-Category Action Breakdown
     const phase = state.win;
-    const pm = phaseMeta(phase);
-    const isLane = phase === 'lane';
-    const aw = agg.aw[phase];
-    const mp = agg.map[phase];
-    const ms = agg.mouse[phase];
-    const pos = prof.pos;
-    const bigIcon = (svg) => svg.replace(/width="\d+" height="\d+"/, 'width="20" height="20"');
-
-    // Card A: Item & Opponent Checks (Blue accent)
-    const chkGap = isLane ? aw.oppMedGap : aw.allMedGap;
-    const chkPm = isLane ? aw.oppPm : aw.allPm;
-    const chkCnt = isLane ? aw.oppCnt : aw.allCnt;
-    const maxBlind = isLane ? aw.oppMaxBlind : aw.allMaxBlind;
-    const reactHit = isLane ? aw.delHit : aw.majHit;
-    const reactTot = isLane ? aw.delTot : aw.majTot;
-    const reactPct = isLane ? aw.delPct : aw.majPct;
-    const reactCol = reactPct == null ? 'var(--muted-foreground)' : (reactPct >= 45 ? 'var(--success)' : (reactPct >= 22 ? 'var(--chart-1)' : 'var(--warning)'));
-    const clickWord = chkCnt === 1 ? 'click' : 'clicks';
-    const cadenceBig = !aw.hasData ? '—' : (chkGap != null ? fmtGap(chkGap) : `${chkCnt} ${clickWord}${agg.n > 1 ? '/g' : ''}`);
-    const reactPosAvg = ROLE_STATS[pos][`reactPct_${phase}`]?.avg ?? 0;
-
-    const cardA = `
-      <div class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 h-full min-w-0 border-t-2" style="border-top-color:var(--chart-1)">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--chart-1) 14%,transparent);color:var(--chart-1)">${bigIcon(IC.eye)}</span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-base font-bold tracking-tight leading-tight">Enemy &amp; Item Checks</h3>
-                ${infoBadge('Tracks how frequently you click enemy heroes to check their inventory, stick charges, buffs, and new item pickups once they enter your team\'s vision.')}
-              </div>
-              <div class="text-xs text-[var(--muted-foreground)]">${pm.lbl} (${pm.range}) &middot; vs Pos ${pos}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 flex-1">
-          <!-- Check Cadence -->
-          <div class="sm:col-span-7 surface-well rounded-md p-3 flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)]">
-                <span>${isLane ? 'Lane Opponent Clicks' : 'Enemy Hero Clicks'}</span>
-                ${infoBadge(isLane ? 'Median time between clicks on your lane opponent(s) during 0–7m (1.5s debounce so double-clicks count once).' : `Median time between clicks on any enemy hero during ${pm.lbl} (${pm.range}).`)}
-              </div>
-              <div class="flex items-baseline gap-2 mt-1">
-                <span class="text-2xl font-bold font-mono tabular-nums text-[var(--primary)]">${cadenceBig}</span>
-              </div>
-              <div class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${chkPm != null ? `${chkPm.toFixed(1)}/min &middot; ${chkCnt} ${clickWord}${agg.n > 1 ? '/g' : ''}` : `No data in ${pm.range}`}</div>
-            </div>
-            ${renderPeerBar(pos, `chkPm_${phase}`, chkPm, { fmt: v => v.toFixed(1), unit: '/m' })}
-          </div>
-
-          <!-- Item Arrival Reaction Donut -->
-          <div class="sm:col-span-5 surface-well rounded-md p-3 flex flex-col items-center justify-center gap-1 text-center">
-            <div class="flex items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)]">
-              <span>${isLane ? 'Items Checked ≤20s' : 'Core Items ≤30s'}</span>
-              ${infoBadge(isLane ? 'Share of meaningful lane-opponent items (excl. consumables &amp; Iron Branch) inspected within 20s of the enemy first stepping into your team\'s vision.' : `Share of enemy major core items (BKB, Blink, Orchid, etc.) arriving in ${pm.range} inspected within 30s of the enemy first appearing in vision.`)}
-            </div>
-            ${renderDonutSVG(reactPct, reactCol, `${reactHit}/${reactTot} items`, reactPosAvg)}
-            <div class="text-xs font-mono text-[var(--muted-foreground)]">Pos ${pos} avg ${Math.round(reactPosAvg)}%</div>
-          </div>
-        </div>
-
-        <!-- 3 Compact Visual Chips with clear hover explanations -->
-        <div class="grid grid-cols-3 gap-2 text-center">
-          <div class="surface-well rounded-md px-2 py-2 cursor-help"
-            data-help-tip="<strong>Visible No-Check Streak (${pm.lbl})</strong><br/>Longest stretch of <em>visible</em> seconds without clicking ${isLane ? 'your lane opponent' : 'any enemy hero'} during ${pm.range}. Timer pauses whenever enemies are in fog or dead.">
-            <div class="flex items-center justify-center gap-1 text-xs text-[var(--muted-foreground)]"><span>No-Check Streak</span>${infoBadge('Longest stretch of visible seconds without clicking ' + (isLane ? 'your lane opponent' : 'any enemy hero') + ' (pauses when enemies are in fog or dead).')}</div>
-            <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${maxBlind != null ? fmtSec(maxBlind) : '—'}</div>
-          </div>
-          <div class="surface-well rounded-md px-2 py-2 cursor-help"
-            data-help-tip="<strong>Pre-Kill Check (&le;15s &middot; ${pm.lbl})</strong><br/>Share of kills/assists in ${pm.range} where you clicked the target within 15s beforehand (${aw.preKillHit}/${aw.preKillTot} kills &middot; ${fmtPct(aw.preEngHit, aw.preEngTot)} of &ge;200 dmg trades).">
-            <div class="flex items-center justify-center gap-1 text-xs text-[var(--muted-foreground)]"><span>Pre-Kill Check</span>${infoBadge('Share of kills/assists in ' + pm.range + ' where you clicked the target within 15s beforehand. Also tracks heavy trades (&ge;200 dmg in 5s): ' + fmtPct(aw.preEngHit, aw.preEngTot) + '.')}</div>
-            <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${fmtPct(aw.preKillHit, aw.preKillTot)}</div>
-          </div>
-          <div class="surface-well rounded-md px-2 py-2 cursor-help"
-            data-help-tip="${isLane ? `<strong>Other Lanes (0–7m)</strong><br/>How many times you clicked enemy heroes in other lanes during the first 7 minutes (Pos ${pos} avg: ${ROLE_STATS[pos].xmapCnt.avg.toFixed(1)}).` : `<strong>Pre-Engage Check (${pm.lbl})</strong><br/>Share of heavy hero trades (&ge;200 dmg in 5s) in ${pm.range} where you clicked the target within 15s beforehand (${aw.preEngHit}/${aw.preEngTot} trades).`}">
-            <div class="flex items-center justify-center gap-1 text-xs text-[var(--muted-foreground)]"><span>${isLane ? 'Other Lanes' : 'Pre-Engage'}</span>${infoBadge(isLane ? 'Clicks on enemy heroes in other lanes during 0–7m (Pos ' + pos + ' avg: ' + ROLE_STATS[pos].xmapCnt.avg.toFixed(1) + ').' : 'Share of heavy hero trades (&ge;200 dmg in 5s) in ' + pm.range + ' where you clicked the target within 15s beforehand.')}</div>
-            <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${isLane ? `${agg.aw.lane.xmapCnt} <span class="text-xs font-normal text-[var(--muted-foreground)]">/ 7m</span>` : fmtPct(aw.preEngHit, aw.preEngTot)}</div>
-          </div>
-        </div>
-      </div>`;
-
-    // Card B: Map Scanning vs Tunnel Vision (Teal accent + dynamic 5-phase glance strip!)
-    const stripScansCnt = stripGame.map[phase]?.scans ?? 0;
-    const stripScopeLbl = phase === 'full' ? `Full ${fmtClock(stripGame.durS)}` : pm.range;
-    const cardB = `
-      <div class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 h-full min-w-0 border-t-2" style="border-top-color:var(--chart-2)">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--chart-2) 14%,transparent);color:var(--chart-2)">${bigIcon(IC.map)}</span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-base font-bold tracking-tight leading-tight">Map Scanning</h3>
-                ${infoBadge('Tracks whenever you move your camera far away from your hero (&gt;1600 units, roughly 1+ screen away) for &ge;0.4s while alive to check other lanes, runes, or fights.')}
-              </div>
-              <div class="text-xs text-[var(--muted-foreground)]">Looking away from hero &middot; ${pm.lbl} (${pm.range})</div>
-            </div>
-          </div>
-          <span class="text-xs font-mono px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] cursor-help"
-            data-help-tip="Average duration of each off-hero camera glance in ${pm.lbl}.">${mp.hasData ? `Avg ${mp.avgGlanceS}s` : '—'}</span>
-        </div>
-
-        <!-- Visual Camera Glance Strip (dynamically matches active Game Phase!) -->
-        <div class="surface-well rounded-md p-2.5 space-y-1">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-[var(--muted-foreground)] inline-flex items-center gap-1.5">
-              <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:var(--chart-2)"></span>Map Glances (${esc(stripGame.hero)} &middot; ${stripScopeLbl})
-            </span>
-            <span class="font-mono text-[var(--muted-foreground)]">${stripScansCnt} glances</span>
-          </div>
-          ${renderScanStripSVG(stripGame, phase)}
-        </div>
-
-        <!-- Two clean side-by-side stat bars -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 flex-1">
-          <div class="surface-well rounded-md p-2.5 flex flex-col justify-between gap-1.5">
-            <div>
-              <div class="flex items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)]">
-                <span>${isLane ? 'Off-Lane Glances' : 'Map Glances / min'}</span>
-                ${infoBadge(isLane ? 'Number of times you looked away from your lane during 0–7m.' : `Off-hero camera glances per minute alive during ${pm.lbl} (${pm.range}).`)}
-              </div>
-              <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span class="text-xl font-bold font-mono tabular-nums" style="color:var(--chart-2)">${mp.hasData ? (isLane ? mp.scans : mp.scansPm.toFixed(1)) : '—'}</span>
-                <span class="text-xs font-mono text-[var(--muted-foreground)]">${mp.hasData ? (isLane ? 'in 0–7m' : '/min') : ''}</span>
-              </div>
-            </div>
-            ${renderPeerBar(pos, isLane ? 'scans_lane' : `scansPm_${phase}`, mp.hasData ? (isLane ? mp.scans : mp.scansPm) : null, { fmt: v => v.toFixed(1), unit: isLane ? '' : '/m' })}
-          </div>
-
-          <div class="surface-well rounded-md p-2.5 flex flex-col justify-between gap-1.5">
-            <div>
-              <div class="flex items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)]">
-                <span>Longest Tunnel Vision</span>
-                ${infoBadge('Longest unbroken stretch keeping your camera locked near your own hero without glancing elsewhere on the map. Lower is generally better.')}
-              </div>
-              <div class="flex items-baseline gap-1.5 mt-0.5">
-                <span class="text-xl font-bold font-mono tabular-nums">${mp.hasData ? fmtSec(mp.maxTunnelS) : '—'}</span>
-                <span class="text-xs text-[var(--muted-foreground)]">${mp.hasData ? 'on hero' : ''}</span>
-              </div>
-            </div>
-            ${renderPeerBar(pos, `maxTunnel_${phase}`, mp.hasData ? mp.maxTunnelS : null, { lowerIsBetter: true, fmt: v => Math.round(v), unit: 's' })}
-          </div>
-        </div>
-      </div>`;
-
-    // Card C: Mouse Movement Distance (Amber accent)
-    const phasePaceBars = (() => {
-      if (isLane) {
-        const maxMinSw = Math.max(40, ...agg.mouse.byMin, 1);
-        return {
-          title: '0–7m Cursor Pace',
-          html: agg.mouse.byMin.map((v, mi) => {
-            const hPct = Math.max(10, Math.round((v / maxMinSw) * 100));
-            return `<div class="flex-1 flex flex-col items-center gap-1 min-w-0 cursor-help" data-help-tip="Minute ${mi}–${mi+1}: <strong>${v} Screen Widths</strong> (~${Math.round(v * 0.531)}m)">
-              <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">${Math.round(v)}</span>
-              <div class="w-full h-14 flex items-end justify-center">
-                <div class="w-full max-w-[28px] rounded-t-sm transition-all" style="height:${hPct}%;background:var(--warning)"></div>
-              </div>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">${mi}m</span>
-            </div>`;
-          }).join('')
-        };
-      }
-      const pList = [
-        { k: 'lane', lbl: '0–7m' },
-        { k: 'early', lbl: '7–15m' },
-        { k: 'mid', lbl: '15–30m' },
-        { k: 'late', lbl: '30m+' }
-      ];
-      const maxP = Math.max(45, ...pList.map(x => agg.mouse[x.k]?.swPm || 0));
-      return {
-        title: 'Cursor Pace by Game Phase',
-        html: pList.map(x => {
-          const v = agg.mouse[x.k]?.swPm;
-          const isCur = x.k === phase;
-          const hPct = v != null ? Math.max(10, Math.round((v / maxP) * 100)) : 6;
-          return `<div class="flex-1 flex flex-col items-center gap-1 min-w-0 cursor-help" data-help-tip="${PHASES[x.k].lbl} (${x.lbl}): <strong>${v != null ? v.toFixed(1) + ' SW/m' : 'No data'}</strong>">
-            <span class="text-xs font-mono tabular-nums ${isCur ? 'font-bold text-[var(--warning)]' : 'text-[var(--muted-foreground)]'}">${v != null ? v.toFixed(1) : '—'}</span>
-            <div class="w-full h-14 flex items-end justify-center">
-              <div class="w-full max-w-[36px] rounded-t-sm transition-all" style="height:${hPct}%;background:var(--warning);opacity:${v == null ? 0.2 : (isCur ? 1 : 0.65)}"></div>
-            </div>
-            <span class="text-xs font-mono ${isCur ? 'font-bold text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}">${x.lbl}</span>
-          </div>`;
-        }).join('')
-      };
-    })();
-
-    const cardC = `
-      <div class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 h-full min-w-0 border-t-2" style="border-top-color:var(--warning)">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--warning) 14%,transparent);color:var(--warning)">${bigIcon(IC.mouse)}</span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-base font-bold tracking-tight leading-tight">Mouse Distance</h3>
-                ${infoBadge('Total cursor distance covered while alive, measured in Screen Widths (SW) so it\'s resolution-independent. 1 SW &approx; 0.53m across a 24-inch monitor. Edge-panning typically travels ~30% further than Camera Grip.')}
-              </div>
-              <div class="text-xs text-[var(--muted-foreground)]">${pm.lbl} (${pm.range}) &middot; ${agg.style.cam} camera</div>
-            </div>
-          </div>
-          <span class="text-xs font-mono px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] cursor-help"
-            data-help-tip="Estimated cursor travel in ${pm.lbl} on a standard 24-inch monitor (1 SW &approx; 0.53m).">${ms.hasData ? `~${ms.estM.toLocaleString()}m` : '—'}</span>
-        </div>
-
-        <div class="surface-well rounded-md p-3 space-y-2">
-          <div class="flex items-baseline justify-between gap-2">
-            <div class="flex items-baseline gap-2">
-              <span class="text-2xl font-bold font-mono tabular-nums" style="color:var(--warning)">${ms.hasData ? ms.swPm.toFixed(1) : '—'}</span>
-              <span class="text-xs font-mono font-semibold text-[var(--muted-foreground)]">screen widths / min</span>
-            </div>
-            <span class="text-xs font-mono text-[var(--muted-foreground)]">${ms.hasData ? `${ms.totSw.toLocaleString()} SW` : ''}</span>
-          </div>
-          ${renderPeerBar(pos, `mouseSw_${phase}`, ms.hasData ? ms.swPm : null, { fmt: v => v.toFixed(1), unit: '' })}
-        </div>
-
-        <div class="surface-well rounded-md p-3 space-y-1.5 flex-1 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-semibold text-[var(--muted-foreground)]">${phasePaceBars.title}</span>
-            <span class="font-mono text-[var(--muted-foreground)]">SW / min</span>
-          </div>
-          <div class="flex items-end gap-1.5 pt-1">${phasePaceBars.html}</div>
-        </div>
-      </div>`;
-
-    // Card D: Laning & Action Micro (Purple accent)
-    const posHoldAvg = ROLE_STATS[pos].hold04Pm.avg;
-    const holdMax = Math.max(agg.micro.hold04Pm, agg.micro.hold47Pm, posHoldAvg * 1.25, 25);
-    const posHoldTickPct = Math.min(96, Math.max(4, (posHoldAvg / holdMax) * 100));
-    const aclkVal = agg.micro.aclk?.[phase];
-    const aclkPct = aclkVal != null ? Math.round(aclkVal) : null;
-    const directPct = aclkPct != null ? Math.max(0, 100 - aclkPct) : null;
-    const sumCur = agg.summon.p?.[phase] || agg.summon;
-    const hasSummon = sumCur.totalRaw >= 10;
-    const activeAct = agg.act[phase];
-    const activeApm = activeAct?.hasData ? (state.hideMove ? activeAct.noMove : activeAct.total) : null;
-
-    const cardD = `
-      <div class="surface-panel rounded-lg p-3.5 sm:p-4 flex flex-col gap-3 h-full min-w-0 border-t-2" style="border-top-color:var(--chart-4)">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--chart-4) 14%,transparent);color:var(--chart-4)">${bigIcon(IC.swords)}</span>
-            <div>
-              <div class="flex items-center gap-1.5">
-                <h3 class="text-base font-bold tracking-tight leading-tight">Mechanical Micro</h3>
-                ${infoBadge('Mechanical habits: animation-canceling frequency during early last-hits, Direct vs A-Click attack style, and off-screen micro for illusions/summons.')}
-              </div>
-              <div class="text-xs text-[var(--muted-foreground)]">${pm.lbl} (${pm.range}) &middot; attack &amp; unit control</div>
-            </div>
-          </div>
-          <span class="text-xs font-mono px-2 py-0.5 rounded surface-well text-[var(--muted-foreground)] cursor-help"
-            data-help-tip="Intentional ${state.hideMove ? 'non-move ' : ''}human actions/min while alive in ${pm.lbl} (Auto-RMB hold pulses collapsed).">${activeApm != null ? `${activeApm.toFixed(0)} ${state.hideMove ? 'NoMov' : 'APM'}` : '—'}</span>
-        </div>
-
-        <div class="space-y-2.5 flex-1 flex flex-col justify-between">
-          <!-- Hold/Stop 0-4m vs 4-7m with Pos Avg tick -->
-          <div class="surface-well rounded-md p-3 space-y-2">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="flex items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)]">
-                <span>Laning Attack-Canceling (Hold / Stop)</span>
-                ${infoBadge('Pressing Stop/Hold to fake animations and time early last-hits (0–4 min contested waves vs 4–7 min). Vertical tick = Pos ' + pos + ' 0–4m average.')}
-              </span>
-              <span class="text-xs font-mono text-[var(--muted-foreground)]">Pos ${pos} avg ${posHoldAvg.toFixed(1)}/m</span>
-            </div>
-            <div class="space-y-1.5 text-xs font-mono">
-              <div class="flex items-center gap-2">
-                <span class="w-14 text-[var(--muted-foreground)]">0–4m</span>
-                <div class="relative flex-1 h-3 rounded-full bg-[var(--card)]">
-                  <div class="h-full rounded-full" style="width:${Math.min(100, (agg.micro.hold04Pm / holdMax) * 100)}%;background:var(--chart-4)"></div>
-                  <div class="absolute top-[-2px] bottom-[-2px] w-[2px] rounded-full bg-[var(--foreground)] opacity-75" style="left:${posHoldTickPct}%" data-help-tip="Pos ${pos} 0–4m avg: <strong>${posHoldAvg.toFixed(1)}/min</strong>"></div>
-                </div>
-                <span class="w-14 text-right font-bold tabular-nums">${agg.micro.hold04Pm}/m</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="w-14 text-[var(--muted-foreground)]">4–7m</span>
-                <div class="flex-1 h-3 rounded-full bg-[var(--card)] overflow-hidden">
-                  <div class="h-full rounded-full opacity-65" style="width:${Math.min(100, (agg.micro.hold47Pm / holdMax) * 100)}%;background:var(--chart-4)"></div>
-                </div>
-                <span class="w-14 text-right font-semibold tabular-nums">${agg.micro.hold47Pm}/m</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- 100% Stacked Attack Style Bar (Direct Click vs A-Click) -->
-          <div class="surface-well rounded-md p-3 space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="flex items-center gap-1 font-semibold text-[var(--muted-foreground)]">
-                <span>Attack Style (${pm.short})</span>
-                ${infoBadge('Share of direct unit-targeted attacks (right-click or A-click on a unit) vs A-Click Ground (attack-move on terrain) during ' + pm.range + '.')}
-              </span>
-              <span class="font-mono text-[var(--muted-foreground)]">A-Click Pos ${pos} avg ${Math.round(ROLE_STATS[pos][`aclkPct_${phase}`]?.avg ?? 0)}%</span>
-            </div>
-            ${aclkPct != null ? `
-              <div class="w-full h-3 rounded-full bg-[var(--card)] overflow-hidden flex">
-                <div class="h-full" style="width:${directPct}%;background:var(--chart-1);opacity:.78" data-help-tip="Direct Target Attack: <strong>${directPct}%</strong>"></div>
-                <div class="h-full" style="width:${aclkPct}%;background:var(--warning)" data-help-tip="Attack-Move (A-Click Ground): <strong>${aclkPct}%</strong>"></div>
-              </div>
-              <div class="flex items-center justify-between text-xs font-mono">
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:var(--chart-1)"></span>Direct <strong>${directPct}%</strong></span>
-                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:var(--warning)"></span>A-Click <strong>${aclkPct}%</strong></span>
-              </div>` : `<div class="text-xs text-[var(--muted-foreground)]">No attack orders recorded in ${pm.range}.</div>`}
-          </div>
-
-          <!-- Off-Screen Summon/Illusion Micro -->
-          <div class="surface-well rounded-md p-2.5 space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="font-semibold text-[var(--muted-foreground)] inline-flex items-center gap-1.5">
-                ${IC.summon} <span>Off-Screen Unit Micro (${pm.short})</span>
-                ${infoBadge('Orders issued to illusions, summons, Spirit Bear, or dominated creeps while your camera is &gt;1200u away from your main hero (strictly excludes courier).')}
-              </span>
-              <span class="font-mono text-[var(--muted-foreground)]">${hasSummon ? `${sumCur.off}/${sumCur.tot} orders` : 'No summons'}</span>
-            </div>
-            ${hasSummon ? `
-              <div class="flex items-center gap-2">
-                <div class="flex-1 h-2 rounded-full bg-[var(--card)] overflow-hidden">
-                  <div class="h-full rounded-full" style="width:${Math.min(100, sumCur.offPct)}%;background:var(--chart-4)"></div>
-                </div>
-                <span class="text-xs font-mono font-bold tabular-nums" style="color:var(--chart-4)">${sumCur.offPct}% off-screen</span>
-              </div>` : `
-              <div class="text-xs text-[var(--muted-foreground)]">Excludes courier &middot; no illusions/summons in ${pm.range}.</div>`}
-          </div>
-        </div>
-      </div>`;
-
-    $('habScorecardGrid').innerHTML = cardA + cardB + cardC + cardD;
-    bindTimelineTooltips($('habScorecardGrid'));
-
-    // 5. Blended Human APM & 8-Category Action Breakdown
     $('habActionBreakdownCard').innerHTML = renderActionBreakdownCard(agg, phase);
     $('habActionBreakdownCard').querySelectorAll('[data-act-cat]').forEach(b => {
       b.addEventListener('click', () => {
@@ -2798,163 +2457,244 @@
       });
     });
 
-    // 5. Full Behavioral Habit Diff Table (always shows BOTH Lane Item React & Core Item React!)
+    // 5. Visual Behavioral Comparison — 3 Color-Accented Category Cards with Dual Micro-Bars
     const apmA = aggA.act[phase]?.hasData ? (state.hideMove ? aggA.act[phase].noMove : aggA.act[phase].total) : null;
     const apmB = aggB.act[phase]?.hasData ? (state.hideMove ? aggB.act[phase].noMove : aggB.act[phase].total) : null;
     const aclkA = aggA.micro.aclk?.[phase];
     const aclkB = aggB.micro.aclk?.[phase];
-    const rowsSpec = [
+    const noChkA = isLane ? awA.oppMaxBlind : awA.allMaxBlind;
+    const noChkB = isLane ? awB.oppMaxBlind : awB.allMaxBlind;
+
+    const cmpGroups = [
       {
-        grp: 'Item & Opponent Awareness',
-        lbl: isLane ? 'Lane Opponent Check Cadence' : `Enemy Hero Checks (${pm.short})`,
-        tip: isLane ? 'How often each player clicks their lane opponent during 0–7m.' : `How often each player clicks any enemy hero during ${pm.lbl} (${pm.range}).`,
-        aTxt: chkA != null ? `${fmtGap(isLane ? awA.oppMedGap : awA.allMedGap)} (${chkA.toFixed(1)}/m)` : '—',
-        bTxt: chkB != null ? `${fmtGap(isLane ? awB.oppMedGap : awB.allMedGap)} (${chkB.toFixed(1)}/m)` : '—',
-        aVal: chkA,
-        bVal: chkB,
-        lowerBetter: false
+        title: 'Item & Opponent Awareness',
+        ic: IC.eye,
+        col: 'var(--chart-1)',
+        rows: [
+          {
+            lbl: isLane ? 'Lane Opponent Checks' : `Enemy Hero Checks (${pm.short})`,
+            tip: isLane ? 'How often each player clicks their lane opponent during 0–7m.' : `How often each player clicks any enemy hero during ${pm.lbl} (${pm.range}).`,
+            aTxt: chkA != null ? `${fmtGap(isLane ? awA.oppMedGap : awA.allMedGap)}` : '—',
+            aSub: chkA != null ? `${chkA.toFixed(1)}/m` : '',
+            bTxt: chkB != null ? `${fmtGap(isLane ? awB.oppMedGap : awB.allMedGap)}` : '—',
+            bSub: chkB != null ? `${chkB.toFixed(1)}/m` : '',
+            aVal: chkA, bVal: chkB, lowerBetter: false
+          },
+          {
+            lbl: `Longest Vis. No-Check (${pm.short})`,
+            tip: `Longest stretch of visible seconds without clicking an enemy hero in ${pm.range} (pauses while enemies are in fog or dead). Lower is better.`,
+            aTxt: noChkA != null ? fmtSec(noChkA) : '—',
+            bTxt: noChkB != null ? fmtSec(noChkB) : '—',
+            aVal: noChkA, bVal: noChkB, lowerBetter: true
+          },
+          {
+            lbl: 'Lane Item React (0–7m)',
+            tip: 'Share of meaningful lane-opponent item arrivals (excl. consumables & Iron Branch) inspected within 20s of first stepping into vision.',
+            aTxt: fmtPct(aggA.aw.lane.delHit, aggA.aw.lane.delTot),
+            aSub: `${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot}`,
+            bTxt: fmtPct(aggB.aw.lane.delHit, aggB.aw.lane.delTot),
+            bSub: `${aggB.aw.lane.delHit}/${aggB.aw.lane.delTot}`,
+            aVal: aggA.aw.lane.delPct, bVal: aggB.aw.lane.delPct, maxRef: 100, lowerBetter: false
+          },
+          {
+            lbl: `Core Item React (${phaseMeta(coreScope).short})`,
+            tip: `Share of major enemy core items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} inspected within 30s of stepping into vision.`,
+            aTxt: fmtPct(aggA.aw[coreScope].majHit, aggA.aw[coreScope].majTot),
+            aSub: `${aggA.aw[coreScope].majHit}/${aggA.aw[coreScope].majTot}`,
+            bTxt: fmtPct(aggB.aw[coreScope].majHit, aggB.aw[coreScope].majTot),
+            bSub: `${aggB.aw[coreScope].majHit}/${aggB.aw[coreScope].majTot}`,
+            aVal: aggA.aw[coreScope].majPct, bVal: aggB.aw[coreScope].majPct, maxRef: 100, lowerBetter: false
+          },
+          {
+            lbl: `Pre-Kill Check (${pm.short})`,
+            tip: `Share of kills/assists in ${pm.range} where the player clicked their target within 15s beforehand to check items, stick charges, buffs, or TP/skill status.`,
+            aTxt: fmtPct(awA.preKillHit, awA.preKillTot),
+            aSub: `${awA.preKillHit}/${awA.preKillTot}`,
+            bTxt: fmtPct(awB.preKillHit, awB.preKillTot),
+            bSub: `${awB.preKillHit}/${awB.preKillTot}`,
+            aVal: awA.preKillPct, bVal: awB.preKillPct, maxRef: 100, lowerBetter: false
+          },
+          {
+            lbl: 'Cross-Map Checks (0–7m)',
+            tip: 'Clicks on enemy heroes in other lanes during 0–7m.',
+            aTxt: `${aggA.aw.lane.xmapCnt}`,
+            aSub: `${aggA.aw.lane.xmapPm.toFixed(1)}/m`,
+            bTxt: `${aggB.aw.lane.xmapCnt}`,
+            bSub: `${aggB.aw.lane.xmapPm.toFixed(1)}/m`,
+            aVal: aggA.aw.lane.xmapCnt, bVal: aggB.aw.lane.xmapCnt, lowerBetter: false
+          }
+        ]
       },
       {
-        lbl: `Longest Visible No-Check Streak (${pm.short})`,
-        tip: `Longest stretch of visible seconds without clicking an enemy hero in ${pm.range} (pauses while enemies are in fog or dead).`,
-        aTxt: (isLane ? awA.oppMaxBlind : awA.allMaxBlind) != null ? fmtSec(isLane ? awA.oppMaxBlind : awA.allMaxBlind) : '—',
-        bTxt: (isLane ? awB.oppMaxBlind : awB.allMaxBlind) != null ? fmtSec(isLane ? awB.oppMaxBlind : awB.allMaxBlind) : '—',
-        aVal: isLane ? awA.oppMaxBlind : awA.allMaxBlind,
-        bVal: isLane ? awB.oppMaxBlind : awB.allMaxBlind,
-        lowerBetter: true
+        title: 'Map Scanning & Mouse Travel',
+        ic: IC.map,
+        col: 'var(--chart-2)',
+        rows: [
+          {
+            lbl: isLane ? 'Off-Lane Glances (0–7m)' : `Map Glances / min (${pm.short})`,
+            tip: 'Moving camera >1600u away from hero for ≥0.4s to check other lanes/map.',
+            aTxt: mpA.hasData ? (isLane ? `${mpA.scans}` : `${mpA.scansPm.toFixed(1)}/m`) : '—',
+            aSub: mpA.hasData && isLane ? `${mpA.scansPm.toFixed(1)}/m` : '',
+            bTxt: mpB.hasData ? (isLane ? `${mpB.scans}` : `${mpB.scansPm.toFixed(1)}/m`) : '—',
+            bSub: mpB.hasData && isLane ? `${mpB.scansPm.toFixed(1)}/m` : '',
+            aVal: mpA.hasData ? (isLane ? mpA.scans : mpA.scansPm) : null,
+            bVal: mpB.hasData ? (isLane ? mpB.scans : mpB.scansPm) : null,
+            lowerBetter: false
+          },
+          {
+            lbl: `Longest Tunnel Vision (${pm.short})`,
+            tip: `Longest unbroken stretch keeping camera near own hero during ${pm.range}. Lower is better.`,
+            aTxt: mpA.hasData ? fmtSec(mpA.maxTunnelS) : '—',
+            bTxt: mpB.hasData ? fmtSec(mpB.maxTunnelS) : '—',
+            aVal: mpA.hasData ? mpA.maxTunnelS : null,
+            bVal: mpB.hasData ? mpB.maxTunnelS : null,
+            lowerBetter: true
+          },
+          {
+            lbl: `Mouse Travel (${pm.range})`,
+            tip: 'Cursor distance per minute in Screen Widths (SW/m; 1 SW ≈ 0.53m across a 24" monitor).',
+            aTxt: msA.hasData ? `${msA.swPm.toFixed(1)} SW/m` : '—',
+            aSub: msA.hasData ? `~${msA.estM}m` : '',
+            bTxt: msB.hasData ? `${msB.swPm.toFixed(1)} SW/m` : '—',
+            bSub: msB.hasData ? `~${msB.estM}m` : '',
+            aVal: msA.hasData ? msA.swPm : null,
+            bVal: msB.hasData ? msB.swPm : null,
+            neutral: true
+          }
+        ]
       },
       {
-        lbl: 'Lane Item React (≤20s of sight, 0–7m)',
-        tip: 'Share of meaningful lane-opponent item arrivals (excl. consumables & Iron Branch) inspected within 20s of first stepping into vision.',
-        aTxt: `${fmtPct(aggA.aw.lane.delHit, aggA.aw.lane.delTot)} (${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot})`,
-        bTxt: `${fmtPct(aggB.aw.lane.delHit, aggB.aw.lane.delTot)} (${aggB.aw.lane.delHit}/${aggB.aw.lane.delTot})`,
-        aVal: aggA.aw.lane.delPct,
-        bVal: aggB.aw.lane.delPct,
-        lowerBetter: false
-      },
-      {
-        lbl: `Core Item React (≤30s of sight, ${phaseMeta(coreScope).short})`,
-        tip: `Share of major enemy core items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} inspected within 30s of stepping into vision.`,
-        aTxt: `${fmtPct(aggA.aw[coreScope].majHit, aggA.aw[coreScope].majTot)} (${aggA.aw[coreScope].majHit}/${aggA.aw[coreScope].majTot})`,
-        bTxt: `${fmtPct(aggB.aw[coreScope].majHit, aggB.aw[coreScope].majTot)} (${aggB.aw[coreScope].majHit}/${aggB.aw[coreScope].majTot})`,
-        aVal: aggA.aw[coreScope].majPct,
-        bVal: aggB.aw[coreScope].majPct,
-        lowerBetter: false
-      },
-      {
-        lbl: `Pre-Kill Inspection (≤15s, ${pm.short})`,
-        tip: `Share of kills/assists in ${pm.range} where the player clicked their target within 15s beforehand to check items, stick charges, buffs, or TP/skill status.`,
-        aTxt: `${fmtPct(awA.preKillHit, awA.preKillTot)} (${awA.preKillHit}/${awA.preKillTot})`,
-        bTxt: `${fmtPct(awB.preKillHit, awB.preKillTot)} (${awB.preKillHit}/${awB.preKillTot})`,
-        aVal: awA.preKillPct, bVal: awB.preKillPct, lowerBetter: false
-      },
-      {
-        lbl: 'Cross-Map Enemy Checks (0–7m)',
-        tip: 'Clicks on enemy heroes in other lanes during 0–7m.',
-        aTxt: `${aggA.aw.lane.xmapCnt} (${aggA.aw.lane.xmapPm.toFixed(2)}/m)`,
-        bTxt: `${aggB.aw.lane.xmapCnt} (${aggB.aw.lane.xmapPm.toFixed(2)}/m)`,
-        aVal: aggA.aw.lane.xmapCnt, bVal: aggB.aw.lane.xmapCnt, lowerBetter: false
-      },
-      {
-        grp: 'Map Scanning & Mouse Distance',
-        lbl: isLane ? 'Off-Lane Map Glances (0–7m)' : `Off-Hero Glances / min (${pm.short})`,
-        tip: 'Moving camera >1600u away from hero for ≥0.4s to check other lanes/map.',
-        aTxt: mpA.hasData ? (isLane ? `${mpA.scans} (${mpA.scansPm.toFixed(1)}/m)` : `${mpA.scansPm.toFixed(1)}/m`) : '—',
-        bTxt: mpB.hasData ? (isLane ? `${mpB.scans} (${mpB.scansPm.toFixed(1)}/m)` : `${mpB.scansPm.toFixed(1)}/m`) : '—',
-        aVal: mpA.hasData ? (isLane ? mpA.scans : mpA.scansPm) : null,
-        bVal: mpB.hasData ? (isLane ? mpB.scans : mpB.scansPm) : null,
-        lowerBetter: false
-      },
-      {
-        lbl: `Longest Tunnel-Vision Streak (${pm.short})`,
-        tip: `Longest unbroken stretch keeping camera near own hero during ${pm.range}.`,
-        aTxt: mpA.hasData ? fmtSec(mpA.maxTunnelS) : '—',
-        bTxt: mpB.hasData ? fmtSec(mpB.maxTunnelS) : '—',
-        aVal: mpA.hasData ? mpA.maxTunnelS : null,
-        bVal: mpB.hasData ? mpB.maxTunnelS : null,
-        lowerBetter: true
-      },
-      {
-        lbl: `Mouse Travel (${pm.range})`,
-        tip: 'Cursor distance per minute in Screen Widths (1 SW ≈ 0.53m across a 24" monitor).',
-        aTxt: msA.hasData ? `${msA.swPm.toFixed(1)} SW/m (~${msA.estM}m)` : '—',
-        bTxt: msB.hasData ? `${msB.swPm.toFixed(1)} SW/m (~${msB.estM}m)` : '—',
-        aVal: msA.hasData ? msA.swPm : null,
-        bVal: msB.hasData ? msB.swPm : null,
-        neutral: true
-      },
-      {
-        grp: 'Mechanical Micro & Settings',
-        lbl: `${state.hideMove ? 'Non-Move ' : ''}Human APM (${pm.short}, Alive)`,
-        tip: 'Total intentional human actions/min while alive (Auto-RMB hold chains count as 1 action).',
-        aTxt: apmA != null ? `${apmA.toFixed(1)} APM` : '—',
-        bTxt: apmB != null ? `${apmB.toFixed(1)} APM` : '—',
-        aVal: apmA,
-        bVal: apmB,
-        neutral: true
-      },
-      {
-        lbl: 'Hold / Stop (0–4m → 4–7m)',
-        tip: 'Attack-canceling cadence during contested early waves (0–4m) vs 4–7m.',
-        aTxt: `${aggA.micro.hold04Pm} → ${aggA.micro.hold47Pm}/m`,
-        bTxt: `${aggB.micro.hold04Pm} → ${aggB.micro.hold47Pm}/m`,
-        aVal: aggA.micro.hold04Pm, bVal: aggB.micro.hold04Pm, neutral: true
-      },
-      {
-        lbl: `A-Click Ground Share (${pm.short})`,
-        tip: `Percentage of attack orders in ${pm.range} issued as ground Attack-Move (A-click terrain) vs direct unit target.`,
-        aTxt: aclkA != null ? `${aclkA}%` : '—',
-        bTxt: aclkB != null ? `${aclkB}%` : '—',
-        aVal: aclkA,
-        bVal: aclkB,
-        neutral: true
-      },
-      {
-        lbl: 'Est. Camera Speed (Edge-Pan)',
-        tip: 'Estimated Dota 2 Camera Speed (dota_camera_speed, default 3,000, slider max 8,000) measured from sustained straight-axis edge-panning.',
-        aTxt: aggA.style.camSpd != null ? `~${aggA.style.camSpd.toLocaleString()}` : '— (Pure Grip)',
-        bTxt: aggB.style.camSpd != null ? `~${aggB.style.camSpd.toLocaleString()}` : '— (Pure Grip)',
-        neutral: true
-      },
-      {
-        lbl: 'Mechanical Settings',
-        aTxt: `${aggA.style.cam} · ${aggA.style.cast} · RMB ${aggA.style.arm ? 'Auto' : 'Man'} · Shop ${aggA.style.shop}`,
-        bTxt: `${aggB.style.cam} · ${aggB.style.cast} · RMB ${aggB.style.arm ? 'Auto' : 'Man'} · Shop ${aggB.style.shop}`,
-        neutral: true
+        title: 'Mechanical Micro & Setup',
+        ic: IC.swords,
+        col: 'var(--chart-4)',
+        rows: [
+          {
+            lbl: `${state.hideMove ? 'Non-Move ' : ''}Human APM (${pm.short})`,
+            tip: 'Total intentional human actions/min while alive (Auto-RMB hold chains count as 1 action).',
+            aTxt: apmA != null ? `${apmA.toFixed(0)} APM` : '—',
+            bTxt: apmB != null ? `${apmB.toFixed(0)} APM` : '—',
+            aVal: apmA, bVal: apmB, neutral: true
+          },
+          {
+            lbl: 'Hold / Stop (0–4m → 4–7m)',
+            tip: 'Attack-canceling cadence during contested early waves (0–4m) vs 4–7m.',
+            aTxt: `${aggA.micro.hold04Pm}/m`,
+            aSub: `→ ${aggA.micro.hold47Pm}/m`,
+            bTxt: `${aggB.micro.hold04Pm}/m`,
+            bSub: `→ ${aggB.micro.hold47Pm}/m`,
+            aVal: aggA.micro.hold04Pm, bVal: aggB.micro.hold04Pm, neutral: true
+          },
+          {
+            lbl: `A-Click Ground Share (${pm.short})`,
+            tip: `Percentage of attack orders in ${pm.range} issued as ground Attack-Move (A-click terrain) vs direct unit target.`,
+            aTxt: aclkA != null ? `${aclkA}%` : '—',
+            bTxt: aclkB != null ? `${aclkB}%` : '—',
+            aVal: aclkA, bVal: aclkB, maxRef: 100, neutral: true
+          },
+          {
+            lbl: 'Est. Camera Speed (Edge-Pan)',
+            tip: 'Estimated Dota 2 Camera Speed (dota_camera_speed, default 3,000, slider max 8,000) measured from sustained straight-axis edge-panning.',
+            aTxt: aggA.style.camSpd != null ? `~${aggA.style.camSpd.toLocaleString()}` : 'Pure Grip',
+            bTxt: aggB.style.camSpd != null ? `~${aggB.style.camSpd.toLocaleString()}` : 'Pure Grip',
+            aVal: aggA.style.camSpd, bVal: aggB.style.camSpd, maxRef: 8000, neutral: true
+          }
+        ],
+        setupFooter: true
       }
     ];
 
+    const renderCmpMetricRow = (r) => {
+      let aWin = false, bWin = false;
+      if (!r.neutral && r.aVal != null && r.bVal != null && Math.abs(r.aVal - r.bVal) > 0.05) {
+        aWin = r.lowerBetter ? (r.aVal < r.bVal) : (r.aVal > r.bVal);
+        bWin = !aWin;
+      }
+      const mx = Math.max(r.maxRef || 0, r.aVal || 0, r.bVal || 0, 1);
+      const aPct = r.aVal != null ? Math.min(100, Math.max(4, Math.round((r.aVal / mx) * 100))) : 0;
+      const bPct = r.bVal != null ? Math.min(100, Math.max(4, Math.round((r.bVal / mx) * 100))) : 0;
+      return `
+        <div class="px-3 py-2 grid grid-cols-1 sm:grid-cols-12 items-center gap-2 hover:bg-[var(--card)]/40 transition-colors">
+          <div class="sm:col-span-5 flex items-center gap-1.5 text-xs font-medium text-[var(--foreground)] min-w-0">
+            <span class="truncate">${r.lbl}</span>
+            ${r.tip ? infoBadge(r.tip) : ''}
+          </div>
+          <div class="sm:col-span-7 grid grid-cols-12 items-center gap-2 text-xs font-mono tabular-nums">
+            <div class="col-span-4 text-right whitespace-nowrap ${aWin ? 'font-bold text-[var(--success)]' : 'font-semibold text-[var(--foreground)]'}">
+              <span>${r.aTxt}</span>${r.aSub ? ` <span class="text-[var(--muted-foreground)] font-normal">(${r.aSub})</span>` : ''}
+            </div>
+            <div class="col-span-4 flex items-center gap-1">
+              <div class="flex-1 h-2 rounded-l-full bg-[var(--card)] overflow-hidden flex justify-end">
+                <div class="h-full rounded-l-full" style="width:${aPct}%;background:var(--chart-1);opacity:${aWin ? 1 : 0.72}"></div>
+              </div>
+              <span class="w-px h-3 bg-[var(--border)] shrink-0"></span>
+              <div class="flex-1 h-2 rounded-r-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-r-full" style="width:${bPct}%;background:var(--chart-4);opacity:${bWin ? 1 : 0.72}"></div>
+              </div>
+            </div>
+            <div class="col-span-4 text-left whitespace-nowrap ${bWin ? 'font-bold text-[var(--success)]' : 'font-semibold text-[var(--foreground)]'}">
+              <span>${r.bTxt}</span>${r.bSub ? ` <span class="text-[var(--muted-foreground)] font-normal">(${r.bSub})</span>` : ''}
+            </div>
+          </div>
+        </div>`;
+    };
+
+    const renderSetupStrip = (aggX, col) => {
+      const cm = CAM_META[aggX.style.cam] || CAM_META.Hybrid;
+      return `
+        <div class="rounded-md p-2.5 space-y-1.5" style="background:color-mix(in srgb, ${col} 6%, var(--card));border:1px solid color-mix(in srgb, ${col} 22%, var(--border))">
+          <div class="flex items-center gap-1.5 text-xs font-bold" style="color:${col}">
+            ${teamImg(aggX.tm, 15)}
+            <span class="truncate">${esc(aggX.pl)}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs font-mono">
+            <span class="pill-neutral px-2 py-0.5 rounded inline-flex items-center gap-1">${cm.ic}${aggX.style.cam}</span>
+            <span class="pill-neutral px-2 py-0.5 rounded inline-flex items-center gap-1">${IC.bolt}${aggX.style.cast}</span>
+            <span class="pill-neutral px-2 py-0.5 rounded inline-flex items-center gap-1">${IC.mouse}RMB ${aggX.style.arm ? 'Auto' : 'Man'}</span>
+            <span class="pill-neutral px-2 py-0.5 rounded inline-flex items-center gap-1">${IC.shop}Shop ${aggX.style.shop}</span>
+          </div>
+        </div>`;
+    };
+
     $('cmpDiffTableCard').innerHTML = `
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-base font-bold tracking-tight">Complete Behavioral Comparison</h2>
-        <span class="text-xs font-mono text-[var(--muted-foreground)]">${pm.lbl} (${pm.range})</span>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <h2 class="text-base font-bold tracking-tight">Complete Behavioral Comparison</h2>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">${pm.lbl} (${pm.range})</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <span class="inline-flex items-center gap-1.5" style="color:var(--chart-1)">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span>${esc(aggA.pl)}
+          </span>
+          <span class="text-[var(--muted-foreground)]">vs</span>
+          <span class="inline-flex items-center gap-1.5" style="color:var(--chart-4)">
+            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-4)"></span>${esc(aggB.pl)}
+          </span>
+        </div>
       </div>
-      <div class="overflow-x-auto no-scrollbar surface-well rounded-md">
-        <table class="w-full text-xs border-collapse" style="min-width:560px">
-          <thead>
-            <tr class="border-b ghost-divider text-[var(--muted-foreground)]">
-              <th class="text-left py-2.5 px-3 font-semibold w-[36%]">Behavioral Habit</th>
-              <th class="text-right py-2.5 px-3 font-bold w-[32%]" style="color:var(--chart-1)">${esc(aggA.pl)}</th>
-              <th class="text-right py-2.5 px-3 font-bold w-[32%]" style="color:var(--chart-4)">${esc(aggB.pl)}</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rowsSpec.map(r => {
-              let aWin = false, bWin = false;
-              if (!r.neutral && r.aVal != null && r.bVal != null && Math.abs(r.aVal - r.bVal) > 0.05) {
-                aWin = r.lowerBetter ? (r.aVal < r.bVal) : (r.aVal > r.bVal);
-                bWin = !aWin;
-              }
-              return `
-                ${r.grp ? `<tr class="bg-[var(--card)]/70 border-y ghost-divider"><td colspan="3" class="py-1.5 px-3 text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)] font-bold">${r.grp}</td></tr>` : ''}
-                <tr class="border-b ghost-divider tbl-row">
-                  <td class="py-2 px-3 font-medium text-[var(--foreground)]"><span class="inline-flex items-center gap-1.5">${r.lbl}${r.tip ? infoBadge(r.tip) : ''}</span></td>
-                  <td class="py-2 px-3 text-right font-mono tabular-nums ${aWin ? 'font-bold text-[var(--success)]' : 'text-[var(--foreground)]'}">${r.aTxt}</td>
-                  <td class="py-2 px-3 text-right font-mono tabular-nums ${bWin ? 'font-bold text-[var(--success)]' : 'text-[var(--foreground)]'}">${r.bTxt}</td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
+
+      <div class="space-y-3">
+        ${cmpGroups.map(g => `
+          <div class="surface-well rounded-lg overflow-hidden border" style="border-color:color-mix(in srgb, ${g.col} 28%, var(--border))">
+            <div class="px-3 py-2 flex items-center justify-between gap-2 border-b" style="background:color-mix(in srgb, ${g.col} 12%, transparent);border-bottom-color:color-mix(in srgb, ${g.col} 24%, var(--border))">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0" style="background:color-mix(in srgb, ${g.col} 18%, var(--card));color:${g.col}">${g.ic}</span>
+                <span class="text-xs font-bold uppercase tracking-wider" style="color:${g.col}">${g.title}</span>
+              </div>
+              <div class="hidden sm:flex items-center gap-3 text-xs font-mono text-[var(--muted-foreground)]">
+                <span style="color:var(--chart-1)">${esc(aggA.pl)}</span>
+                <span>vs</span>
+                <span style="color:var(--chart-4)">${esc(aggB.pl)}</span>
+              </div>
+            </div>
+            <div>
+              ${g.rows.map((r, i) => `<div style="${i > 0 ? 'border-top:1px solid color-mix(in srgb, var(--border) 35%, transparent)' : ''}">${renderCmpMetricRow(r)}</div>`).join('')}
+            </div>
+            ${g.setupFooter ? `
+              <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5" style="border-top:1px solid color-mix(in srgb, var(--border) 35%, transparent)">
+                ${renderSetupStrip(aggA, 'var(--chart-1)')}
+                ${renderSetupStrip(aggB, 'var(--chart-4)')}
+              </div>` : ''}
+          </div>`).join('')}
       </div>`;
     bindHelpTips($('compareView'));
     syncUrlState();
@@ -3140,7 +2880,6 @@
     const gripPctTot = Math.round(100 * gripPros.length / Math.max(1, proRows.length));
     const edgePctTot = Math.round(100 * edgePros.length / Math.max(1, proRows.length));
     const hybPctTot = Math.max(0, 100 - gripPctTot - edgePctTot);
-    const topMouse = [...proRows].filter(r => mouseOf(r.agg) != null).sort((a, b) => mouseOf(b.agg) - mouseOf(a.agg)).slice(0, 4);
 
     $('cohTrendsRow').innerHTML = `
       <div class="lg:col-span-7 surface-panel rounded-lg p-3.5 sm:p-4 space-y-2.5 flex flex-col">
@@ -3170,42 +2909,41 @@
       <div class="lg:col-span-5 surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 flex flex-col">
         <div>
           <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Cursor Mileage Breakdown (${pm.lbl})</div>
-          <h2 class="text-base font-bold tracking-tight">Camera Style &amp; Top Mouse Travelers</h2>
+          <h2 class="text-base font-bold tracking-tight">Mouse Travel by Camera Style</h2>
         </div>
-        <div class="surface-well rounded-md p-2.5 space-y-2 text-xs font-mono">
-          <div class="flex items-center justify-between cursor-help" data-help-tip="${esc(CAM_META.Hybrid.tip)}">
-            <span class="inline-flex items-center gap-1.5"><span style="color:var(--chart-4)">${CAM_META.Hybrid.ic}</span>Hybrid (${hybPctTot}% of players &middot; ${hybPros.length})</span>
-            <strong style="color:var(--chart-4)">${hAvg.toFixed(1)} SW/m</strong>
+        <div class="surface-well rounded-md p-3.5 flex-1 flex flex-col justify-between gap-3 text-xs font-mono">
+          <div class="space-y-3">
+            <div class="space-y-1.5 cursor-help" data-help-tip="${esc(CAM_META.Hybrid.tip)}">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5"><span style="color:var(--chart-4)">${CAM_META.Hybrid.ic}</span>Hybrid (${hybPctTot}% of players &middot; ${hybPros.length})</span>
+                <strong style="color:var(--chart-4)">${hAvg.toFixed(1)} SW/m</strong>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.min(100, hAvg / 60 * 100)}%;background:var(--chart-4)"></div>
+              </div>
+            </div>
+            <div class="space-y-1.5 cursor-help" data-help-tip="${esc(CAM_META['Edge-Pan'].tip)}">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5"><span class="text-[var(--warning)]">${CAM_META['Edge-Pan'].ic}</span>Edge-Pan (${edgePctTot}% of players &middot; ${edgePros.length})</span>
+                <strong class="text-[var(--warning)]">${eAvg.toFixed(1)} SW/m</strong>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.min(100, eAvg / 60 * 100)}%;background:var(--warning)"></div>
+              </div>
+            </div>
+            <div class="space-y-1.5 cursor-help" data-help-tip="${esc(CAM_META.Grip.tip)}">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5"><span class="text-[var(--primary)]">${CAM_META.Grip.ic}</span>Camera Grip (${gripPctTot}% of players &middot; ${gripPros.length})</span>
+                <strong class="text-[var(--primary)]">${gAvg.toFixed(1)} SW/m</strong>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full rounded-full" style="width:${Math.min(100, gAvg / 60 * 100)}%;background:var(--primary)"></div>
+              </div>
+            </div>
           </div>
-          <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
-            <div class="h-full rounded-full" style="width:${Math.min(100, hAvg / 60 * 100)}%;background:var(--chart-4)"></div>
+          <div class="pt-2.5 text-xs font-sans text-[var(--muted-foreground)]" style="border-top:1px solid color-mix(in srgb, var(--border) 35%, transparent)">
+            <strong class="font-mono text-[var(--foreground)]">SW/m</strong> = Screen Widths per minute (resolution-independent cursor travel; 1 SW &approx; 0.53m across a 24&Prime; monitor).
           </div>
-          <div class="flex items-center justify-between pt-0.5 cursor-help" data-help-tip="${esc(CAM_META['Edge-Pan'].tip)}">
-            <span class="inline-flex items-center gap-1.5"><span class="text-[var(--warning)]">${CAM_META['Edge-Pan'].ic}</span>Edge-Pan (${edgePctTot}% of players &middot; ${edgePros.length})</span>
-            <strong class="text-[var(--warning)]">${eAvg.toFixed(1)} SW/m</strong>
-          </div>
-          <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
-            <div class="h-full rounded-full" style="width:${Math.min(100, eAvg / 60 * 100)}%;background:var(--warning)"></div>
-          </div>
-          <div class="flex items-center justify-between pt-0.5 cursor-help" data-help-tip="${esc(CAM_META.Grip.tip)}">
-            <span class="inline-flex items-center gap-1.5"><span class="text-[var(--primary)]">${CAM_META.Grip.ic}</span>Camera Grip (${gripPctTot}% of players &middot; ${gripPros.length})</span>
-            <strong class="text-[var(--primary)]">${gAvg.toFixed(1)} SW/m</strong>
-          </div>
-          <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
-            <div class="h-full rounded-full" style="width:${Math.min(100, gAvg / 60 * 100)}%;background:var(--primary)"></div>
-          </div>
-        </div>
-        <div class="space-y-1.5 flex-1">
-          <div class="text-xs font-semibold text-[var(--muted-foreground)]">Highest Mouse Travel (${pm.lbl})</div>
-          ${topMouse.map(r => `
-            <div class="surface-well rounded px-2.5 py-1.5 flex items-center justify-between gap-2 text-xs">
-              <span class="inline-flex items-center gap-1.5 min-w-0">
-                ${teamImg(r.pr.tm, 16)}
-                <strong class="truncate">${esc(r.pr.pl)}</strong>
-                <span class="inline-flex items-center gap-1 text-[var(--muted-foreground)] font-mono cursor-help" data-help-tip="${esc((CAM_META[r.agg.style.cam]?.tip || '') + `<div class='mt-1 font-mono text-[var(--muted-foreground)]'>${esc(r.pr.pl)}: ${r.agg.style.gripPct}% Grip · ${100 - r.agg.style.gripPct}% Edge-Pan</div>`)}">${CAM_META[r.agg.style.cam]?.ic || ''}${r.agg.style.cam}</span>
-              </span>
-              <span class="font-mono font-bold tabular-nums shrink-0">${mouseOf(r.agg).toFixed(1)} SW/m <span class="text-[var(--muted-foreground)] font-normal">(~${r.agg.mouse[phase].estM}m)</span></span>
-            </div>`).join('')}
         </div>
       </div>`;
 
@@ -3226,7 +2964,7 @@
     const slope = denX > 0 ? num / denX : 0;
     const intercept = my - slope * mx;
 
-    const W = 960, H = 270, pL = 56, pR = 24, pT = 22, pB = 38;
+    const W = 960, H = 270, pL = 62, pR = 24, pT = 22, pB = 38;
     const plotW = W - pL - pR, plotH = H - pT - pB;
     const maxY = Math.max(65, Math.ceil((Math.max(...scPts.map(p => p.y), 60) + 5) / 10) * 10);
     const minY = 12;
@@ -3258,7 +2996,7 @@
       scSvg += `<line x1="${xx}" y1="${pT}" x2="${xx}" y2="${pT + plotH}" stroke="var(--border)" stroke-width="${gx === 30 || gx === 70 ? 1 : 0.7}" stroke-dasharray="${gx === 30 || gx === 70 ? '3 3' : ''}" opacity="0.5"/>`;
       scSvg += `<text x="${xx}" y="${H - 16}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="ui-monospace,monospace">${gx}%</text>`;
     }
-    scSvg += `<text x="${pL - 36}" y="${pT + plotH / 2}" transform="rotate(-90 ${pL - 36} ${pT + plotH / 2})" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-weight="600">Mouse Travel (SW/m)</text>`;
+    scSvg += `<text x="${pL - 42}" y="${pT + plotH / 2}" transform="rotate(-90 ${pL - 42} ${pT + plotH / 2})" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-weight="600">Mouse Travel (Screen Widths / min)</text>`;
     scSvg += `<text x="${pL + plotW / 2}" y="${H - 2}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-weight="600">Camera Grip Share (0% Pure Edge-Pan → 100% Pure Grip)</text>`;
 
     scSvg += `<line x1="${sx(0)}" y1="${sy(yAt0)}" x2="${sx(100)}" y2="${sy(yAt100)}" stroke="var(--foreground)" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.55"/>`;
@@ -3270,7 +3008,7 @@
       const r = p.isUser ? 6.5 : (landmarks.has(p.pl) ? 5 : 4);
       const op = p.dim ? 0.18 : (p.isUser ? 1 : 0.82);
       const spdTxt = p.camSpd != null ? ` &middot; Speed ~${p.camSpd.toLocaleString()}` : '';
-      const tip = `<strong>${esc(p.pl)}</strong> (Pos ${p.pos} &middot; ${p.n}g)<br/><span class='font-mono'>${p.x}% Grip (${p.cam})${spdTxt}<br/><strong>${p.y.toFixed(1)} SW/m</strong> &middot; ${p.apm != null ? `${p.apm} ${state.hideMove ? 'NoMov' : 'APM'}` : '—'}</span><br/><span class='text-[var(--muted-foreground)]'>Click dot to open Player Profile</span>`;
+      const tip = `<strong>${esc(p.pl)}</strong> (Pos ${p.pos} &middot; ${p.n}g)<br/><span class='font-mono'>${p.x}% Grip (${p.cam})${spdTxt}<br/><strong>${p.y.toFixed(1)} SW/m</strong> (Screen Widths/min) &middot; ${p.apm != null ? `${p.apm} ${state.hideMove ? 'NoMov' : 'APM'}` : '—'}</span><br/><span class='text-[var(--muted-foreground)]'>Click dot to open Player Profile</span>`;
       if (p.isUser) {
         scSvg += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r + 3.5}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.7"/>`;
       }
@@ -3292,9 +3030,9 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Camera Grip % vs Mouse Travel (${pm.lbl} &middot; ${pm.range})</h2>
-              ${infoBadge('Every dot is a player. Players who commit to Camera Grip (&ge;70%) average ~25–30% less mouse travel on micro-adjustments, while high-speed Edge-Panners cover more cursor distance to pan continuously across long spans. Hover any dot for details or click to open their profile.')}
+              ${infoBadge('Every dot is a player. Mouse travel is measured in Screen Widths per minute (SW/m) so it is resolution-independent. Players who commit to Camera Grip (&ge;70%) average ~25–30% less mouse travel on micro-adjustments, while high-speed Edge-Panners cover more cursor distance to pan continuously across long spans. Hover any dot for details or click to open their profile.')}
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">Each Edge-Pan drag costs ~1.0 Screen Width vs ~0.47 SW for a Grip drag &middot; click any dot to inspect player</div>
+            <div class="text-xs text-[var(--muted-foreground)]">Each Edge-Pan drag costs ~1.0 Screen Width (SW) vs ~0.47 SW for a Grip drag &middot; click any dot to inspect player</div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
@@ -3403,7 +3141,7 @@
       },
       {
         k: 'mouse', w: '11%', lbl: 'Mouse SW/m', align: 'right', sort: true,
-        tip: `<strong>Mouse Travel (${pm.lbl})</strong><br/>How far the cursor travels per minute in monitor widths during ${pm.range} (e.g., 40 SW/m ≈ sweeping across the full screen 40 times per minute).`
+        tip: `<strong>Mouse Travel — Screen Widths/min (SW/m &middot; ${pm.lbl})</strong><br/>How far the cursor travels per minute in Screen Widths during ${pm.range} (e.g., 40 SW/m ≈ sweeping across the full screen 40 times per minute).`
       },
       {
         k: 'cam', w: '12%', lbl: 'Cam', align: 'right', sort: true,
@@ -3661,14 +3399,13 @@
         state.cmpA = { pl: DATA.profiles[0].pl, gid: null };
         state.cmpB = { pl: DATA.profiles[1].pl, gid: null };
       }
+
       DEFAULTS = {
         tab: 'habits', win: 'lane', hideMove: false,
         habPl: state.habPl, cmpAPl: state.cmpA.pl, cmpAGid: state.cmpA.gid, cmpBPl: state.cmpB.pl, cmpBGid: state.cmpB.gid
       };
       applyUrlState();
 
-      const uNote = DATA.meta.userGames ? ` + ${DATA.meta.userPlayers} Custom (${DATA.meta.userGames} Immortal games)` : '';
-      $('metaStrip').textContent = `${DATA.meta.tournament} • Patch ${DATA.meta.patch} • ${DATA.meta.matches} Pro Replays • ${DATA.meta.players} Pros${uNote}`;
       $('loadingBanner').classList.add('hidden');
       renderAll();
     } catch (err) {
