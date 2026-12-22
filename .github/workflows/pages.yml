@@ -27,7 +27,7 @@ jobs:
       - name: Stage public site assets
         run: |
           mkdir -p _site
-          cp index.html theme.css tailwindcss.js data.json icons.json _site/
+          cp index.html theme.css tailwindcss.js habits_data.json.gz habits_icons.json.gz _site/
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
