@@ -2228,6 +2228,7 @@
       });
     });
     bindHelpTips($('habitsView'));
+    syncUrlState();
   }
 
   // ==================== TAB 2: HEAD-TO-HEAD COMPARE ====================
@@ -2801,6 +2802,7 @@
           </div>`).join('')}
       </div>`;
     bindHelpTips($('compareView'));
+    syncUrlState();
   }
 
   // ==================== TAB 3: ALL PROS & TRENDS ====================
@@ -3324,6 +3326,7 @@
       });
     });
     bindHelpTips($('cohortView'));
+    syncUrlState();
   }
 
   // ==================== MASTER RENDER ====================
@@ -3353,6 +3356,95 @@
     if (state.tab === 'habits') renderHabitsTab();
     else if (state.tab === 'compare') renderCompareTab();
     else renderCohortTab();
+    syncUrlState();
+  }
+
+  // ==================== URL DEEP-LINK STATE SYNC ====================
+  let DEFAULTS = { tab: 'habits', win: 'lane', hideMove: false, habPl: null, cmpAPl: null, cmpAGid: null, cmpBPl: null, cmpBGid: null };
+
+  function syncUrlState() {
+    if (!DATA || !window.history || !window.history.replaceState) return;
+    const sp = new URLSearchParams();
+    if (state.tab !== DEFAULTS.tab) sp.set('tab', state.tab);
+    if (state.win !== DEFAULTS.win) sp.set('phase', state.win);
+    if (state.hideMove) sp.set('hideMove', '1');
+    if (state.tab === 'habits') {
+      if (state.habPl && state.habPl !== DEFAULTS.habPl) sp.set('pl', state.habPl);
+      if (state.habGid != null) sp.set('gid', String(state.habGid));
+    } else if (state.tab === 'compare') {
+      if (state.cmpA.pl && (state.cmpA.pl !== DEFAULTS.cmpAPl || state.cmpA.gid !== DEFAULTS.cmpAGid)) {
+        sp.set('a', state.cmpA.pl);
+        if (state.cmpA.gid != null) sp.set('agid', String(state.cmpA.gid));
+      }
+      if (state.cmpB.pl && (state.cmpB.pl !== DEFAULTS.cmpBPl || state.cmpB.gid !== DEFAULTS.cmpBGid)) {
+        sp.set('b', state.cmpB.pl);
+        if (state.cmpB.gid != null) sp.set('bgid', String(state.cmpB.gid));
+      }
+    } else if (state.tab === 'cohort') {
+      if (state.cohPos > 0) sp.set('pos', String(state.cohPos));
+      if (state.cohCam !== 'all') sp.set('cam', state.cohCam);
+      if (state.cohMin2) sp.set('min2', '1');
+      if (state.cohSort !== 'apm') sp.set('sort', state.cohSort);
+      if (state.cohDir !== 'desc') sp.set('dir', state.cohDir);
+      if (state.cohSearch.trim()) sp.set('q', state.cohSearch.trim());
+    }
+    const qs = sp.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    if (nextUrl !== window.location.pathname + window.location.search) {
+      try { window.history.replaceState(null, '', nextUrl); } catch (e) {}
+    }
+  }
+
+  function applyUrlState() {
+    let sp;
+    try { sp = new URLSearchParams(window.location.search); } catch (e) { return; }
+    const t = sp.get('tab');
+    if (t && ['habits', 'compare', 'cohort'].includes(t)) state.tab = t;
+    const ph = sp.get('phase');
+    if (ph && PHASE_KEYS.includes(ph)) state.win = ph;
+    if (sp.get('hideMove') === '1') state.hideMove = true;
+
+    const pl = sp.get('pl');
+    if (pl) {
+      const pr = DATA.profiles.find(p => p.pl.toLowerCase() === pl.toLowerCase());
+      if (pr) { state.habPl = pr.pl; state.habStripGid = pr.gids[0]; }
+    }
+    const gid = sp.get('gid');
+    if (gid != null && gid !== '' && DATA.games[Number(gid)]) {
+      const g = DATA.games[Number(gid)];
+      state.habPl = g.pl; state.habGid = g.id; state.habStripGid = g.id;
+    }
+
+    const a = sp.get('a');
+    if (a) {
+      const prA = DATA.profiles.find(p => p.pl.toLowerCase() === a.toLowerCase());
+      if (prA) {
+        const ag = sp.get('agid');
+        const agNum = ag != null && ag !== '' && DATA.games[Number(ag)] && DATA.games[Number(ag)].pl === prA.pl ? Number(ag) : null;
+        state.cmpA = { pl: prA.pl, gid: agNum };
+      }
+    }
+    const b = sp.get('b');
+    if (b) {
+      const prB = DATA.profiles.find(p => p.pl.toLowerCase() === b.toLowerCase());
+      if (prB) {
+        const bg = sp.get('bgid');
+        const bgNum = bg != null && bg !== '' && DATA.games[Number(bg)] && DATA.games[Number(bg)].pl === prB.pl ? Number(bg) : null;
+        state.cmpB = { pl: prB.pl, gid: bgNum };
+      }
+    }
+
+    const pos = Number(sp.get('pos'));
+    if (pos >= 1 && pos <= 5) state.cohPos = pos;
+    const cam = sp.get('cam');
+    if (cam && ['Grip', 'Edge-Pan', 'Hybrid'].includes(cam)) state.cohCam = cam;
+    if (sp.get('min2') === '1') state.cohMin2 = true;
+    const sort = sp.get('sort');
+    if (sort) state.cohSort = sort;
+    const dir = sp.get('dir');
+    if (dir === 'asc' || dir === 'desc') state.cohDir = dir;
+    const q = sp.get('q');
+    if (q) { state.cohSearch = q; if ($('cohSearchInput')) $('cohSearchInput').value = q; }
   }
 
   function updateThemeBtn() {
@@ -3413,6 +3505,12 @@
         state.cmpA = { pl: DATA.profiles[0].pl, gid: null };
         state.cmpB = { pl: DATA.profiles[1].pl, gid: null };
       }
+
+      DEFAULTS = {
+        tab: 'habits', win: 'lane', hideMove: false,
+        habPl: state.habPl, cmpAPl: state.cmpA.pl, cmpAGid: state.cmpA.gid, cmpBPl: state.cmpB.pl, cmpBGid: state.cmpB.gid
+      };
+      applyUrlState();
 
       $('loadingBanner').classList.add('hidden');
       renderAll();
