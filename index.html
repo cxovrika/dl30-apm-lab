@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DL30 Habits Lab — Dota 2 Behavioral Insights</title>
-    <script>
+  <script>
 (function(){
   try {
     var t = localStorage.getItem('dl30_apm_theme');
@@ -143,6 +143,12 @@
     .sort-th:hover { color: var(--foreground); }
     .svg-hit { cursor: pointer; transition: opacity 0.12s ease; }
     .svg-hit:hover { opacity: 1 !important; }
+    .svg-hit > g[opacity] { transition: opacity 0.12s ease; }
+    .svg-hit:hover > g[opacity] { opacity: 0.95 !important; }
+    .tl-rest-conn { transition: opacity 0.14s ease; }
+    svg.tl-hovering .tl-rest-conn { opacity: 0.12 !important; }
+    .tl-click-node { transition: opacity 0.14s ease; }
+    .tl-click-muted { opacity: 0.28 !important; }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0">
@@ -218,23 +224,12 @@
       </div>
 
       <div id="habPlayerStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <div class="pt-2.5 border-t ghost-divider space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span id="habScopeTitle" class="font-bold uppercase tracking-wider text-[var(--muted-foreground)] truncate"></span>
-          <span class="font-mono text-[var(--muted-foreground)]">Select average or single match</span>
-        </div>
-        <div id="habGameStrip" class="flex items-stretch overflow-x-auto gap-1.5 pb-1 no-scrollbar"></div>
-      </div>
     </section>
 
     <!-- Player Profile Card: Identity + Setup Fingerprint + 4 Donut Rings + Neutral Peer Diff -->
     <section id="habHeroStage" class="surface-panel rounded-lg p-3.5 sm:p-5 hero-glow min-w-0 space-y-4"></section>
 
-    <!-- Hero Pool Habit Shifts -->
-    <section id="habHeroPoolCard" class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0 hidden"></section>
-
-    <!-- #1 Signature Visual: 0-7 min Laning Awareness Event Strip -->
+    <!-- #1 Signature Visual: 0-7 min Laning Awareness Event Strip + Match Selector -->
     <section id="habTimelineCard" class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0"></section>
 
     <!-- #2 Human APM & 8-Category Action Distribution -->
@@ -1087,23 +1082,16 @@
     return { above, below };
   }
 
-  // ==================== 0-7 MIN LANING AWARENESS TIMELINE (COLLISION-FREE SMALL ITEM ICONS) ====================
+  // ==================== 0-7 MIN LANING AWARENESS TIMELINE — OPTION 3 CONNECTION VARIANTS (3A / 3B / 3C) ====================
   function renderEventStripSVG(game, opts = {}) {
-    const { accent = 'var(--chart-1)', compact = false } = opts;
+    const { accent = 'var(--chart-1)', compact = false, variant = 'opt3a' } = opts;
     const strip = game.strip;
     const W = 920;
     const padL = 116, padR = 20;
     const plotW = W - padL - padR;
     const xOf = (s) => padL + Math.max(0, Math.min(420, s)) / 420 * plotW;
 
-    const r0H = compact ? 32 : 36;
-    const r1H = compact ? 52 : 58;
-    const topY = 12;
-    const y0Mid = topY + r0H * 0.5;
-    const y1Top = topY + r0H;
-    const H = y1Top + r1H + 22;
-
-    // All visible no-check gaps >= 45s on laneInsp in [30, 420] (pauses when enemy is in fog or dead!)
+    // Shared visible no-check gaps >= 45s on laneInsp in [30, 420]
     const isVisGated = Array.isArray(strip.visGaps) || (strip.visBlind && strip.visBlind.length >= 3);
     let visGaps = [];
     if (Array.isArray(strip.visGaps)) {
@@ -1113,122 +1101,280 @@
     }
     const maxGapS = visGaps.reduce((m, g) => Math.max(m, g[2]), 0);
 
-    // Pre-compute Row 1 item icon positions so we can declare unique SVG clipPaths cleanly in <defs>
-    const iw = compact ? 20 : 22;
-    const ih = compact ? 15 : 16;
-    const hd = compact ? 10 : 11; // mini hero sub-icon diameter
-    const gapX = 7;
-    const trackY = [y1Top + 4, y1Top + r1H - ih - 6];
-    const trackRight = [-999, -999];
-    const placedItems = strip.oppItems.map((ev, idx) => {
-      const [visS, hero, pl, itemsLbl, reacted, delay] = ev;
-      const rawX = xOf(visS);
-      const desiredX = Math.max(padL + 6, Math.min(W - padR - iw - 3, rawX - iw / 2));
-      let tr = 0;
-      if (desiredX >= trackRight[0] + gapX) {
-        tr = 0;
-      } else if (desiredX >= trackRight[1] + gapX) {
-        tr = 1;
-      } else {
-        tr = trackRight[0] <= trackRight[1] ? 0 : 1;
-      }
-      const ix = Math.min(W - padR - iw - 3, Math.max(desiredX, trackRight[tr] + gapX));
-      trackRight[tr] = ix + iw;
-      const iy = trackY[tr];
-      const hx = ix - 4;
-      const hy = iy + ih - hd + 3;
-      const clipId = `hc_${game.id}_${idx}_${compact ? 'c' : 'f'}`;
-      return { visS, hero, pl, itemsLbl, reacted, delay, idx, rawX, ix, iy, icx: ix + iw / 2, hx, hy, clipId };
+    // Ordered lane opponent heroes for 2-row micro-stagger in 2v2 lanes (1v1 Mid stays centered)
+    const oppHeroes = [];
+    const seenH = new Set();
+    for (const o of (game.laneOpps || [])) {
+      if (o && o.hero && !seenH.has(o.hero)) { seenH.add(o.hero); oppHeroes.push(o.hero); }
+    }
+    for (const ev of strip.laneInsp) {
+      if (ev[1] && !seenH.has(ev[1])) { seenH.add(ev[1]); oppHeroes.push(ev[1]); }
+    }
+    for (const ev of strip.oppItems) {
+      if (ev[1] && !seenH.has(ev[1])) { seenH.add(ev[1]); oppHeroes.push(ev[1]); }
+    }
+    const heroSlot = {};
+    oppHeroes.forEach((h, i) => { heroSlot[h] = i % 2; });
+    const multiOpp = oppHeroes.length >= 2;
+
+    const topY = 10;
+    const r0H = multiOpp ? (compact ? 42 : 48) : (compact ? 34 : 38);
+    const y0Mid = topY + r0H * 0.5;
+    const y1Top = topY + r0H;
+    const clickR = compact ? 6.0 : 7.0;
+    const clickYForHero = (hero) => {
+      if (!multiOpp) return y0Mid;
+      const sl = heroSlot[hero] != null ? heroSlot[hero] : 0;
+      return sl === 0 ? (topY + r0H * 0.29) : (topY + r0H * 0.71);
+    };
+
+    // Precompute enemy click nodes with exact (cx, cy)
+    const clickNodes = strip.laneInsp.map((ev, idx) => {
+      const [s, hero, pl] = ev;
+      const cx = xOf(s);
+      const cy = clickYForHero(hero);
+      const heroUri = ICONS.heroes && ICONS.heroes[hero];
+      const clipId = `${variant}_clk_${game.id}_${idx}_${compact ? 'c' : 'f'}`;
+      return { s, hero, pl, idx, cx, cy, heroUri, clipId };
     });
 
+    // Option 3 left-notch pill layout
+    const hw = compact ? 20 : 22;
+    const hh = compact ? 12 : 14;
+    const iw = compact ? 15 : 17;
+    const ih = hh;
+    const startW = compact ? 26 : 30;
+    const pad = 1.5;
+    const leftNotchW = 3;
+    const sep = 3;
+    const igap = 1.5;
+    const ph = hh + pad * 2;
+    const trackStep = ph + 7;
+    const gapX = 5;
+    const MAX_TRACKS = 4;
+    const trackRight = [-999, -999, -999, -999];
+    let maxUsedTr = 1;
+
+    const placedItems = strip.oppItems.map((ev, idx) => {
+      const [visS, hero, pl, itemsLbl, reacted, delay] = ev;
+      const isStart = itemsLbl === 'Starting Items';
+      const items = (itemsLbl || '').split(', ').filter(Boolean);
+      const dispItems = items.length ? items : [''];
+      const hasHero = !!(ICONS.heroes && ICONS.heroes[hero]);
+      const itemsW = isStart ? startW : (dispItems.length * iw + Math.max(0, dispItems.length - 1) * igap);
+      const pw = leftNotchW + pad + (hasHero ? hw + sep : 0) + itemsW + pad;
+
+      const rawX = xOf(visS);
+      const desiredX = Math.max(padL + 2, Math.min(W - padR - pw - 2, rawX));
+
+      let tr = -1;
+      for (let t = 0; t < MAX_TRACKS; t++) {
+        if (desiredX >= trackRight[t] + gapX) { tr = t; break; }
+      }
+      if (tr === -1) {
+        tr = 0;
+        for (let t = 1; t < MAX_TRACKS; t++) if (trackRight[t] < trackRight[tr]) tr = t;
+      }
+      if (tr > maxUsedTr) maxUsedTr = tr;
+
+      const ix = Math.min(W - padR - pw - 2, Math.max(desiredX, trackRight[tr] + gapX));
+      trackRight[tr] = ix + pw;
+      const iy = y1Top + 8 + tr * trackStep;
+      const clipId = `${variant}_hp_${game.id}_${idx}_${compact ? 'c' : 'f'}`;
+
+      // Match exact enemy click node (same hero, closest timestamp to visS + delay)
+      let rx = null, ry = null;
+      if (reacted && delay != null) {
+        const targetS = Math.max(0, visS + delay);
+        let best = null, bestDiff = 999;
+        for (const cn of clickNodes) {
+          if (cn.hero === hero) {
+            const df = Math.abs(cn.s - targetS);
+            if (df < bestDiff) { bestDiff = df; best = cn; }
+          }
+        }
+        if (best && bestDiff <= 4.0) {
+          rx = best.cx;
+          ry = best.cy;
+        } else {
+          rx = xOf(targetS);
+          ry = clickYForHero(hero);
+        }
+      }
+      return { visS, hero, pl, isStart, dispItems, hasHero, reacted, delay, idx, rawX, ix, iy, pw, clipId, rx, ry };
+    });
+
+    const numTracks = Math.max(2, maxUsedTr + 1);
+    const r1H = 8 + numTracks * trackStep + 2;
+    const axisY = y1Top + r1H;
+    const H = axisY + 22;
+
     let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" style="min-width:620px">`;
-    if (placedItems.length) {
-      svg += `<defs>${placedItems.map(it => `<clipPath id="${it.clipId}"><circle cx="${it.hx + hd / 2}" cy="${it.hy + hd / 2}" r="${hd / 2}"/></clipPath>`).join('')}</defs>`;
-    }
 
-    // Row backgrounds & crisp labels
+    // Clip paths for item hero portraits AND circular enemy click hero faces
+    const defs = [];
+    placedItems.forEach(it => {
+      if (it.hasHero) {
+        defs.push(`<clipPath id="${it.clipId}"><rect x="${it.ix + leftNotchW + pad}" y="${it.iy + pad}" width="${hw}" height="${hh}" rx="2"/></clipPath>`);
+      }
+    });
+    clickNodes.forEach(cn => {
+      if (cn.heroUri) {
+        defs.push(`<clipPath id="${cn.clipId}"><circle cx="${cn.cx}" cy="${cn.cy}" r="${clickR - 1.2}"/></clipPath>`);
+      }
+    });
+    if (defs.length) svg += `<defs>${defs.join('')}</defs>`;
+
+    // Row containers & dividers
     svg += `<rect x="${padL}" y="${topY}" width="${plotW}" height="${r0H}" fill="var(--card)" opacity="0.55" rx="4"/>`;
+    if (multiOpp) {
+      svg += `<line x1="${padL}" y1="${y0Mid}" x2="${W - padR}" y2="${y0Mid}" stroke="var(--border)" stroke-width="0.6" stroke-dasharray="2 4" opacity="0.35"/>`;
+    }
     svg += `<line x1="${padL}" y1="${y1Top}" x2="${W - padR}" y2="${y1Top}" stroke="var(--border)" stroke-width="0.9" opacity="0.7"/>`;
-    svg += `<line x1="${padL}" y1="${y1Top + r1H}" x2="${W - padR}" y2="${y1Top + r1H}" stroke="var(--border)" stroke-width="0.9" opacity="0.7"/>`;
+    svg += `<line x1="${padL}" y1="${axisY}" x2="${W - padR}" y2="${axisY}" stroke="var(--border)" stroke-width="0.9" opacity="0.7"/>`;
 
+    // Left row labels
     svg += `<text x="6" y="${y0Mid - 2}" fill="var(--foreground)" font-size="12" font-weight="700">Enemy Clicks</text>`;
     svg += `<text x="6" y="${y0Mid + 12}" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace,monospace">${strip.laneInsp.length} in 0–7m</text>`;
 
     svg += `<text x="6" y="${y1Top + r1H * 0.5 - 2}" fill="var(--foreground)" font-size="12" font-weight="700">Enemy Items</text>`;
     svg += `<text x="6" y="${y1Top + r1H * 0.5 + 12}" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace,monospace">${game.aw.lane.delHit}/${game.aw.lane.delTot} checked</text>`;
 
-    // Vertical minute gridlines (0:00 .. 7:00)
+    // Vertical minute gridlines
     for (let m = 0; m <= 7; m++) {
       const xm = xOf(m * 60);
-      svg += `<line x1="${xm}" y1="${topY}" x2="${xm}" y2="${y1Top + r1H}" stroke="var(--border)" stroke-width="${m === 0 || m === 7 ? 1 : 0.8}" stroke-dasharray="${m === 0 || m === 7 ? '' : '3 3'}" opacity="0.7"/>`;
+      svg += `<line x1="${xm}" y1="${topY}" x2="${xm}" y2="${axisY}" stroke="var(--border)" stroke-width="${m === 0 || m === 7 ? 1 : 0.8}" stroke-dasharray="${m === 0 || m === 7 ? '' : '3 3'}" opacity="0.65"/>`;
       svg += `<text x="${xm}" y="${H - 4}" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="ui-monospace,monospace">${m}:00</text>`;
     }
 
-    // Highlight every visible no-check gap >= 45s on Row 0
+    // Visible No-Check Gaps >= 45s (background of Enemy Clicks band)
     visGaps.forEach(([gStart, gEnd, gVis]) => {
       const bx1 = xOf(gStart), bx2 = xOf(gEnd), bw = Math.max(8, bx2 - bx1);
       const isLongest = visGaps.length > 1 && gVis === maxGapS;
       const streakTip = isVisGated
         ? `<strong>Visible No-Check Gap: ${fmtSec(gVis)}${isLongest ? ' (Longest)' : ''}</strong><br/>Between ${fmtClock(gStart)} and ${fmtClock(gEnd)}, your lane opponent was alive &amp; visible in vision for <strong>${fmtSec(gVis)}</strong> without being clicked (fog &amp; death time excluded).`
         : `<strong>No-Check Gap: ${fmtSec(gVis)}</strong><br/>${fmtClock(gStart)}–${fmtClock(gEnd)} without clicking lane opponent.`;
-      const fillOp = isLongest ? '0.19' : '0.13';
-      const strokeOp = isLongest ? '0.62' : '0.42';
-      svg += `<rect x="${bx1}" y="${topY + 4}" width="${bw}" height="${r0H - 8}" rx="5" fill="var(--error)" opacity="${fillOp}" stroke="var(--error)" stroke-opacity="${strokeOp}" stroke-dasharray="3 2" data-help-tip="${esc(streakTip)}" class="cursor-help"/>`;
+      const fillOp = isLongest ? '0.20' : '0.14';
+      const strokeOp = isLongest ? '0.65' : '0.45';
+      svg += `<rect x="${bx1}" y="${topY + 5}" width="${bw}" height="${r0H - 10}" rx="4.5" fill="var(--error)" opacity="${fillOp}" stroke="var(--error)" stroke-opacity="${strokeOp}" stroke-dasharray="3 2" data-help-tip="${esc(streakTip)}" class="cursor-help"/>`;
       if (bw >= 122) {
-        svg += `<text x="${(bx1 + bx2) / 2}" y="${y0Mid + 4}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700" pointer-events="none">${fmtSec(gVis)} vis. no-check</text>`;
-      } else if (bw >= 44) {
-        svg += `<text x="${(bx1 + bx2) / 2}" y="${y0Mid + 4}" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700" pointer-events="none">${fmtSec(gVis)}</text>`;
+        svg += `<text x="${(bx1 + bx2) / 2}" y="${y0Mid + 4}" text-anchor="middle" fill="var(--error)" font-size="11.5" font-weight="700" pointer-events="none">${fmtSec(gVis)} vis. no-check</text>`;
+      } else if (bw >= 42) {
+        svg += `<text x="${(bx1 + bx2) / 2}" y="${y0Mid + 4}" text-anchor="middle" fill="var(--error)" font-size="11.5" font-weight="700" pointer-events="none">${fmtSec(gVis)}</text>`;
       }
     });
 
-    // Row 0: Lane opponent clicks (clean dots)
-    strip.laneInsp.forEach((ev, idx) => {
-      const [s] = ev;
-      const cx = xOf(s);
-      svg += `<circle cx="${cx}" cy="${y0Mid}" r="${compact ? 4.4 : 5}" fill="${accent}" stroke="var(--card)" stroke-width="1.2" opacity="0.95"
-        class="svg-hit" data-tip-kind="laneInsp" data-gid="${game.id}" data-idx="${idx}"/>`;
-    });
-
-    // Row 1: Enemy Item Arrivals — compact item icon + mini enemy hero sub-icon + check badge
+    // ---- RESTING CONNECTION LAYER (DRAWN BEHIND ALL OPAQUE PILLS & CLICK CIRCLES!) ----
+    svg += `<g class="tl-rest-conn" pointer-events="none">`;
     placedItems.forEach((it) => {
-      const { visS, hero, itemsLbl, reacted, delay, idx, rawX, ix, iy, icx, hx, hy, clipId } = it;
-      const firstItem = (itemsLbl || '').split(', ')[0];
-      const iconUri = ICONS.items && ICONS.items[firstItem];
-      const heroUri = ICONS.heroes && ICONS.heroes[hero];
+      if (!it.reacted || it.rx == null || it.ry == null) return;
+      const nx = it.ix + 1.6;
+      const ny = it.iy;
+      const ryTarget = it.ry + clickR + 1;
 
-      // Subtle anchor stem if nudged horizontally so exact arrival timestamp stays accurate
-      if (Math.abs(icx - rawX) > 4) {
-        svg += `<line x1="${rawX}" y1="${y1Top}" x2="${icx}" y2="${iy}" stroke="var(--muted-foreground)" stroke-width="0.9" opacity="0.45"/>`;
-      }
-
-      // Dashed green reaction line up to the check click on Row 0
-      if (reacted && delay != null) {
-        const rx = xOf(visS + delay);
-        svg += `<line x1="${icx}" y1="${iy}" x2="${rx}" y2="${y0Mid + 5}" stroke="var(--success)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.72"/>`;
-      }
-
-      const borderCol = reacted ? 'var(--success)' : 'var(--warning)';
-      const op = reacted ? '1' : '0.82';
-      svg += `<g class="svg-hit" opacity="${op}" data-tip-kind="oppItem" data-gid="${game.id}" data-idx="${idx}">`;
-      if (iconUri) {
-        svg += `<image href="${iconUri}" x="${ix}" y="${iy}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`;
+      if (variant === 'opt3a') {
+        // 3A: Faint Checked-only straight/elbow threads behind opaque pills
+        svg += `<path d="M${nx.toFixed(1)},${ny.toFixed(1)} L${it.rawX.toFixed(1)},${y1Top.toFixed(1)} L${it.rx.toFixed(1)},${ryTarget.toFixed(1)}" fill="none" stroke="var(--success)" stroke-width="1.4" opacity="0.34" stroke-linecap="round" stroke-linejoin="round"/>`;
+        svg += `<circle cx="${it.rawX.toFixed(1)}" cy="${y1Top.toFixed(1)}" r="2.1" fill="var(--success)" opacity="0.55"/>`;
+      } else if (variant === 'opt3b') {
+        // 3B: Divider Reaction Bridges (horizontal green span on divider + vertical-only faint ticks, ZERO diagonals!)
+        const bx1 = Math.min(it.rawX, it.rx);
+        const bx2 = Math.max(it.rawX, it.rx);
+        const bw = Math.max(5, bx2 - bx1);
+        const bxDraw = (bx2 - bx1) < 5 ? (it.rawX - 2.5) : bx1;
+        // Faint vertical-ish tether behind pills to divider
+        svg += `<line x1="${nx.toFixed(1)}" y1="${ny.toFixed(1)}" x2="${it.rawX.toFixed(1)}" y2="${y1Top.toFixed(1)}" stroke="var(--success)" stroke-width="1.2" opacity="0.24"/>`;
+        // Faint vertical up-tick from clickX on divider straight up to the click hero face
+        svg += `<line x1="${it.rx.toFixed(1)}" y1="${y1Top.toFixed(1)}" x2="${it.rx.toFixed(1)}" y2="${ryTarget.toFixed(1)}" stroke="var(--success)" stroke-width="1.3" opacity="0.36" stroke-dasharray="2 2"/>`;
+        // Crisp horizontal reaction bridge right along the divider
+        svg += `<rect x="${bxDraw.toFixed(1)}" y="${(y1Top - 1.8).toFixed(1)}" width="${bw.toFixed(1)}" height="3.6" rx="1.8" fill="var(--success)" opacity="0.68"/>`;
+        svg += `<circle cx="${it.rawX.toFixed(1)}" cy="${y1Top.toFixed(1)}" r="2.2" fill="var(--success)" opacity="0.85"/>`;
       } else {
-        svg += `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="2.5" fill="var(--card)"/>`;
+        // 3C: Subtle Curved Bezier Arcs behind opaque pills (organic S-curve separates from straight gridlines)
+        const dy = Math.max(12, ny - ryTarget);
+        const c1y = ny - dy * 0.55;
+        const c2y = ryTarget + dy * 0.55;
+        svg += `<path d="M${nx.toFixed(1)},${ny.toFixed(1)} C${nx.toFixed(1)},${c1y.toFixed(1)} ${it.rx.toFixed(1)},${c2y.toFixed(1)} ${it.rx.toFixed(1)},${ryTarget.toFixed(1)}" fill="none" stroke="var(--success)" stroke-width="1.45" opacity="0.36" stroke-linecap="round"/>`;
+        svg += `<circle cx="${it.rawX.toFixed(1)}" cy="${y1Top.toFixed(1)}" r="2" fill="var(--success)" opacity="0.5"/>`;
       }
-      svg += `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="2.5" fill="none" stroke="${borderCol}" stroke-width="${reacted ? 1.8 : 1.3}"/>`;
-      if (heroUri) {
-        svg += `<circle cx="${hx + hd / 2}" cy="${hy + hd / 2}" r="${hd / 2 + 0.9}" fill="var(--card)"/>`;
-        svg += `<image href="${heroUri}" x="${hx - 3}" y="${hy}" width="${hd + 6}" height="${hd}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`;
-        svg += `<circle cx="${hx + hd / 2}" cy="${hy + hd / 2}" r="${hd / 2}" fill="none" stroke="${borderCol}" stroke-width="1"/>`;
-      }
-      if (reacted) {
-        svg += `<circle cx="${ix + iw - 0.5}" cy="${iy + 0.5}" r="3.6" fill="var(--success)" stroke="var(--card)" stroke-width="0.9"/>`;
-        svg += `<path d="M${ix + iw - 2.1} ${iy + 0.5} l1.1 1.1 1.9-2.1" stroke="#fff" stroke-width="1.15" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    svg += `</g>`;
+
+    // ---- BLUE-RINGED MINI CIRCULAR HERO CLICK MARKERS (2-ROW STAGGER IN 2V2) ----
+    clickNodes.forEach((cn) => {
+      svg += `<g class="svg-hit tl-click-node" data-tip-kind="laneInsp" data-gid="${game.id}" data-idx="${cn.idx}" data-hero="${esc(cn.hero)}">`;
+      // Outer subtle card halo so adjacent clicks separate crisply
+      svg += `<circle cx="${cn.cx.toFixed(1)}" cy="${cn.cy.toFixed(1)}" r="${(clickR + 0.9).toFixed(1)}" fill="var(--card)"/>`;
+      if (cn.heroUri) {
+        svg += `<image href="${cn.heroUri}" x="${(cn.cx - clickR + 1.2).toFixed(1)}" y="${(cn.cy - clickR + 1.2).toFixed(1)}" width="${((clickR - 1.2) * 2).toFixed(1)}" height="${((clickR - 1.2) * 2).toFixed(1)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cn.clipId})"/>`;
+        // Crisp blue ring preserving Enemy Click color language
+        svg += `<circle cx="${cn.cx.toFixed(1)}" cy="${cn.cy.toFixed(1)}" r="${(clickR - 0.5).toFixed(1)}" fill="none" stroke="${accent}" stroke-width="2.0"/>`;
+      } else {
+        svg += `<circle cx="${cn.cx.toFixed(1)}" cy="${cn.cy.toFixed(1)}" r="${(clickR - 1.5).toFixed(1)}" fill="${accent}" stroke="var(--card)" stroke-width="1.2"/>`;
       }
       svg += `</g>`;
     });
 
-    svg += `</svg>`;
+    // ---- OPTION 3 OPAQUE LEFT-NOTCH ITEM PILLS (DRAWN ON TOP OF RESTING CONNECTORS) ----
+    const drawOrder = [...placedItems].sort((a, b) => (a.reacted ? 1 : 0) - (b.reacted ? 1 : 0));
+    drawOrder.forEach((it) => {
+      const { visS, hero, isStart, dispItems, hasHero, reacted, idx, rawX, ix, iy, pw, clipId, rx, ry } = it;
+      const heroUri = hasHero ? ICONS.heroes[hero] : null;
+
+      svg += `<g class="svg-hit" data-tip-kind="oppItem" data-gid="${game.id}" data-idx="${idx}"
+        data-opt="${variant}" data-hero="${esc(hero)}" data-rawx="${rawX.toFixed(1)}"
+        data-rx="${rx != null ? rx.toFixed(1) : ''}" data-ry="${ry != null ? ry.toFixed(1) : ''}"
+        data-vis="${visS}" data-topy="${topY}" data-axisy="${axisY}" data-y1top="${y1Top}"
+        data-clickr="${clickR}" data-ix="${ix.toFixed(1)}" data-iy="${iy.toFixed(1)}" data-reacted="${reacted ? 1 : 0}">`;
+
+      // Solid opaque backdrop so resting connectors & gridlines never bleed through
+      svg += `<rect x="${ix}" y="${iy}" width="${pw}" height="${ph}" rx="3.5" fill="var(--card)"/>`;
+      if (reacted) {
+        svg += `<rect x="${ix}" y="${iy}" width="${pw}" height="${ph}" rx="3.5" fill="var(--success)" fill-opacity="0.22" stroke="var(--success)" stroke-width="2"/>`;
+      } else {
+        svg += `<rect x="${ix}" y="${iy}" width="${pw}" height="${ph}" rx="3.5" fill="none" stroke="var(--muted-foreground)" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="3 2"/>`;
+      }
+
+      // Option 3 crisp left-edge timestamp flag bar + top-left pointer caret ▲
+      const notchCol = reacted ? 'var(--success)' : 'var(--muted-foreground)';
+      const notchOp = reacted ? '1' : '0.65';
+      svg += `<rect x="${ix}" y="${iy}" width="3.2" height="${ph}" rx="1.5" fill="${notchCol}" opacity="${notchOp}"/>`;
+      svg += `<polygon points="${ix + 0.4},${iy - 4.2} ${ix + 4.4},${iy - 0.3} ${ix + 0.4},${iy - 0.3}" fill="${notchCol}" opacity="${notchOp}"/>`;
+
+      // Dim ONLY the inner content for Not Checked so the pill remains 100% opaque
+      svg += `<g opacity="${reacted ? '1' : '0.45'}">`;
+      let curX = ix + leftNotchW + pad;
+      if (heroUri) {
+        svg += `<image href="${heroUri}" x="${curX}" y="${iy + pad}" width="${hw}" height="${hh}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`;
+        const divX = curX + hw + sep / 2;
+        svg += `<line x1="${divX}" y1="${iy + pad + 1}" x2="${divX}" y2="${iy + ph - pad - 1}" stroke="${reacted ? 'var(--success)' : 'var(--border)'}" stroke-width="0.9" opacity="${reacted ? 0.65 : 0.7}"/>`;
+        curX += hw + sep;
+      }
+
+      if (isStart) {
+        svg += `<rect x="${curX}" y="${iy + pad}" width="${startW}" height="${ih}" rx="2" fill="${reacted ? 'var(--success)' : 'var(--muted-foreground)'}" opacity="${reacted ? 0.24 : 0.16}"/>`;
+        svg += `<text x="${curX + startW / 2}" y="${iy + pad + ih * 0.75}" text-anchor="middle" fill="${reacted ? 'var(--success)' : 'var(--muted-foreground)'}" font-size="${compact ? 8.5 : 9}" font-weight="800" font-family="ui-monospace,monospace">START</text>`;
+      } else {
+        dispItems.forEach((itemName, k) => {
+          const iconUri = ICONS.items && ICONS.items[itemName];
+          const xk = curX + k * (iw + igap);
+          if (iconUri) {
+            svg += `<image href="${iconUri}" x="${xk}" y="${iy + pad}" width="${iw}" height="${ih}" preserveAspectRatio="xMidYMid slice"/>`;
+          } else {
+            svg += `<rect x="${xk}" y="${iy + pad}" width="${iw}" height="${ih}" rx="1.5" fill="var(--muted)"/>`;
+          }
+        });
+      }
+      svg += `</g>`;
+
+      if (reacted) {
+        svg += `<circle cx="${ix + pw - 0.5}" cy="${iy + 0.5}" r="5.0" fill="var(--success)" stroke="var(--card)" stroke-width="1.2"/>`;
+        svg += `<path d="M${ix + pw - 2.8} ${iy + 0.5} l1.5 1.6 2.6-2.8" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      svg += `</g>`;
+    });
+
+    svg += `<g class="tl-hover-layer" pointer-events="none"></g></svg>`;
     return svg;
   }
 
@@ -1246,14 +1392,83 @@
             <div class="text-[var(--muted-foreground)]">Clicked lane opponent (<strong>${esc(hero)}</strong>) to inspect items/status</div>`;
         } else if (kind === 'oppItem') {
           const [visS, hero, pl, items, reacted, delay, acqS] = g.strip.oppItems[idx];
-          const itemList = (items || '').split(', ').filter(Boolean);
-          const fogNote = (acqS != null && visS - acqS >= 1.5)
-            ? `<div class="text-[var(--muted-foreground)] mb-1">Picked up in fog at <span class="font-mono">${fmtClock(acqS)}</span> &middot; first visible at <span class="font-mono">${fmtClock(visS)}</span></div>`
-            : '';
-          html = `<div class="flex items-center gap-2 mb-1.5">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">visible ${fmtClock(visS)}</span></div>
-            <div class="flex flex-wrap items-center gap-1.5 mb-1.5">${itemList.map(it => `<span class="inline-flex items-center gap-1 surface-well rounded px-1.5 py-0.5">${itemImg(it, 20, 14)}<strong>${esc(it)}</strong></span>`).join('')}</div>
-            ${fogNote}
-            <div class="${reacted ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-semibold">${reacted ? `Checked +${delay.toFixed(1)}s after stepping into vision` : 'Not checked within 20s of stepping into vision'}</div>`;
+          if (items === 'Starting Items') {
+            const clkS = reacted && delay != null ? Math.max(0, visS + delay) : null;
+            const statusTxt = reacted
+              ? (delay < 0 ? `Checked early at ${fmtClock(clkS)} (before creeps met)` : `Checked +${delay.toFixed(1)}s after lane sight (${fmtClock(clkS)})`)
+              : `Not checked around creep meet (0:00–${fmtClock(visS + 20)})`;
+            html = `<div class="flex items-center gap-2 mb-1.5">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">lane sight ${fmtClock(visS)}</span></div>
+              <div class="text-[var(--foreground)] font-semibold mb-1">Starting Items Check</div>
+              <div class="text-[var(--muted-foreground)] mb-1.5">Triggered when opponent first appears at creep meet (~0:15 Mid / ~0:25+ Side). Any click from 0:00 up to +20s counts.</div>
+              <div class="${reacted ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-semibold">${statusTxt}</div>`;
+          } else {
+            const itemList = (items || '').split(', ').filter(Boolean);
+            const fogNote = (acqS != null && visS - acqS >= 1.5)
+              ? `<div class="text-[var(--muted-foreground)] mb-1">Picked up in fog at <span class="font-mono">${fmtClock(acqS)}</span> &middot; first visible at <span class="font-mono">${fmtClock(visS)}</span></div>`
+              : '';
+            html = `<div class="flex items-center gap-2 mb-1.5">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">visible ${fmtClock(visS)}</span></div>
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">${itemList.map(it => `<span class="inline-flex items-center gap-1 surface-well rounded px-1.5 py-0.5">${itemImg(it, 20, 14)}<strong>${esc(it)}</strong></span>`).join('')}</div>
+              ${fogNote}
+              <div class="${reacted ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-semibold">${reacted ? `Checked +${delay.toFixed(1)}s after stepping into vision` : 'Not checked within 20s of stepping into vision'}</div>`;
+          }
+
+          // Highlight this item's exact timestamp + connector at 100%, dim other resting lines & other hero's clicks
+          const svgEl = el.closest('svg');
+          const layer = svgEl && svgEl.querySelector('.tl-hover-layer');
+          if (svgEl && layer && el.dataset.rawx) {
+            svgEl.classList.add('tl-hovering');
+            const hHero = el.dataset.hero || '';
+            if (hHero) {
+              svgEl.querySelectorAll('.tl-click-node').forEach(cn => {
+                if (cn.dataset.hero && cn.dataset.hero !== hHero) cn.classList.add('tl-click-muted');
+              });
+            }
+
+            const opt = el.dataset.opt || 'opt3a';
+            const rawX = Number(el.dataset.rawx);
+            const topY = Number(el.dataset.topy);
+            const axisY = Number(el.dataset.axisy);
+            const y1Top = Number(el.dataset.y1top);
+            const clickR = Number(el.dataset.clickr || 7);
+            const ix = Number(el.dataset.ix);
+            const iy = Number(el.dataset.iy);
+            const nx = ix + 1.6;
+            const isReacted = el.dataset.reacted === '1';
+            const rx = el.dataset.rx ? Number(el.dataset.rx) : null;
+            const ry = el.dataset.ry ? Number(el.dataset.ry) : null;
+            const col = isReacted ? 'var(--success)' : 'var(--foreground)';
+
+            // Vertical arrival hairline + axis clock badge
+            let gHtml = `<line x1="${rawX}" y1="${topY}" x2="${rawX}" y2="${axisY}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.72"/>`;
+            const bx = Math.max(136, Math.min(882, rawX));
+            gHtml += `<rect x="${bx - 19}" y="${axisY + 2}" width="38" height="15" rx="3.5" fill="${col}"/>`;
+            gHtml += `<text x="${bx}" y="${axisY + 13}" text-anchor="middle" fill="var(--card)" font-size="10.5" font-weight="800" font-family="ui-monospace,monospace">${fmtClock(visS)}</text>`;
+
+            if (isReacted && rx != null && ry != null && isFinite(rx) && isFinite(ry)) {
+              const ryTarget = ry + clickR + 1.5;
+              if (opt === 'opt3b') {
+                const bx1 = Math.min(rawX, rx), bx2 = Math.max(rawX, rx);
+                const bw = Math.max(6, bx2 - bx1);
+                const bxDraw = (bx2 - bx1) < 6 ? (rawX - 3) : bx1;
+                gHtml += `<line x1="${nx}" y1="${iy}" x2="${rawX}" y2="${y1Top}" stroke="var(--success)" stroke-width="1.9"/>`;
+                gHtml += `<rect x="${bxDraw}" y="${y1Top - 2.4}" width="${bw}" height="4.8" rx="2.4" fill="var(--success)"/>`;
+                gHtml += `<line x1="${rx}" y1="${y1Top}" x2="${rx}" y2="${ryTarget}" stroke="var(--success)" stroke-width="2" stroke-dasharray="3 2"/>`;
+              } else if (opt === 'opt3c') {
+                const dy = Math.max(12, iy - ryTarget);
+                const c1y = iy - dy * 0.55;
+                const c2y = ryTarget + dy * 0.55;
+                gHtml += `<path d="M${nx},${iy} C${nx},${c1y} ${rx},${c2y} ${rx},${ryTarget}" fill="none" stroke="var(--success)" stroke-width="2.2" stroke-linecap="round"/>`;
+              } else {
+                gHtml += `<path d="M${nx},${iy} L${rawX},${y1Top} L${rx},${ryTarget}" fill="none" stroke="var(--success)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+              }
+              gHtml += `<circle cx="${rawX}" cy="${y1Top}" r="3.4" fill="var(--success)"/>`;
+              gHtml += `<circle cx="${rx}" cy="${ry}" r="${clickR + 2.6}" fill="none" stroke="var(--success)" stroke-width="2.2"/>`;
+            } else {
+              gHtml += `<line x1="${nx}" y1="${iy}" x2="${rawX}" y2="${y1Top}" stroke="${col}" stroke-width="1.6" opacity="0.9"/>`;
+              gHtml += `<circle cx="${rawX}" cy="${y1Top}" r="3.1" fill="${col}"/>`;
+            }
+            layer.innerHTML = gHtml;
+          }
         } else if (kind === 'scan' || kind === 'scanFull') {
           const arr = kind === 'scanFull' ? (g.strip.scansFull || g.strip.scans) : g.strip.scans;
           const [s, dur] = arr[idx];
@@ -1262,7 +1477,16 @@
         }
         if (html) showTip(e, html);
       });
-      el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('mouseleave', () => {
+        hideTip();
+        const svgEl = el.closest('svg');
+        if (svgEl) {
+          svgEl.classList.remove('tl-hovering');
+          svgEl.querySelectorAll('.tl-click-muted').forEach(cn => cn.classList.remove('tl-click-muted'));
+          const layer = svgEl.querySelector('.tl-hover-layer');
+          if (layer) layer.innerHTML = '';
+        }
+      });
     });
   }
 
@@ -1717,44 +1941,7 @@
       });
     });
 
-    // Game selector strip (compact chips without lane/chk clutter)
-    $('habScopeTitle').textContent = `${prof.pl} · Matches (${pGames.length})`;
     const avgAgg = aggregateGames(pGames);
-    const avgCard = pGames.length > 1 ? `
-      <button type="button" data-pick-gid="AVG"
-        class="shrink-0 w-[160px] rounded-lg px-2.5 py-1.5 text-left transition-colors flex flex-col justify-between gap-1 ${state.habGid == null ? 'chip-on' : 'chip-off'}">
-        <div class="text-xs font-bold truncate">All ${pGames.length} Games (Avg)</div>
-        <div class="text-xs font-mono opacity-85">${avgAgg.wins}W–${avgAgg.losses}L</div>
-      </button>` : '';
-    const singleCards = pGames.map(g => {
-      const on = state.habGid === g.id || (pGames.length === 1 && state.habGid == null);
-      return `<button type="button" data-pick-gid="${g.id}"
-        class="shrink-0 w-[168px] rounded-lg px-2.5 py-1.5 text-left transition-colors flex flex-col justify-between gap-1 ${on ? 'chip-on' : 'chip-off'}">
-        <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5 min-w-0">
-            ${heroImg(g.hero, 24, 14)}
-            <span class="text-xs font-bold truncate">${esc(g.hero)}</span>
-          </div>
-          <span class="text-xs font-mono px-1.5 py-0.5 rounded shrink-0 leading-none ${g.w ? 'pill-good' : 'pill-bad'}">${g.w ? 'W' : 'L'}</span>
-        </div>
-        <div class="flex items-center gap-1 text-xs opacity-85 min-w-0">
-          ${teamImg(g.opp, 13)}
-          <span class="truncate">${esc(g.opp)}</span>
-        </div>
-      </button>`;
-    }).join('');
-    $('habGameStrip').innerHTML = avgCard + singleCards;
-    $('habGameStrip').querySelectorAll('[data-pick-gid]').forEach(b => {
-      b.addEventListener('click', () => {
-        if (b.dataset.pickGid === 'AVG') {
-          state.habGid = null;
-        } else {
-          state.habGid = Number(b.dataset.pickGid);
-          state.habStripGid = state.habGid;
-        }
-        renderHabitsTab();
-      });
-    });
 
     // Active scope aggregation
     const activeGames = state.habGid != null ? [DATA.games[state.habGid]] : pGames;
@@ -1764,7 +1951,7 @@
     const peerDiff = buildPeerDiffColumns(agg);
     const rs = ROLE_STATS[prof.pos];
 
-    $('hudContextPill').innerHTML = `${teamImg(prof.tm, 15)} <strong class="truncate">${esc(prof.pl)}</strong>${state.habGid != null ? ` &middot; ${esc(stripGame.hero)}` : ''}`;
+    $('hudContextPill').innerHTML = `${teamImg(prof.tm, 15)} <strong>${esc(prof.pl)}</strong> &middot; ${state.habGid != null ? esc(stripGame.hero) : `${pGames.length}-game avg`}`;
 
     // 2. Visual Player Profile Card (static height across player switches)
     const sg = agg.singleGame;
@@ -1789,7 +1976,7 @@
         ref: rs.delPct.avg,
         col: 'var(--chart-1)',
         count: `${agg.aw.lane.delHit}/${agg.aw.lane.delTot} items`,
-        tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (excl. consumables &amp; Iron Branch) clicked within 20s of the enemy first stepping into vision. Tick mark = Pos ' + prof.pos + ' avg.'
+        tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) clicked within 20s of the enemy first stepping into vision. Tick mark = Pos ' + prof.pos + ' avg.'
       },
       {
         lbl: 'Core Item React',
@@ -1947,126 +2134,38 @@
       renderAll();
     });
 
-    // 2b. Hero Pool Habit Shifts Card (shows how habits vary per hero; click hero to open match)
-    const byHero = new Map();
-    for (const g of pGames) {
-      if (!byHero.has(g.hero)) byHero.set(g.hero, []);
-      byHero.get(g.hero).push(g);
-    }
-    const heroGroups = [...byHero.entries()]
-      .map(([hero, gs]) => ({ hero, gs, hAgg: aggregateGames(gs) }))
-      .sort((a, b) => b.gs.length - a.gs.length || b.hAgg.style.trueApmFull - a.hAgg.style.trueApmFull);
-
-    if (heroGroups.length >= 2) {
-      $('habHeroPoolCard').classList.remove('hidden');
-      const scopeK = state.win;
-      const baseApm = avgAgg.act[scopeK]?.hasData ? (state.hideMove ? avgAgg.act[scopeK].noMove : avgAgg.act[scopeK].total) : null;
-      const deltaBadge = (val, base, thresh) => {
-        if (val == null || base == null) return '';
-        const d = val - base;
-        if (Math.abs(d) < thresh) return '';
-        const col = d > 0 ? 'var(--chart-1)' : 'var(--chart-4)';
-        return `<span class="font-mono" style="color:${col}">${d > 0 ? '+' : ''}${Math.round(d)}</span>`;
-      };
-
-      $('habHeroPoolCard').innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--chart-4) 14%,transparent);color:var(--chart-4)">${IC.swords.replace(/width="\d+" height="\d+"/, 'width="20" height="20"')}</span>
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-base font-bold tracking-tight">Hero Pool Habit Shifts</h2>
-              ${infoBadge('Shows ' + prof.pl + '\'s Human APM (with +/- delta vs their overall average) and Item React % per hero in ' + phaseMeta(scopeK).lbl + ' (' + phaseMeta(scopeK).range + '). Click any hero to inspect a match on that hero.')}
-            </div>
+    // 3. #1 Signature Visual: 0-7m Laning Item & Enemy Check Strip + Embedded Match Selector
+    const avgCard = pGames.length > 1 ? `
+      <button type="button" data-pick-gid="AVG"
+        class="shrink-0 w-[156px] rounded-lg px-2.5 py-1.5 text-left transition-colors flex flex-col justify-between gap-1 ${state.habGid == null ? 'chip-on' : 'chip-off'}">
+        <div class="text-xs font-bold truncate">All ${pGames.length} Games (Avg)</div>
+        <div class="text-xs font-mono opacity-85">${avgAgg.wins}W–${avgAgg.losses}L</div>
+      </button>` : '';
+    const singleCards = pGames.map(g => {
+      const on = state.habGid === g.id || (pGames.length === 1 && state.habGid == null);
+      const isShowingInAvg = state.habGid == null && g.id === stripGame.id && pGames.length > 1;
+      return `<button type="button" data-pick-gid="${g.id}"
+        class="shrink-0 w-[166px] rounded-lg px-2.5 py-1.5 text-left transition-colors flex flex-col justify-between gap-1 ${on ? 'chip-on' : 'chip-off'}"
+        ${isShowingInAvg ? 'style="border-color:color-mix(in srgb, var(--primary) 55%, var(--border))"' : ''}>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            ${heroImg(g.hero, 24, 14)}
+            <span class="text-xs font-bold truncate">${esc(g.hero)}</span>
           </div>
-          ${state.habGid != null ? `<button type="button" id="habHeroResetAvgBtn" class="chip-off px-2.5 py-1 rounded-md text-xs font-semibold">Show All ${pGames.length} Games Avg</button>` : ''}
+          <span class="text-xs font-mono px-1.5 py-0.5 rounded shrink-0 leading-none ${g.w ? 'pill-good' : 'pill-bad'}">${g.w ? 'W' : 'L'}</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          ${heroGroups.slice(0, 8).map(({ hero, gs, hAgg }) => {
-            const active = sg && sg.hero === hero;
-            const hApm = hAgg.act[scopeK]?.hasData ? (state.hideMove ? hAgg.act[scopeK].noMove : hAgg.act[scopeK].total) : null;
-            const hReact = scopeK === 'lane' ? hAgg.aw.lane.delPct : hAgg.aw[scopeK]?.majPct;
-            return `<button type="button" data-pick-hero="${esc(hero)}"
-              class="text-left rounded-md p-2.5 transition-colors flex flex-col gap-2 ${active ? 'chip-on' : 'surface-well hover:border-[var(--primary)] border border-transparent'}">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  ${heroImg(hero, 34, 19)}
-                  <span class="text-xs font-bold truncate">${esc(hero)}</span>
-                </div>
-                <span class="text-xs font-mono shrink-0 text-[var(--muted-foreground)]">${gs.length}g <strong class="${hAgg.wins >= hAgg.losses ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${hAgg.wins}–${hAgg.losses}</strong></span>
-              </div>
-              <div class="flex items-center justify-between gap-3 text-xs font-mono tabular-nums">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[var(--muted-foreground)]">${state.hideMove ? 'NoMov' : 'APM'}</span>
-                  <span class="whitespace-nowrap"><strong>${hApm != null ? Math.round(hApm) : '—'}</strong> ${deltaBadge(hApm, baseApm, 15)}</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[var(--muted-foreground)]">React</span>
-                  <strong>${hReact != null ? Math.round(hReact) + '%' : '—'}</strong>
-                </div>
-              </div>
-            </button>`;
-          }).join('')}
-        </div>`;
+        <div class="flex items-center gap-1 text-xs opacity-85 min-w-0">
+          ${teamImg(g.opp, 13)}
+          <span class="truncate">${esc(g.opp)}</span>
+        </div>
+      </button>`;
+    }).join('');
 
-      const rstBtn = $('habHeroPoolCard').querySelector('#habHeroResetAvgBtn');
-      if (rstBtn) {
-        rstBtn.addEventListener('click', () => { state.habGid = null; renderHabitsTab(); });
-      }
-      $('habHeroPoolCard').querySelectorAll('[data-pick-hero]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const hero = btn.dataset.pickHero;
-          const matching = pGames.filter(g => g.hero === hero);
-          if (!matching.length) return;
-          const curIdx = matching.findIndex(g => g.id === state.habGid);
-          const next = matching[(curIdx + 1) % matching.length];
-          state.habGid = next.id;
-          state.habStripGid = next.id;
-          renderHabitsTab();
-        });
-      });
-    } else {
-      $('habHeroPoolCard').classList.add('hidden');
-    }
-
-    // 3. #1 Signature Visual: 0-7m Laning Item & Enemy Check Strip (2 clean rows + item & hero sub-icons)
-    let stripPicker = '';
-    if (state.habGid == null && pGames.length > 1) {
-      if (pGames.length <= 4) {
-        stripPicker = `<div class="flex items-center gap-1.5 flex-wrap text-xs">
-          <span class="text-[var(--muted-foreground)]">Match:</span>
-          ${pGames.map(g => `
-            <button type="button" data-strip-gid="${g.id}" class="${g.id === stripGame.id ? 'chip-on' : 'chip-off'} px-2 py-0.5 rounded inline-flex items-center gap-1 font-medium">
-              ${heroImg(g.hero, 20, 12)} <span>${esc(g.hero)} vs ${esc(g.opp)}</span>
-            </button>`).join('')}
-        </div>`;
-      } else {
-        const dropOpen = state.openDrop === 'stripMatchDrop';
-        stripPicker = `<div data-drop-root="stripMatchDrop" class="relative text-xs">
-          <button type="button" data-toggle-strip-drop
-            class="input-field rounded-md px-2.5 py-1 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span class="text-[var(--muted-foreground)] font-normal">Match:</span>
-            ${heroImg(stripGame.hero, 20, 12)}
-            <span>${esc(stripGame.hero)} vs ${esc(stripGame.opp)}</span>
-            <span class="font-mono opacity-75">(${stripGame.aw.lane.oppCnt} chk)</span>
-            ${IC.chev}
-          </button>
-          ${dropOpen ? `
-            <div class="drop-menu absolute right-0 mt-1 w-72 rounded-lg py-1 z-50 max-h-64 overflow-y-auto">
-              ${pGames.map(g => `
-                <button type="button" data-strip-gid="${g.id}" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${g.id === stripGame.id ? 'font-bold text-[var(--primary)]' : ''}">
-                  <span class="flex items-center gap-1.5 min-w-0">
-                    ${heroImg(g.hero, 22, 13)}
-                    <span class="truncate">${esc(g.hero)}</span>
-                    <span class="text-[var(--muted-foreground)]">vs</span>
-                    ${teamImg(g.opp, 14)}
-                    <span class="truncate">${esc(g.opp)}</span>
-                  </span>
-                  <span class="font-mono text-[var(--muted-foreground)] shrink-0">${g.aw.lane.oppCnt} chk</span>
-                </button>`).join('')}
-            </div>` : ''}
-        </div>`;
-      }
-    }
+    const avgPreviewBadge = (state.habGid == null && pGames.length > 1)
+      ? `<span class="text-xs font-mono text-[var(--muted-foreground)] inline-flex items-center gap-1.5 surface-well rounded-md px-2 py-1">
+          <span>Timeline:</span> ${heroImg(stripGame.hero, 20, 12)} <strong class="text-[var(--foreground)]">${esc(stripGame.hero)}</strong> <span>vs ${esc(stripGame.opp)}</span>
+        </span>`
+      : '';
 
     $('habTimelineCard').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2076,37 +2175,43 @@
             <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">0–7 Min Lane Timeline</div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Enemy Clicks &amp; Item Arrivals</h2>
-              ${infoBadge('Shows every time you clicked your lane opponent (top row) vs when meaningful enemy items (excluding consumables &amp; Iron Branch) first became visible in your team\'s vision (bottom row). The mini portrait on each item shows which enemy hero bought it.')}
+              ${infoBadge('Shows every time you clicked your lane opponent vs when meaningful enemy items (incl. Starting Items at creep meet, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) first became visible in your team\'s vision. Hover any item pill to reveal its exact arrival timestamp and reaction link.')}
             </div>
           </div>
         </div>
-        ${stripPicker}
+        ${avgPreviewBadge}
       </div>
 
-      <!-- Clean 4-item Legend -->
+      <!-- Compact Match Selector inside Timeline Card -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span class="font-bold uppercase tracking-wider">${esc(prof.pl)} &middot; Matches (${pGames.length})</span>
+          <span class="font-mono hidden sm:inline">Select average or single match</span>
+        </div>
+        <div id="habGameStrip" class="flex items-stretch overflow-x-auto gap-1.5 pb-1 no-scrollbar">${avgCard}${singleCards}</div>
+      </div>
+
+      <!-- High-Contrast 4-item Legend -->
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[var(--muted-foreground)]">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span>Enemy Click</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border-2" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 20%,transparent)"></span>Checked &le;20s of sight</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border-2 opacity-75" style="border-color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)"></span>Not Checked</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full inline-block border-2" style="border-color:var(--chart-1);background:color-mix(in srgb,var(--chart-1) 20%,var(--card))"></span>Enemy Click (Hero)</span>
+        <span class="inline-flex items-center gap-1.5 text-[var(--foreground)] font-medium"><span class="w-4 h-3 rounded-sm inline-flex items-center justify-center border-2 text-[9px] font-bold leading-none" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 26%,var(--card));color:var(--success)">✓</span>Checked &le;20s of sight</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border border-dashed opacity-60" style="border-color:var(--muted-foreground);background:var(--card)"></span>Not Checked</span>
         <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>Visible No-Check Gaps (&ge;45s)</strong><br/>Every stretch between clicks where your lane opponent was alive &amp; visible in vision for at least 45 seconds without being clicked (fog &amp; death time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
       </div>
 
+      <!-- Option 3A: Single-Row Left-Notch Pills + Faint Behind-Pill Threads + Blue-Ringed Hero Clicks -->
       <div class="surface-well rounded-md p-2 sm:p-3 overflow-x-auto no-scrollbar">
-        ${renderEventStripSVG(stripGame, { accent: 'var(--chart-1)' })}
+        ${renderEventStripSVG(stripGame, { accent: 'var(--chart-1)', variant: 'opt3a' })}
       </div>`;
 
-    const stripDropBtn = $('habTimelineCard').querySelector('[data-toggle-strip-drop]');
-    if (stripDropBtn) {
-      stripDropBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        state.openDrop = state.openDrop === 'stripMatchDrop' ? null : 'stripMatchDrop';
-        renderHabitsTab();
-      });
-    }
-    $('habTimelineCard').querySelectorAll('[data-strip-gid]').forEach(b => {
+    $('habGameStrip').querySelectorAll('[data-pick-gid]').forEach(b => {
       b.addEventListener('click', () => {
-        state.habStripGid = Number(b.dataset.stripGid);
-        state.openDrop = null;
+        if (b.dataset.pickGid === 'AVG') {
+          state.habGid = null;
+        } else {
+          state.habGid = Number(b.dataset.pickGid);
+          state.habStripGid = state.habGid;
+        }
         renderHabitsTab();
       });
     });
@@ -2123,7 +2228,6 @@
       });
     });
     bindHelpTips($('habitsView'));
-    syncUrlState();
   }
 
   // ==================== TAB 2: HEAD-TO-HEAD COMPARE ====================
@@ -2338,7 +2442,7 @@
         lbl: 'Lane Item React', sub: '≤20s of sight (0–7m)',
         aPct: aggA.aw.lane.delPct, aSub: `${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot}`,
         bPct: aggB.aw.lane.delPct, bSub: `${aggB.aw.lane.delHit}/${aggB.aw.lane.delTot}`,
-        tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (excl. consumables &amp; Iron Branch) inspected within 20s of the enemy first stepping into vision.'
+        tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) inspected within 20s of the enemy first stepping into vision.'
       },
       {
         lbl: 'Core Item React', sub: `≤30s of sight (${phaseMeta(coreScope).short})`,
@@ -2412,14 +2516,14 @@
           <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Aligned 0–7 Min Clock</div>
           <div class="flex items-center gap-1.5 mt-0.5">
             <h2 class="text-base font-bold tracking-tight">Side-by-Side Enemy Clicks &amp; Item Arrivals</h2>
-            ${infoBadge('Compares when each player clicked their lane opponent vs when meaningful enemy items (excl. consumables &amp; Iron Branch) first stepped into vision.')}
+            ${infoBadge('Compares when each player clicked their lane opponent vs when meaningful enemy items (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) first stepped into vision.')}
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-1)"></span>${esc(gStripA.pl)}</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-4)"></span>${esc(gStripB.pl)}</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border-2" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 20%,transparent)"></span>Checked (&le;20s of sight)</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border-2 opacity-75" style="border-color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)"></span>Not Checked</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full inline-block border-2" style="border-color:var(--chart-1);background:color-mix(in srgb,var(--chart-1) 20%,var(--card))"></span>${esc(gStripA.pl)}</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full inline-block border-2" style="border-color:var(--chart-4);background:color-mix(in srgb,var(--chart-4) 20%,var(--card))"></span>${esc(gStripB.pl)}</span>
+          <span class="inline-flex items-center gap-1.5 text-[var(--foreground)] font-medium"><span class="w-4 h-3 rounded-sm inline-flex items-center justify-center border-2 text-[9px] font-bold leading-none" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 26%,var(--card));color:var(--success)">✓</span>Checked (&le;20s of sight)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border border-dashed opacity-60" style="border-color:var(--muted-foreground);background:var(--card)"></span>Not Checked</span>
           <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>Visible No-Check Gaps (&ge;45s)</strong><br/>Every stretch between clicks where your lane opponent was alive &amp; visible in vision for at least 45 seconds without being clicked (fog &amp; death time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
         </div>
       </div>
@@ -2489,7 +2593,7 @@
           },
           {
             lbl: 'Lane Item React (0–7m)',
-            tip: 'Share of meaningful lane-opponent item arrivals (excl. consumables & Iron Branch) inspected within 20s of first stepping into vision.',
+            tip: 'Share of meaningful lane-opponent item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus & Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch & Recipes) inspected within 20s of first stepping into vision.',
             aTxt: fmtPct(aggA.aw.lane.delHit, aggA.aw.lane.delTot),
             aSub: `${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot}`,
             bTxt: fmtPct(aggB.aw.lane.delHit, aggB.aw.lane.delTot),
@@ -2697,7 +2801,6 @@
           </div>`).join('')}
       </div>`;
     bindHelpTips($('compareView'));
-    syncUrlState();
   }
 
   // ==================== TAB 3: ALL PROS & TRENDS ====================
@@ -2805,7 +2908,7 @@
       {
         k: 'react', lbl: 'React', ic: IC.shop, col: 'var(--success)',
         tip: isLane
-          ? 'Share of meaningful enemy lane items (0–7m, excl. consumables & Iron Branch) inspected within 20s of sight.'
+          ? 'Share of meaningful enemy lane items (0–7m, incl. Starting Items, Tango, Mango, Faerie Fire, Lotus & Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch & Recipes) inspected within 20s of sight.'
           : `Share of enemy major core items arriving in ${pm.range} inspected within 30s of sight.`,
         val: (pos) => ROLE_STATS[pos][`reactPct_${phase}`]?.avg || 0,
         fmt: (v) => `${Math.round(v)}%`,
@@ -3132,7 +3235,7 @@
       {
         k: 'delPct', w: '11%', lbl: isLane ? 'Item React' : 'Core React', align: 'right', sort: true,
         tip: isLane
-          ? '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (excl. consumables &amp; Iron Branch) inspected within 20s of the enemy first stepping into vision.'
+          ? '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) inspected within 20s of the enemy first stepping into vision.'
           : `<strong>Core Item Reaction (${pm.lbl})</strong><br/>Share of major enemy core item completions arriving in ${pm.range} inspected within 30s of the enemy first stepping into vision.`
       },
       {
@@ -3221,7 +3324,6 @@
       });
     });
     bindHelpTips($('cohortView'));
-    syncUrlState();
   }
 
   // ==================== MASTER RENDER ====================
@@ -3251,94 +3353,6 @@
     if (state.tab === 'habits') renderHabitsTab();
     else if (state.tab === 'compare') renderCompareTab();
     else renderCohortTab();
-    syncUrlState();
-  }
-
-  // ==================== URL DEEP-LINK STATE SYNC & THEME TOGGLE ====================
-  let DEFAULTS = { tab: 'habits', win: 'lane', hideMove: false, habPl: null, cmpAPl: null, cmpAGid: null, cmpBPl: null, cmpBGid: null };
-
-  function syncUrlState() {
-    if (!DATA || !window.history || !window.history.replaceState) return;
-    const sp = new URLSearchParams();
-    if (state.tab !== DEFAULTS.tab) sp.set('tab', state.tab);
-    if (state.win !== DEFAULTS.win) sp.set('phase', state.win);
-    if (state.hideMove) sp.set('hideMove', '1');
-    if (state.tab === 'habits') {
-      if (state.habPl && state.habPl !== DEFAULTS.habPl) sp.set('pl', state.habPl);
-      if (state.habGid != null) sp.set('gid', String(state.habGid));
-    } else if (state.tab === 'compare') {
-      if (state.cmpA.pl && (state.cmpA.pl !== DEFAULTS.cmpAPl || state.cmpA.gid !== DEFAULTS.cmpAGid)) {
-        sp.set('a', state.cmpA.pl);
-        if (state.cmpA.gid != null) sp.set('agid', String(state.cmpA.gid));
-      }
-      if (state.cmpB.pl && (state.cmpB.pl !== DEFAULTS.cmpBPl || state.cmpB.gid !== DEFAULTS.cmpBGid)) {
-        sp.set('b', state.cmpB.pl);
-        if (state.cmpB.gid != null) sp.set('bgid', String(state.cmpB.gid));
-      }
-    } else if (state.tab === 'cohort') {
-      if (state.cohPos > 0) sp.set('pos', String(state.cohPos));
-      if (state.cohCam !== 'all') sp.set('cam', state.cohCam);
-      if (state.cohMin2) sp.set('min2', '1');
-      if (state.cohSort !== 'apm') sp.set('sort', state.cohSort);
-      if (state.cohDir !== 'desc') sp.set('dir', state.cohDir);
-      if (state.cohSearch.trim()) sp.set('q', state.cohSearch.trim());
-    }
-    const qs = sp.toString();
-    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
-    if (nextUrl !== window.location.pathname + window.location.search) {
-      window.history.replaceState(null, '', nextUrl);
-    }
-  }
-
-  function applyUrlState() {
-    const sp = new URLSearchParams(window.location.search);
-    const t = sp.get('tab');
-    if (t && ['habits', 'compare', 'cohort'].includes(t)) state.tab = t;
-    const ph = sp.get('phase');
-    if (ph && PHASE_KEYS.includes(ph)) state.win = ph;
-    if (sp.get('hideMove') === '1') state.hideMove = true;
-
-    const pl = sp.get('pl');
-    if (pl) {
-      const pr = DATA.profiles.find(p => p.pl.toLowerCase() === pl.toLowerCase());
-      if (pr) { state.habPl = pr.pl; state.habStripGid = pr.gids[0]; }
-    }
-    const gid = sp.get('gid');
-    if (gid != null && gid !== '' && DATA.games[Number(gid)]) {
-      const g = DATA.games[Number(gid)];
-      state.habPl = g.pl; state.habGid = g.id; state.habStripGid = g.id;
-    }
-
-    const a = sp.get('a');
-    if (a) {
-      const prA = DATA.profiles.find(p => p.pl.toLowerCase() === a.toLowerCase());
-      if (prA) {
-        const ag = sp.get('agid');
-        const agNum = ag != null && ag !== '' && DATA.games[Number(ag)] && DATA.games[Number(ag)].pl === prA.pl ? Number(ag) : null;
-        state.cmpA = { pl: prA.pl, gid: agNum };
-      }
-    }
-    const b = sp.get('b');
-    if (b) {
-      const prB = DATA.profiles.find(p => p.pl.toLowerCase() === b.toLowerCase());
-      if (prB) {
-        const bg = sp.get('bgid');
-        const bgNum = bg != null && bg !== '' && DATA.games[Number(bg)] && DATA.games[Number(bg)].pl === prB.pl ? Number(bg) : null;
-        state.cmpB = { pl: prB.pl, gid: bgNum };
-      }
-    }
-
-    const pos = Number(sp.get('pos'));
-    if (pos >= 1 && pos <= 5) state.cohPos = pos;
-    const cam = sp.get('cam');
-    if (cam && ['Grip', 'Edge-Pan', 'Hybrid'].includes(cam)) state.cohCam = cam;
-    if (sp.get('min2') === '1') state.cohMin2 = true;
-    const sort = sp.get('sort');
-    if (sort) state.cohSort = sort;
-    const dir = sp.get('dir');
-    if (dir === 'asc' || dir === 'desc') state.cohDir = dir;
-    const q = sp.get('q');
-    if (q) { state.cohSearch = q; if ($('cohSearchInput')) $('cohSearchInput').value = q; }
   }
 
   function updateThemeBtn() {
@@ -3399,12 +3413,6 @@
         state.cmpA = { pl: DATA.profiles[0].pl, gid: null };
         state.cmpB = { pl: DATA.profiles[1].pl, gid: null };
       }
-
-      DEFAULTS = {
-        tab: 'habits', win: 'lane', hideMove: false,
-        habPl: state.habPl, cmpAPl: state.cmpA.pl, cmpAGid: state.cmpA.gid, cmpBPl: state.cmpB.pl, cmpBGid: state.cmpB.gid
-      };
-      applyUrlState();
 
       $('loadingBanner').classList.add('hidden');
       renderAll();
