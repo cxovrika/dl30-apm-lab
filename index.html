@@ -238,15 +238,9 @@
 
   <!-- ==================== TAB 2: HEAD-TO-HEAD COMPARE ==================== -->
   <main id="compareView" class="hidden space-y-4 min-w-0">
-    <!-- Quick Lane Duel Presets + Player A / B Pickers -->
-    <section class="relative z-20 surface-panel rounded-lg p-3 sm:p-4 space-y-3 min-w-0">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Quick In-Match Lane Duels</span>
-        <span class="text-[var(--muted-foreground)]">Same match, same 0–7m lane clock</span>
-      </div>
-      <div id="cmpDuelsStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
-
-      <div class="pt-3 border-t ghost-divider grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+    <!-- Player A / B Pickers -->
+    <section class="relative z-20 surface-panel rounded-lg p-3 sm:p-4 min-w-0">
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
         <div id="cmpPickA" class="relative min-w-0 flex flex-col"></div>
         <div class="flex items-center justify-center">
           <button id="cmpSwapBtn" type="button" title="Swap Player A and Player B"
@@ -1490,13 +1484,14 @@
     });
   }
 
-  function renderDonutSVG(pct, color, subLabel, refPct = null, sz = 64) {
-    const r = sz === 76 ? 29 : 24;
+  function renderDonutSVG(pct, color, subLabel, refPct = null, sz = 84) {
+    const sw = sz >= 80 ? 7.5 : (sz >= 70 ? 6.5 : 6);
+    const r = (sz / 2) - sw * 0.82 - 1;
     const cx = sz / 2, cy = sz / 2, C = 2 * Math.PI * r;
-    const sw = sz === 76 ? 6.5 : 6;
     const clamped = pct != null && isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0;
     const dash = (clamped / 100) * C;
     const txt = pct != null && isFinite(pct) ? `${Math.round(pct)}%` : '—';
+    const fontSz = sz >= 84 ? 17 : (sz >= 76 ? 15 : 13);
     let tickSvg = '';
     if (refPct != null && isFinite(refPct)) {
       const rc = Math.max(0, Math.min(100, refPct));
@@ -1505,17 +1500,17 @@
       const y1 = cy + (r - sw * 0.72) * Math.sin(ang);
       const x2 = cx + (r + sw * 0.72) * Math.cos(ang);
       const y2 = cy + (r + sw * 0.72) * Math.sin(ang);
-      tickSvg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--foreground)" stroke-width="2" stroke-linecap="round" opacity="0.85"/>`;
+      tickSvg = `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--foreground)" stroke-width="2.2" stroke-linecap="round" opacity="0.88"/>`;
     }
     return `<div class="flex flex-col items-center justify-center shrink-0">
       <svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" class="block">
-        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="${sw}" opacity="0.55"/>
-        ${pct != null && clamped > 0 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"
+        <circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="var(--border)" stroke-width="${sw}" opacity="0.55"/>
+        ${pct != null && clamped > 0 ? `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"
           stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"/>` : ''}
         ${tickSvg}
-        <text x="${cx}" y="${cy + 4.5}" text-anchor="middle" fill="var(--foreground)" font-size="${sz === 76 ? 14 : 13}" font-weight="700" font-family="ui-monospace,monospace">${txt}</text>
+        <text x="${cx}" y="${(cy + fontSz * 0.34).toFixed(1)}" text-anchor="middle" fill="var(--foreground)" font-size="${fontSz}" font-weight="800" font-family="ui-monospace,monospace">${txt}</text>
       </svg>
-      ${subLabel ? `<span class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${subLabel}</span>` : ''}
+      ${subLabel ? `<span class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5 leading-tight">${subLabel}</span>` : ''}
     </div>`;
   }
 
@@ -1997,7 +1992,7 @@
         tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${curPm.lbl})</strong><br/>Share of kills &amp; assists in ${curPm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status. Tick mark = Pos ${prof.pos} avg.`
       },
       {
-        lbl: 'Camera Grip Share',
+        lbl: 'Camera Grip',
         sub: `${agg.style.cam} (${100 - agg.style.gripPct}% Edge)`,
         pct: agg.style.gripPct,
         ref: rs.gripPct.avg,
@@ -2074,18 +2069,28 @@
           </span>`).join('')}
       </div>
 
-      <!-- 4-Ring Visual Profile Gauges (tick mark = Pos avg) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-        ${rings.map(rg => `
-          <div class="surface-well rounded-md p-3 flex flex-col items-center text-center gap-1 cursor-help" data-help-tip="${esc(rg.tip)}">
-            <div class="flex items-center justify-center gap-1 text-xs font-semibold text-[var(--foreground)]">
-              <span>${rg.lbl}</span>
-              ${infoBadge(rg.tip)}
+      <!-- 4-Ring Visual Profile Gauges (compact horizontal layout, bigger 84px circles, tick = Pos avg) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        ${rings.map(rg => {
+          const dPts = (rg.pct != null && rg.ref != null) ? Math.round(rg.pct - rg.ref) : null;
+          const dStr = dPts == null ? '' : (dPts === 0 ? 'even' : `${dPts > 0 ? '+' : ''}${dPts}`);
+          const dCol = dPts == null || Math.abs(dPts) < 2 ? 'var(--muted-foreground)' : (dPts > 0 ? 'var(--chart-1)' : 'var(--chart-4)');
+          return `<div class="surface-well rounded-md px-3 py-2.5 flex items-center gap-3 cursor-help min-w-0" data-help-tip="${esc(rg.tip)}">
+            ${renderDonutSVG(rg.pct, rg.col, null, rg.ref, 84)}
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
+                <span class="truncate">${rg.lbl}</span>
+                ${infoBadge(rg.tip)}
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] leading-tight truncate">${rg.sub}</div>
+              <div class="text-xs font-mono font-semibold text-[var(--foreground)] pt-1 leading-tight truncate">${rg.count}</div>
+              <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight flex items-center gap-1.5 flex-wrap">
+                <span>Pos ${prof.pos}: <strong class="text-[var(--foreground)]">${Math.round(rg.ref)}%</strong></span>
+                ${dStr ? `<span class="font-semibold" style="color:${dCol}">(${dStr})</span>` : ''}
+              </div>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">${rg.sub}</div>
-            <div class="my-1">${renderDonutSVG(rg.pct, rg.col, rg.count, rg.ref, 76)}</div>
-            <div class="text-xs font-mono text-[var(--muted-foreground)]">Pos ${prof.pos} avg <strong class="text-[var(--foreground)]">${Math.round(rg.ref)}%</strong></div>
-          </div>`).join('')}
+          </div>`;
+        }).join('')}
       </div>
 
       <!-- Neutral 2-Column Peer Comparison (Higher vs Lower than Pos Avg, fixed height) -->
@@ -2324,28 +2329,7 @@
   function renderCompareTab() {
     $('cmpSwapIcon').innerHTML = IC.swap;
 
-    // 1. Quick In-Match Lane Duels strip
-    const duels = DATA.laneDuels || [];
-    $('cmpDuelsStrip').innerHTML = duels.map((d, i) => {
-      const gA = DATA.games[d.gidA], gB = DATA.games[d.gidB];
-      const on = state.cmpA.gid === d.gidA && state.cmpB.gid === d.gidB;
-      return `<button type="button" data-duel="${i}" class="${on ? 'chip-on' : 'chip-off'} shrink-0 px-2.5 py-1.5 rounded-md text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
-        <span class="font-mono opacity-75">${d.lane}</span>
-        ${heroImg(gA.hero, 20, 12)} <strong>${esc(gA.pl)}</strong>
-        <span class="opacity-60">vs</span>
-        ${heroImg(gB.hero, 20, 12)} <strong>${esc(gB.pl)}</strong>
-      </button>`;
-    }).join('');
-    $('cmpDuelsStrip').querySelectorAll('[data-duel]').forEach(b => {
-      b.addEventListener('click', () => {
-        const d = duels[Number(b.dataset.duel)];
-        state.cmpA = { pl: DATA.games[d.gidA].pl, gid: d.gidA };
-        state.cmpB = { pl: DATA.games[d.gidB].pl, gid: d.gidB };
-        renderCompareTab();
-      });
-    });
-
-    // 2. Pickers
+    // 1. Pickers
     renderComparePicker('cmpPickA', 'A', 'Player 1', 'var(--chart-1)');
     renderComparePicker('cmpPickB', 'B', 'Player 2', 'var(--chart-4)');
 
@@ -2458,7 +2442,7 @@
         tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${pm.lbl})</strong><br/>Share of kills &amp; assists in ${pm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status.`
       },
       {
-        lbl: 'Camera Grip Share', sub: 'Grip vs Edge-Pan',
+        lbl: 'Camera Grip', sub: 'Grip vs Edge-Pan',
         aPct: aggA.style.gripPct, aSub: aggA.style.cam,
         bPct: aggB.style.gripPct, bSub: aggB.style.cam,
         tip: '<strong>Camera Panning Style</strong><br/>Share of camera drags using Camera Grip vs Edge-Panning for each player.'
@@ -2475,29 +2459,34 @@
         <span class="text-xs font-mono text-[var(--muted-foreground)]">${sameMatch ? 'Same Match · Direct Comparison' : 'Cross-Match Comparison'} &middot; ${pm.lbl} (${pm.range})</span>
       </div>
 
-      <!-- 4 Side-by-Side Twin Donut Gauges (matching Player Profile 1:1) -->
+      <!-- 4 Side-by-Side Twin Donut Gauges (compact header + top-right delta + larger 84px circles) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         ${cmpRings.map(rg => {
           const diffPts = (rg.aPct != null && rg.bPct != null) ? Math.round(rg.aPct - rg.bPct) : null;
           const diffCol = diffPts == null || Math.abs(diffPts) < 2 ? 'var(--muted-foreground)' : (diffPts > 0 ? 'var(--chart-1)' : 'var(--chart-4)');
           const diffLbl = diffPts == null ? '—' : (diffPts === 0 ? 'Even' : `${diffPts > 0 ? '+' : ''}${diffPts} pts`);
-          return `<div class="surface-well rounded-md p-3 flex flex-col items-center text-center gap-1.5 cursor-help" data-help-tip="${esc(rg.tip)}">
-            <div class="flex items-center justify-center gap-1 text-xs font-semibold text-[var(--foreground)]">
-              <span>${rg.lbl}</span>
-              ${infoBadge(rg.tip)}
+          return `<div class="surface-well rounded-md px-2.5 py-2.5 flex flex-col justify-between gap-2 cursor-help min-w-0" data-help-tip="${esc(rg.tip)}">
+            <div class="flex items-start justify-between gap-1.5 min-w-0">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
+                  <span class="truncate">${rg.lbl}</span>
+                  ${infoBadge(rg.tip)}
+                </div>
+                <div class="text-[11px] text-[var(--muted-foreground)] leading-tight truncate mt-0.5">${rg.sub}</div>
+              </div>
+              <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 leading-none"
+                style="color:${diffCol};background:color-mix(in srgb, ${diffCol} 12%, transparent);border:1px solid color-mix(in srgb, ${diffCol} 28%, transparent)">${diffLbl}</span>
             </div>
-            <div class="text-xs text-[var(--muted-foreground)]">${rg.sub}</div>
-            <div class="flex items-start justify-center gap-3.5 my-0.5">
+            <div class="grid grid-cols-2 gap-1.5 items-start">
               <div class="flex flex-col items-center gap-0.5 min-w-0">
-                ${renderDonutSVG(rg.aPct, 'var(--chart-1)', rg.aSub, null, 64)}
-                <span class="text-xs font-semibold truncate max-w-[82px]" style="color:var(--chart-1)">${esc(shortName(aggA.pl))}</span>
+                ${renderDonutSVG(rg.aPct, 'var(--chart-1)', rg.aSub, null, 84)}
+                <span class="text-[11px] font-semibold truncate max-w-full leading-tight" style="color:var(--chart-1)">${esc(shortName(aggA.pl))}</span>
               </div>
               <div class="flex flex-col items-center gap-0.5 min-w-0">
-                ${renderDonutSVG(rg.bPct, 'var(--chart-4)', rg.bSub, null, 64)}
-                <span class="text-xs font-semibold truncate max-w-[82px]" style="color:var(--chart-4)">${esc(shortName(aggB.pl))}</span>
+                ${renderDonutSVG(rg.bPct, 'var(--chart-4)', rg.bSub, null, 84)}
+                <span class="text-[11px] font-semibold truncate max-w-full leading-tight" style="color:var(--chart-4)">${esc(shortName(aggB.pl))}</span>
               </div>
             </div>
-            <div class="text-xs font-mono font-semibold" style="color:${diffCol}">${diffLbl}</div>
           </div>`;
         }).join('')}
       </div>
