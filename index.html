@@ -238,13 +238,17 @@
 
   <!-- ==================== TAB 2: HEAD-TO-HEAD COMPARE ==================== -->
   <main id="compareView" class="hidden space-y-4 min-w-0">
-    <!-- Player A / B Pickers -->
-    <section class="relative z-20 surface-panel rounded-lg p-3 sm:p-4 min-w-0">
+    <!-- Bold Player A vs Player B Face-Off Banner -->
+    <section class="relative z-30 surface-panel rounded-xl p-3 sm:p-4 min-w-0">
       <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
         <div id="cmpPickA" class="relative min-w-0 flex flex-col"></div>
-        <div class="flex items-center justify-center">
+        <div class="flex md:flex-col items-center justify-center gap-1.5 py-0.5 md:px-1.5">
+          <div class="w-11 h-11 rounded-full flex items-center justify-center font-black text-sm tracking-widest select-none shrink-0 text-[var(--foreground)]"
+            style="background:linear-gradient(135deg, color-mix(in srgb, var(--chart-1) 28%, var(--card)), color-mix(in srgb, var(--chart-4) 28%, var(--card)));border:1.5px solid color-mix(in srgb, var(--foreground) 22%, var(--border));box-shadow:0 0 24px color-mix(in srgb, var(--primary) 22%, transparent)">
+            VS
+          </div>
           <button id="cmpSwapBtn" type="button" title="Swap Player A and Player B"
-            class="chip-off px-2.5 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5">
+            class="chip-off px-2 py-0.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap">
             <span id="cmpSwapIcon"></span>
             <span>Swap</span>
           </button>
@@ -253,11 +257,11 @@
       </div>
     </section>
 
-    <!-- Plain-English Key Behavioral Differences Verdict -->
-    <section id="cmpVerdictCard" class="surface-panel rounded-lg p-3.5 sm:p-4 hero-glow space-y-3 min-w-0"></section>
+    <!-- Visual Profile Gauges & Key Behavioral Differences -->
+    <section id="cmpVerdictCard" class="relative z-20 surface-panel rounded-lg p-3.5 sm:p-4 hero-glow space-y-3 min-w-0"></section>
 
-    <!-- Dual Stacked 0-7m Laning Awareness Timelines -->
-    <section id="cmpDualTimelineCard" class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0"></section>
+    <!-- Dual Stacked 0-7m Laning Awareness Timelines (with inline match dropdowns) -->
+    <section id="cmpDualTimelineCard" class="relative z-10 surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0"></section>
 
     <!-- Side-by-Side Human Action Breakdown Diff -->
     <section id="cmpActionDiffCard" class="surface-panel rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0"></section>
@@ -347,6 +351,7 @@
     jump: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M8 13.5s4.5-3.9 4.5-7.3A4.5 4.5 0 003.5 6.2c0 3.4 4.5 7.3 4.5 7.3z"/><circle cx="8" cy="6.2" r="1.5"/></svg>',
     burst: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="8" cy="8" r="2.2"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2M3.8 3.8l1.4 1.4M10.8 10.8l1.4 1.4M12.2 3.8l-1.4 1.4M5.2 10.8l-1.4 1.4"/></svg>',
     shield: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M8 2l5 2v4c0 3.1-2.2 5.2-5 6-2.8-.8-5-2.9-5-6V4l5-2z"/></svg>',
+    gem: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M4.5 2.5h7L14 6l-6 7.5L2 6l2.5-3.5z"/><path d="M2 6h12M8 13.5L5.8 6 7 2.5M8 13.5L10.2 6 9 2.5"/></svg>',
     speed: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M2.5 11.5a6 6 0 1111 0"/><path d="M8 10l3.2-3.2"/><circle cx="8" cy="10.2" r="1"/></svg>'
   };
 
@@ -1990,38 +1995,42 @@
     const rings = [
       {
         lbl: 'Lane Item React',
-        sub: '≤20s of sight (0–7m)',
+        sub: '0–7m · ≤20s',
+        ic: IC.eye,
         pct: agg.aw.lane.delPct,
         ref: rs.delPct.avg,
         col: 'var(--chart-1)',
-        count: `${agg.aw.lane.delHit}/${agg.aw.lane.delTot} items`,
+        count: `${agg.aw.lane.delHit}/${agg.aw.lane.delTot}`,
         tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) clicked within 20s of the enemy first stepping into vision. Tick mark = Pos ' + prof.pos + ' avg.'
       },
       {
         lbl: 'Core Item React',
-        sub: `≤30s of sight (${phaseMeta(coreScope).short})`,
+        sub: `${phaseMeta(coreScope).short} · ≤30s`,
+        ic: IC.gem,
         pct: coreAw.majPct,
         ref: rs[`reactPct_${coreScope}`]?.avg ?? rs.majPct.avg,
         col: 'var(--chart-2)',
-        count: `${coreAw.majHit}/${coreAw.majTot} items`,
+        count: `${coreAw.majHit}/${coreAw.majTot}`,
         tip: `<strong>Core Item Reaction (${phaseMeta(coreScope).lbl})</strong><br/>Share of major enemy items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} clicked within 30s of stepping into vision. Tick mark = Pos ${prof.pos} avg.`
       },
       {
         lbl: 'Pre-Kill Check',
-        sub: `≤15s before kill (${curPm.short})`,
+        sub: `${curPm.short} · ≤15s`,
+        ic: IC.target,
         pct: pkAw.preKillPct,
         ref: rs[`preKillPct_${curPhase}`]?.avg ?? rs.preKillFullPct.avg,
         col: 'var(--chart-4)',
-        count: `${pkAw.preKillHit}/${pkAw.preKillTot} kills`,
+        count: `${pkAw.preKillHit}/${pkAw.preKillTot}`,
         tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${curPm.lbl})</strong><br/>Share of kills &amp; assists in ${curPm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status. Tick mark = Pos ${prof.pos} avg.`
       },
       {
         lbl: 'Camera Grip',
-        sub: `${agg.style.cam} (${100 - agg.style.gripPct}% Edge)`,
+        sub: `${agg.style.cam}`,
+        ic: IC.grip,
         pct: agg.style.gripPct,
         ref: rs.gripPct.avg,
         col: 'var(--warning)',
-        count: `${agg.style.gripPct}% Grip`,
+        count: `${100 - agg.style.gripPct}% Edge`,
         tip: camTip + `<div class="mt-1 font-mono text-[var(--muted-foreground)]">Tick mark = Pos ${prof.pos} avg (${Math.round(rs.gripPct.avg)}% Grip).</div>`
       }
     ];
@@ -2093,24 +2102,27 @@
           </span>`).join('')}
       </div>
 
-      <!-- 4-Ring Visual Profile Gauges (compact horizontal layout, bigger 84px circles, tick = Pos avg) -->
+      <!-- 4-Ring Visual Profile Gauges (icon-enriched horizontal cards, tick = Pos avg) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         ${rings.map(rg => {
           const dPts = (rg.pct != null && rg.ref != null) ? Math.round(rg.pct - rg.ref) : null;
           const dStr = dPts == null ? '' : (dPts === 0 ? 'even' : `${dPts > 0 ? '+' : ''}${dPts}`);
           const dCol = dPts == null || Math.abs(dPts) < 2 ? 'var(--muted-foreground)' : (dPts > 0 ? 'var(--chart-1)' : 'var(--chart-4)');
-          return `<div class="surface-well rounded-md px-3 py-2.5 flex items-center gap-3 cursor-help min-w-0" data-help-tip="${esc(rg.tip)}">
-            ${renderDonutSVG(rg.pct, rg.col, null, rg.ref, 84)}
-            <div class="min-w-0 flex-1 space-y-0.5">
-              <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
-                <span class="truncate">${rg.lbl}</span>
+          return `<div class="surface-well rounded-md px-2.5 py-2.5 flex items-center gap-2.5 cursor-help min-w-0" data-help-tip="${esc(rg.tip)}">
+            ${renderDonutSVG(rg.pct, rg.col, null, rg.ref, 78)}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="shrink-0" style="color:${rg.col}">${rg.ic}</span>
+                <span class="text-xs font-bold text-[var(--foreground)] leading-tight whitespace-nowrap">${rg.lbl}</span>
                 ${infoBadge(rg.tip)}
               </div>
-              <div class="text-[11px] text-[var(--muted-foreground)] leading-tight truncate">${rg.sub}</div>
-              <div class="text-xs font-mono font-semibold text-[var(--foreground)] pt-1 leading-tight truncate">${rg.count}</div>
-              <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight flex items-center gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1 text-[11px] font-mono leading-tight">
+                <span class="font-bold text-[var(--foreground)]">${rg.count}</span>
+                <span class="text-[var(--muted-foreground)] truncate">&middot; ${rg.sub}</span>
+              </div>
+              <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight flex items-center gap-1 flex-wrap">
                 <span>Pos ${prof.pos}: <strong class="text-[var(--foreground)]">${Math.round(rg.ref)}%</strong></span>
-                ${dStr ? `<span class="font-semibold" style="color:${dCol}">(${dStr})</span>` : ''}
+                ${dStr ? `<span class="font-bold" style="color:${dCol}">(${dStr})</span>` : ''}
               </div>
             </div>
           </div>`;
@@ -2264,66 +2276,161 @@
   }
 
   // ==================== TAB 2: HEAD-TO-HEAD COMPARE ====================
+  function renderCmpMatchMenuHtml(dropId, pr, games, selGid, previewG, accentVar, align = 'left', mode = 'top') {
+    const open = state.openDrop === dropId;
+    const isAvg = selGid == null;
+    const shownG = isAvg ? previewG : (DATA.games[selGid] || previewG);
+    const wins = games.filter(g => g.w).length;
+    const losses = games.length - wins;
+    const menuAlign = align === 'right' ? 'right-0' : 'left-0';
+
+    const btnInner = mode === 'strip'
+      ? `${heroImg(shownG.hero, 22, 13)}
+         <span class="font-bold text-[var(--foreground)] truncate">${esc(shownG.hero)}</span>
+         <span class="text-[var(--muted-foreground)] font-mono shrink-0">${shownG.lane}</span>
+         <span class="text-[var(--muted-foreground)] hidden sm:inline truncate">vs ${esc(shownG.opp)}</span>
+         <span class="text-[10px] font-mono px-1 py-0.5 rounded leading-none shrink-0 ${shownG.w ? 'pill-good' : 'pill-bad'}">${shownG.w ? 'W' : 'L'}</span>
+         ${isAvg && games.length > 1 ? `<span class="text-[10px] font-mono px-1 py-0.5 rounded leading-none shrink-0 surface-panel text-[var(--muted-foreground)]">Avg #1</span>` : ''}
+         ${IC.chev}`
+      : (isAvg
+        ? `<span class="font-mono font-semibold text-[var(--foreground)]">All ${games.length}g Avg</span>
+           <span class="font-mono text-[var(--muted-foreground)]">${wins}W–${losses}L</span>
+           ${IC.chev}`
+        : `${heroImg(shownG.hero, 20, 12)}
+           <span class="font-semibold text-[var(--foreground)] truncate">${esc(shownG.hero)}</span>
+           <span class="text-[10px] font-mono px-1 py-0.5 rounded leading-none shrink-0 ${shownG.w ? 'pill-good' : 'pill-bad'}">${shownG.w ? 'W' : 'L'}</span>
+           ${IC.chev}`);
+
+    return `
+      <div data-drop-root="${dropId}" class="relative inline-flex max-w-full">
+        <button type="button" data-toggle-match-drop="${dropId}"
+          class="input-field rounded-md px-2 py-1 text-xs inline-flex items-center gap-1.5 max-w-full hover:border-[var(--primary)] transition-colors">
+          ${btnInner}
+        </button>
+        ${open ? `
+          <div class="drop-menu absolute top-full ${menuAlign} mt-1 w-72 sm:w-80 rounded-lg py-1 z-50 max-h-72 overflow-y-auto">
+            ${games.length > 1 ? `
+              <button type="button" data-pick-cmp-gid="AVG"
+                class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 border-b ghost-divider ${isAvg ? 'font-bold text-[var(--primary)]' : ''}">
+                <span>All ${games.length} Games (Avg)</span>
+                <span class="font-mono text-[var(--muted-foreground)]">${wins}W–${losses}L</span>
+              </button>` : ''}
+            ${games.map(g => {
+              const isAct = selGid === g.id;
+              return `<button type="button" data-pick-cmp-gid="${g.id}"
+                class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${isAct ? 'font-bold' : ''}"
+                ${isAct ? `style="color:${accentVar}"` : ''}>
+                <span class="flex items-center gap-1.5 min-w-0">
+                  ${heroImg(g.hero, 24, 14)}
+                  <span class="font-semibold truncate text-[var(--foreground)]">${esc(g.hero)}</span>
+                  <span class="text-[10px] font-mono px-1 py-0.5 rounded leading-none shrink-0 ${g.w ? 'pill-good' : 'pill-bad'}">${g.w ? 'W' : 'L'}</span>
+                  <span class="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] truncate">
+                    ${teamImg(g.opp, 12)}<span class="truncate">${esc(g.opp)}</span>
+                  </span>
+                </span>
+                <span class="font-mono text-[11px] text-[var(--muted-foreground)] shrink-0 whitespace-nowrap">${g.lane} &middot; ${g.aw.lane.delHit}/${g.aw.lane.delTot}</span>
+              </button>`;
+            }).join('')}
+          </div>` : ''}
+      </div>`;
+  }
+
+  function bindCmpMatchDrop(rootEl, dropId, slot) {
+    const tog = rootEl.querySelector(`[data-toggle-match-drop="${dropId}"]`);
+    if (tog) {
+      tog.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.openDrop = state.openDrop === dropId ? null : dropId;
+        renderCompareTab();
+      });
+    }
+    const wrap = rootEl.querySelector(`[data-drop-root="${dropId}"]`);
+    if (wrap) {
+      wrap.querySelectorAll('[data-pick-cmp-gid]').forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const target = slot === 'A' ? state.cmpA : state.cmpB;
+          target.gid = b.dataset.pickCmpGid === 'AVG' ? null : Number(b.dataset.pickCmpGid);
+          state.openDrop = null;
+          renderCompareTab();
+        });
+      });
+    }
+  }
+
   function renderComparePicker(mountId, slot, sideLabel, accentVar) {
     const sel = slot === 'A' ? state.cmpA : state.cmpB;
     const pr = DATA.profiles.find(p => p.pl === sel.pl) || DATA.profiles.find(p => !p.isUser) || DATA.profiles[0];
     const games = pr.gids.map(id => DATA.games[id]);
     const activeG = sel.gid != null ? DATA.games[sel.gid] : null;
+    const previewG = activeG || games[0];
     const open = state.openDrop === mountId;
+    const matchDropId = slot === 'A' ? 'cmpMatchTopA' : 'cmpMatchTopB';
     const pool = (state.cmpDropPool && state.cmpDropPool[mountId]) || 'pro';
     const proList = DATA.profiles.filter(p => !p.isUser);
     const nonProList = DATA.profiles.filter(p => p.isUser);
     const listProfiles = pool === 'nonpro' ? nonProList : proList;
+    const wins = games.filter(g => g.w).length;
+    const losses = games.length - wins;
+    const isRight = slot === 'B';
+    const gradDir = isRight ? '225deg' : '135deg';
 
     $(mountId).innerHTML = `
-      <div data-drop-root="${mountId}" class="surface-well rounded-lg p-2.5 space-y-2 border-l-4 flex-1 flex flex-col justify-center" style="border-left-color:${accentVar}">
-        <div class="flex items-center justify-between gap-2">
-          <button type="button" data-toggle-drop="${mountId}" class="flex items-center gap-2 min-w-0 text-left group">
-            ${activeG ? heroImg(activeG.hero, 36, 20) : teamImg(pr.tm, 24)}
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 text-sm font-bold truncate">
-                <span style="color:${accentVar}">${esc(pr.pl)}</span>
-                <span class="opacity-80">${posIcon(pr.pos, 13)}</span>
-                ${IC.chev}
+      <div class="rounded-xl p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 relative transition-all"
+        style="background:linear-gradient(${gradDir}, color-mix(in srgb, ${accentVar} 14%, var(--content)), var(--content) 68%);border:1px solid color-mix(in srgb, ${accentVar} 34%, var(--border));${isRight ? `border-right:4px solid ${accentVar}` : `border-left:4px solid ${accentVar}`};box-shadow:inset 0 1px 0 color-mix(in srgb, ${accentVar} 18%, transparent)">
+        <div class="flex items-center justify-between gap-2.5 min-w-0">
+          <!-- Big Bold Shiny Player Identity Trigger -->
+          <div data-drop-root="${mountId}" class="relative min-w-0 flex-1">
+            <button type="button" data-toggle-drop="${mountId}" class="flex items-center gap-3 min-w-0 w-full text-left group">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 relative"
+                style="background:color-mix(in srgb, ${accentVar} 15%, var(--card));border:1.5px solid color-mix(in srgb, ${accentVar} 42%, var(--border));box-shadow:0 0 18px color-mix(in srgb, ${accentVar} 20%, transparent)">
+                ${activeG ? heroImg(activeG.hero, 42, 24) : teamImg(pr.tm, 32)}
               </div>
-              <div class="text-xs font-mono text-[var(--muted-foreground)] truncate">
-                ${activeG ? `${esc(activeG.hero)} (${activeG.lane}) vs ${esc(activeG.opp)}` : `${esc(displayTeam(pr.tm))} · All ${games.length}g Avg`}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-2xl sm:text-[26px] font-black tracking-tight leading-none truncate group-hover:underline" style="color:${accentVar}">${esc(pr.pl)}</span>
+                  <span class="opacity-70 shrink-0 group-hover:opacity-100">${IC.chev}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1.5 text-xs text-[var(--muted-foreground)] min-w-0 flex-wrap">
+                  <span class="inline-flex items-center gap-1 font-semibold text-[var(--foreground)]">
+                    ${posIcon(pr.pos, 13)} Pos ${pr.pos}
+                  </span>
+                  <span class="opacity-50">&middot;</span>
+                  <span class="inline-flex items-center gap-1 truncate">
+                    ${activeG ? `${teamImg(pr.tm, 13)} <span>${esc(activeG.lane)} vs ${esc(activeG.opp)}</span>` : `${esc(displayTeam(pr.tm))} &middot; <span class="font-mono">${wins}W–${losses}L</span>`}
+                  </span>
+                </div>
               </div>
-            </div>
-          </button>
-          <span class="text-xs font-mono px-1.5 py-0.5 rounded surface-panel text-[var(--muted-foreground)] shrink-0">${sideLabel}</span>
+            </button>
+
+            ${open ? `
+              <div class="drop-menu absolute top-full left-0 right-0 mt-2 rounded-lg pb-1 z-50 max-h-80 overflow-y-auto min-w-[240px]">
+                <div class="px-2 py-1.5 sticky top-0 bg-[var(--card)] border-b ghost-divider space-y-1.5">
+                  <div class="flex items-center gap-1 text-[11px]">
+                    <button type="button" data-cmp-pool="pro" class="flex-1 py-1 px-2 rounded font-semibold transition-colors ${pool === 'pro' ? 'seg-on' : 'seg-off'}">DL30 Pros (${proList.length})</button>
+                    ${nonProList.length ? `<button type="button" data-cmp-pool="nonpro" class="py-1 px-2 rounded font-semibold transition-colors ${pool === 'nonpro' ? 'seg-on' : 'seg-off'}">Non-Pro (${nonProList.length})</button>` : ''}
+                  </div>
+                  <input type="text" data-cmp-search placeholder="${pool === 'nonpro' ? 'Filter non-pro…' : `Filter ${proList.length} DL30 pros…`}" class="input-field w-full rounded px-2 py-1 text-xs" />
+                </div>
+                <div data-cmp-list>
+                ${listProfiles.map(p => `
+                  <button type="button" data-cmp-pl="${esc(p.pl)}" data-cmp-q="${esc((p.pl + ' ' + displayTeam(p.tm)).toLowerCase())}" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${p.pl === pr.pl ? 'font-bold text-[var(--primary)]' : ''}">
+                    <span class="flex items-center gap-2 min-w-0">
+                      ${teamImg(p.tm, 16)}
+                      <span class="truncate">${esc(p.pl)}</span>
+                      <span class="opacity-70">${posIcon(p.pos, 12)}</span>
+                    </span>
+                    <span class="font-mono text-[var(--muted-foreground)] shrink-0">${p.gids.length}g</span>
+                  </button>`).join('')}
+                </div>
+              </div>` : ''}
+          </div>
+
+          <!-- Compact Match Scope Dropdown on Right -->
+          <div class="shrink-0 self-start">
+            ${renderCmpMatchMenuHtml(matchDropId, pr, games, sel.gid, previewG, accentVar, 'right', 'top')}
+          </div>
         </div>
-
-        ${games.length > 1 ? `
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button type="button" data-cmp-gid="AVG" class="${sel.gid == null ? 'chip-on' : 'chip-off'} px-2 py-0.5 rounded text-xs font-mono whitespace-nowrap">Avg (${games.length}g)</button>
-            ${games.map(g => `
-              <button type="button" data-cmp-gid="${g.id}" class="${sel.gid === g.id ? 'chip-on' : 'chip-off'} px-2 py-0.5 rounded text-xs inline-flex items-center gap-1 whitespace-nowrap">
-                ${heroImg(g.hero, 18, 10)} <span>${esc(g.hero)}</span>
-              </button>`).join('')}
-          </div>` : ''}
-
-        ${open ? `
-          <div class="drop-menu absolute top-full left-0 right-0 mt-1 rounded-lg pb-1 z-50 max-h-80 overflow-y-auto">
-            <div class="px-2 py-1.5 sticky top-0 bg-[var(--card)] border-b ghost-divider space-y-1.5">
-              <div class="flex items-center gap-1 text-[11px]">
-                <button type="button" data-cmp-pool="pro" class="flex-1 py-1 px-2 rounded font-semibold transition-colors ${pool === 'pro' ? 'seg-on' : 'seg-off'}">DL30 Pros (${proList.length})</button>
-                ${nonProList.length ? `<button type="button" data-cmp-pool="nonpro" class="py-1 px-2 rounded font-semibold transition-colors ${pool === 'nonpro' ? 'seg-on' : 'seg-off'}">Non-Pro (${nonProList.length})</button>` : ''}
-              </div>
-              <input type="text" data-cmp-search placeholder="${pool === 'nonpro' ? 'Filter non-pro…' : `Filter ${proList.length} DL30 pros…`}" class="input-field w-full rounded px-2 py-1 text-xs" />
-            </div>
-            <div data-cmp-list>
-            ${listProfiles.map(p => `
-              <button type="button" data-cmp-pl="${esc(p.pl)}" data-cmp-q="${esc((p.pl + ' ' + displayTeam(p.tm)).toLowerCase())}" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${p.pl === pr.pl ? 'font-bold text-[var(--primary)]' : ''}">
-                <span class="flex items-center gap-2 min-w-0">
-                  ${teamImg(p.tm, 16)}
-                  <span class="truncate">${esc(p.pl)}</span>
-                  <span class="opacity-70">${posIcon(p.pos, 12)}</span>
-                </span>
-                <span class="font-mono text-[var(--muted-foreground)] shrink-0">${p.gids.length}g</span>
-              </button>`).join('')}
-            </div>
-          </div>` : ''}
       </div>`;
 
     $(mountId).querySelector('[data-toggle-drop]').addEventListener('click', (e) => {
@@ -2361,26 +2468,22 @@
         renderCompareTab();
       });
     });
-    $(mountId).querySelectorAll('[data-cmp-gid]').forEach(b => {
-      b.addEventListener('click', () => {
-        const target = slot === 'A' ? state.cmpA : state.cmpB;
-        target.gid = b.dataset.cmpGid === 'AVG' ? null : Number(b.dataset.cmpGid);
-        renderCompareTab();
-      });
-    });
+    bindCmpMatchDrop($(mountId), matchDropId, slot);
   }
 
   function renderCompareTab() {
     $('cmpSwapIcon').innerHTML = IC.swap;
 
-    // 1. Pickers
+    // 1. Bold Face-Off Pickers
     renderComparePicker('cmpPickA', 'A', 'Player 1', 'var(--chart-1)');
     renderComparePicker('cmpPickB', 'B', 'Player 2', 'var(--chart-4)');
 
-    const prA = DATA.profiles.find(p => p.pl === state.cmpA.pl) || DATA.profiles[0];
-    const prB = DATA.profiles.find(p => p.pl === state.cmpB.pl) || DATA.profiles[1];
-    const gamesA = state.cmpA.gid != null ? [DATA.games[state.cmpA.gid]] : prA.gids.map(id => DATA.games[id]);
-    const gamesB = state.cmpB.gid != null ? [DATA.games[state.cmpB.gid]] : prB.gids.map(id => DATA.games[id]);
+    const prA = DATA.profiles.find(p => p.pl === state.cmpA.pl) || DATA.profiles.find(p => !p.isUser) || DATA.profiles[0];
+    const prB = DATA.profiles.find(p => p.pl === state.cmpB.pl) || DATA.profiles.find(p => !p.isUser && p.pl !== prA.pl) || DATA.profiles[1];
+    const allGamesA = prA.gids.map(id => DATA.games[id]);
+    const allGamesB = prB.gids.map(id => DATA.games[id]);
+    const gamesA = state.cmpA.gid != null ? [DATA.games[state.cmpA.gid]] : allGamesA;
+    const gamesB = state.cmpB.gid != null ? [DATA.games[state.cmpB.gid]] : allGamesB;
     const aggA = aggregateGames(gamesA);
     const aggB = aggregateGames(gamesB);
     const gStripA = state.cmpA.gid != null ? DATA.games[state.cmpA.gid] : DATA.games[prA.gids[0]];
@@ -2396,71 +2499,92 @@
 
     $('hudContextPill').innerHTML = `<strong style="color:var(--chart-1)">${esc(prA.pl)}</strong> vs <strong style="color:var(--chart-4)">${esc(prB.pl)}</strong>`;
 
-    // 3. Side-by-Side 4-Ring Profile Gauges + Setup Comparison + Biggest Behavioral Differences
+    // 2. Visual Stat-Diff Key Differences (compact icon + numbers + split bar, zero prose walls!)
     const gaps = [];
     const chkA = isLane ? awA.oppPm : awA.allPm;
     const chkB = isLane ? awB.oppPm : awB.allPm;
     if (chkA != null && chkB != null && Math.abs(chkA - chkB) >= 0.4) {
-      const hi = chkA > chkB ? aggA : aggB, lo = chkA > chkB ? aggB : aggA;
-      const hiAw = chkA > chkB ? awA : awB, loAw = chkA > chkB ? awB : awA;
-      const hiCol = chkA > chkB ? 'var(--chart-1)' : 'var(--chart-4)';
+      const aWins = chkA > chkB;
       const ratio = (Math.max(chkA, chkB) / Math.max(0.1, Math.min(chkA, chkB))).toFixed(1);
       gaps.push({
         score: Math.abs(chkA - chkB) * 2.2,
-        title: isLane ? 'Lane Opponent Checks' : `Enemy Hero Checks (${pm.short})`,
-        body: `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> checks <strong>${ratio}&times;</strong> more often (${(isLane ? hiAw.oppPm : hiAw.allPm).toFixed(1)}/m, ${fmtGap(isLane ? hiAw.oppMedGap : hiAw.allMedGap)}) vs ${esc(lo.pl)} (${(isLane ? loAw.oppPm : loAw.allPm).toFixed(1)}/m).`
+        ic: IC.eye, col: 'var(--chart-1)',
+        title: isLane ? 'Lane Checks' : `Enemy Checks (${pm.short})`,
+        valA: `${chkA.toFixed(1)}/m`, valB: `${chkB.toFixed(1)}/m`,
+        numA: chkA, numB: chkB,
+        badge: `${esc(aWins ? aggA.pl : aggB.pl)} ${ratio}×`,
+        badgeCol: aWins ? 'var(--chart-1)' : 'var(--chart-4)'
       });
     }
     const delA = aggA.aw.lane.delPct, delB = aggB.aw.lane.delPct;
     if (delA != null && delB != null && Math.abs(delA - delB) >= 12) {
-      const hi = delA > delB ? aggA : aggB, lo = delA > delB ? aggB : aggA;
-      const hiCol = delA > delB ? 'var(--chart-1)' : 'var(--chart-4)';
+      const aWins = delA > delB;
+      const diff = Math.round(Math.abs(delA - delB));
       gaps.push({
         score: Math.abs(delA - delB) * 0.12,
-        title: 'Lane Item React (≤20s)',
-        body: `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> inspects <strong>${Math.round(Math.max(delA, delB))}%</strong> of lane item arrivals vs <strong>${Math.round(Math.min(delA, delB))}%</strong> for ${esc(lo.pl)}.`
+        ic: IC.eye, col: 'var(--chart-1)',
+        title: 'Lane Item React',
+        valA: `${Math.round(delA)}%`, valB: `${Math.round(delB)}%`,
+        numA: delA, numB: delB,
+        badge: `${esc(aWins ? aggA.pl : aggB.pl)} +${diff} pts`,
+        badgeCol: aWins ? 'var(--chart-1)' : 'var(--chart-4)'
       });
     }
     const majA = aggA.aw[coreScope].majPct, majB = aggB.aw[coreScope].majPct;
     if (majA != null && majB != null && Math.abs(majA - majB) >= 12) {
-      const hi = majA > majB ? aggA : aggB, lo = majA > majB ? aggB : aggA;
-      const hiCol = majA > majB ? 'var(--chart-1)' : 'var(--chart-4)';
+      const aWins = majA > majB;
+      const diff = Math.round(Math.abs(majA - majB));
       gaps.push({
         score: Math.abs(majA - majB) * 0.13,
-        title: `Core Item React (${phaseMeta(coreScope).short})`,
-        body: `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> inspects <strong>${Math.round(Math.max(majA, majB))}%</strong> of enemy core items vs <strong>${Math.round(Math.min(majA, majB))}%</strong> for ${esc(lo.pl)}.`
+        ic: IC.gem, col: 'var(--chart-2)',
+        title: `Core Item React`,
+        valA: `${Math.round(majA)}%`, valB: `${Math.round(majB)}%`,
+        numA: majA, numB: majB,
+        badge: `${esc(aWins ? aggA.pl : aggB.pl)} +${diff} pts`,
+        badgeCol: aWins ? 'var(--chart-1)' : 'var(--chart-4)'
       });
     }
     const pkA = awA.preKillPct, pkB = awB.preKillPct;
     if (pkA != null && pkB != null && Math.abs(pkA - pkB) >= 12) {
-      const hi = pkA > pkB ? aggA : aggB, lo = pkA > pkB ? aggB : aggA;
-      const hiCol = pkA > pkB ? 'var(--chart-1)' : 'var(--chart-4)';
+      const aWins = pkA > pkB;
+      const diff = Math.round(Math.abs(pkA - pkB));
       gaps.push({
         score: Math.abs(pkA - pkB) * 0.11,
-        title: `Pre-Kill Check (${pm.short})`,
-        body: `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> clicks targets before <strong>${Math.round(Math.max(pkA, pkB))}%</strong> of kills/assists vs <strong>${Math.round(Math.min(pkA, pkB))}%</strong> for ${esc(lo.pl)}.`
+        ic: IC.target, col: 'var(--chart-4)',
+        title: `Pre-Kill Check`,
+        valA: `${Math.round(pkA)}%`, valB: `${Math.round(pkB)}%`,
+        numA: pkA, numB: pkB,
+        badge: `${esc(aWins ? aggA.pl : aggB.pl)} +${diff} pts`,
+        badgeCol: aWins ? 'var(--chart-1)' : 'var(--chart-4)'
       });
     }
     const scA = isLane ? mpA.scans : mpA.scansPm, scB = isLane ? mpB.scans : mpB.scansPm;
     if (scA != null && scB != null && Math.abs(scA - scB) >= (isLane ? 3 : 0.8)) {
-      const hi = scA > scB ? aggA : aggB, lo = scA > scB ? aggB : aggA;
-      const hiCol = scA > scB ? 'var(--chart-1)' : 'var(--chart-4)';
+      const aWins = scA > scB;
+      const ratio = (Math.max(scA, scB) / Math.max(0.1, Math.min(scA, scB))).toFixed(1);
       gaps.push({
         score: Math.abs(scA - scB) * (isLane ? 0.45 : 2.0),
+        ic: IC.map, col: 'var(--chart-2)',
         title: isLane ? '0–7m Map Glances' : `Map Glances (${pm.short})`,
-        body: isLane
-          ? `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> glances off-lane <strong>${Math.max(scA, scB)} times</strong> vs ${esc(lo.pl)} (${Math.min(scA, scB)} glances).`
-          : `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> glances off-hero <strong>${Math.max(scA, scB).toFixed(1)}/m</strong> vs ${esc(lo.pl)} (${Math.min(scA, scB).toFixed(1)}/m).`
+        valA: isLane ? `${scA}` : `${scA.toFixed(1)}/m`,
+        valB: isLane ? `${scB}` : `${scB.toFixed(1)}/m`,
+        numA: scA, numB: scB,
+        badge: `${esc(aWins ? aggA.pl : aggB.pl)} ${ratio}×`,
+        badgeCol: aWins ? 'var(--chart-1)' : 'var(--chart-4)'
       });
     }
     const swA = msA.swPm, swB = msB.swPm;
     if (swA != null && swB != null && Math.abs(swA - swB) >= 4) {
-      const hi = swA > swB ? aggA : aggB, lo = swA > swB ? aggB : aggA;
-      const hiCol = swA > swB ? 'var(--chart-1)' : 'var(--chart-4)';
+      const aWins = swA > swB;
+      const pctMore = Math.round((Math.max(swA, swB) / Math.max(0.1, Math.min(swA, swB)) - 1) * 100);
       gaps.push({
         score: Math.abs(swA - swB) * 0.35,
+        ic: IC.mouse, col: 'var(--warning)',
         title: `Mouse Travel (${pm.short})`,
-        body: `<strong style="color:${hiCol}">${esc(hi.pl)}</strong> (${hi.style.cam}) moves the mouse <strong>${Math.max(swA, swB).toFixed(1)} SW/m</strong> vs ${esc(lo.pl)} (${lo.style.cam}, ${Math.min(swA, swB).toFixed(1)} SW/m).`
+        valA: `${swA.toFixed(1)} SW/m`, valB: `${swB.toFixed(1)} SW/m`,
+        numA: swA, numB: swB,
+        badge: `${esc(aWins ? aggA.pl : aggB.pl)} +${pctMore}%`,
+        badgeCol: aWins ? 'var(--chart-1)' : 'var(--chart-4)'
       });
     }
     gaps.sort((a, b) => b.score - a.score);
@@ -2468,25 +2592,25 @@
 
     const cmpRings = [
       {
-        lbl: 'Lane Item React', sub: '≤20s of sight (0–7m)',
+        lbl: 'Lane Item React', sub: '0–7m · ≤20s', ic: IC.eye, icCol: 'var(--chart-1)',
         aPct: aggA.aw.lane.delPct, aSub: `${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot}`,
         bPct: aggB.aw.lane.delPct, bSub: `${aggB.aw.lane.delHit}/${aggB.aw.lane.delTot}`,
         tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) inspected within 20s of the enemy first stepping into vision.'
       },
       {
-        lbl: 'Core Item React', sub: `≤30s of sight (${phaseMeta(coreScope).short})`,
+        lbl: 'Core Item React', sub: `${phaseMeta(coreScope).short} · ≤30s`, ic: IC.gem, icCol: 'var(--chart-2)',
         aPct: aggA.aw[coreScope].majPct, aSub: `${aggA.aw[coreScope].majHit}/${aggA.aw[coreScope].majTot}`,
         bPct: aggB.aw[coreScope].majPct, bSub: `${aggB.aw[coreScope].majHit}/${aggB.aw[coreScope].majTot}`,
         tip: `<strong>Core Item Reaction (${phaseMeta(coreScope).lbl})</strong><br/>Share of major enemy items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} inspected within 30s of stepping into vision.`
       },
       {
-        lbl: 'Pre-Kill Check', sub: `≤15s before kill (${pm.short})`,
+        lbl: 'Pre-Kill Check', sub: `${pm.short} · ≤15s`, ic: IC.target, icCol: 'var(--chart-4)',
         aPct: awA.preKillPct, aSub: `${awA.preKillHit}/${awA.preKillTot}`,
         bPct: awB.preKillPct, bSub: `${awB.preKillHit}/${awB.preKillTot}`,
         tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${pm.lbl})</strong><br/>Share of kills &amp; assists in ${pm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status.`
       },
       {
-        lbl: 'Camera Grip', sub: 'Grip vs Edge-Pan',
+        lbl: 'Camera Grip', sub: 'Grip %', ic: IC.grip, icCol: 'var(--warning)',
         aPct: aggA.style.gripPct, aSub: aggA.style.cam,
         bPct: aggB.style.gripPct, bSub: aggB.style.cam,
         tip: '<strong>Camera Panning Style</strong><br/>Share of camera drags using Camera Grip vs Edge-Panning for each player.'
@@ -2503,7 +2627,7 @@
         <span class="text-xs font-mono text-[var(--muted-foreground)]">${sameMatch ? 'Same Match · Direct Comparison' : 'Cross-Match Comparison'} &middot; ${pm.lbl} (${pm.range})</span>
       </div>
 
-      <!-- 4 Side-by-Side Twin Donut Gauges (compact header + top-right delta + larger 84px circles) -->
+      <!-- 4 Icon-Enriched Side-by-Side Twin Donut Gauges -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         ${cmpRings.map(rg => {
           const diffPts = (rg.aPct != null && rg.bPct != null) ? Math.round(rg.aPct - rg.bPct) : null;
@@ -2511,12 +2635,16 @@
           const diffLbl = diffPts == null ? '—' : (diffPts === 0 ? 'Even' : `${diffPts > 0 ? '+' : ''}${diffPts} pts`);
           return `<div class="surface-well rounded-md px-2.5 py-2.5 flex flex-col justify-between gap-2 cursor-help min-w-0" data-help-tip="${esc(rg.tip)}">
             <div class="flex items-start justify-between gap-1.5 min-w-0">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
-                  <span class="truncate">${rg.lbl}</span>
-                  ${infoBadge(rg.tip)}
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                  style="color:${rg.icCol};background:color-mix(in srgb, ${rg.icCol} 15%, transparent)">${rg.ic}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
+                    <span class="truncate">${rg.lbl}</span>
+                    ${infoBadge(rg.tip)}
+                  </div>
+                  <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight truncate mt-0.5">${rg.sub}</div>
                 </div>
-                <div class="text-[11px] text-[var(--muted-foreground)] leading-tight truncate mt-0.5">${rg.sub}</div>
               </div>
               <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 leading-none"
                 style="color:${diffCol};background:color-mix(in srgb, ${diffCol} 12%, transparent);border:1px solid color-mix(in srgb, ${diffCol} 28%, transparent)">${diffLbl}</span>
@@ -2524,33 +2652,56 @@
             <div class="grid grid-cols-2 gap-1.5 items-start">
               <div class="flex flex-col items-center gap-0.5 min-w-0">
                 ${renderDonutSVG(rg.aPct, 'var(--chart-1)', rg.aSub, null, 84)}
-                <span class="text-[11px] font-semibold truncate max-w-full leading-tight" style="color:var(--chart-1)">${esc(shortName(aggA.pl))}</span>
+                <span class="text-[11px] font-bold truncate max-w-full leading-tight" style="color:var(--chart-1)">${esc(shortName(aggA.pl))}</span>
               </div>
               <div class="flex flex-col items-center gap-0.5 min-w-0">
                 ${renderDonutSVG(rg.bPct, 'var(--chart-4)', rg.bSub, null, 84)}
-                <span class="text-[11px] font-semibold truncate max-w-full leading-tight" style="color:var(--chart-4)">${esc(shortName(aggB.pl))}</span>
+                <span class="text-[11px] font-bold truncate max-w-full leading-tight" style="color:var(--chart-4)">${esc(shortName(aggB.pl))}</span>
               </div>
             </div>
           </div>`;
         }).join('')}
       </div>
 
+      <!-- Visual Stat-Diff Callout Chips (zero walls of prose) -->
       <div class="grid grid-cols-1 md:grid-cols-${Math.max(1, topGaps.length)} gap-2.5">
-        ${topGaps.length ? topGaps.map(g => `
-          <div class="surface-well rounded-md p-2.5 space-y-1">
-            <div class="text-xs font-bold text-[var(--muted-foreground)] uppercase tracking-wider">${g.title}</div>
-            <p class="text-xs leading-relaxed m-0">${g.body}</p>
-          </div>`).join('') : `<div class="text-xs text-[var(--muted-foreground)]">Very similar behavioral habits across both players in this phase.</div>`}
+        ${topGaps.length ? topGaps.map(g => {
+          const sumV = Math.max(0.001, (g.numA || 0) + (g.numB || 0));
+          const pctA = Math.max(8, Math.min(92, (g.numA / sumV) * 100));
+          return `<div class="surface-well rounded-md px-3 py-2.5 space-y-2 min-w-0">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--foreground)] min-w-0">
+                <span class="w-5 h-5 rounded flex items-center justify-center shrink-0" style="color:${g.col};background:color-mix(in srgb, ${g.col} 15%, transparent)">${g.ic}</span>
+                <span class="truncate">${g.title}</span>
+              </span>
+              <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded shrink-0 leading-none whitespace-nowrap"
+                style="color:${g.badgeCol};background:color-mix(in srgb, ${g.badgeCol} 12%, transparent);border:1px solid color-mix(in srgb, ${g.badgeCol} 28%, transparent)">${g.badge}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
+              <span class="font-bold" style="color:var(--chart-1)">${g.valA}</span>
+              <div class="flex-1 h-2 rounded-full overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
+                <div class="h-full" style="width:${pctA.toFixed(1)}%;background:var(--chart-1)"></div>
+                <div class="h-full flex-1" style="background:var(--chart-4)"></div>
+              </div>
+              <span class="font-bold" style="color:var(--chart-4)">${g.valB}</span>
+            </div>
+          </div>`;
+        }).join('') : `<div class="text-xs text-[var(--muted-foreground)]">Very similar behavioral habits across both players in this phase.</div>`}
       </div>`;
 
-    // 4. Stacked Dual 0-7m Laning Awareness Timelines
+    // 3. Stacked Dual 0-7m Laning Awareness Timelines (with inline Match Selector Dropdowns!)
+    const openStripA = state.openDrop === 'cmpMatchStripA';
+    const openStripB = state.openDrop === 'cmpMatchStripB';
     $('cmpDualTimelineCard').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Aligned 0–7 Min Clock</div>
-          <div class="flex items-center gap-1.5 mt-0.5">
-            <h2 class="text-base font-bold tracking-tight">Side-by-Side Enemy Clicks &amp; Item Arrivals</h2>
-            ${infoBadge('Compares when each player clicked their lane opponent vs when meaningful enemy items (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) first stepped into vision.')}
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0" style="background:color-mix(in srgb,var(--chart-1) 14%,transparent);color:var(--chart-1)">${IC.eye.replace('width="15" height="15"', 'width="20" height="20"')}</span>
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Aligned 0–7 Min Clock</div>
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-base font-bold tracking-tight">Side-by-Side Enemy Clicks &amp; Item Arrivals</h2>
+              ${infoBadge('Compares when each player clicked their lane opponent vs when meaningful enemy items (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) first stepped into vision. Switch matches directly from either dropdown below.')}
+            </div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
@@ -2563,26 +2714,38 @@
       </div>
 
       <div class="space-y-3">
-        <div class="surface-well rounded-md p-2.5 space-y-1.5 overflow-x-auto no-scrollbar">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="inline-flex items-center gap-1.5 font-bold" style="color:var(--chart-1)">
-              ${heroImg(gStripA.hero, 24, 14)} ${esc(gStripA.pl)} (${esc(gStripA.hero)} · ${gStripA.lane})
-            </span>
-            <span class="font-mono text-[var(--muted-foreground)]">${gStripA.aw.lane.oppCnt} lane checks (${fmtGap(gStripA.aw.lane.oppMedGap)}) &middot; ${gStripA.aw.lane.delHit}/${gStripA.aw.lane.delTot} items</span>
+        <div class="surface-well rounded-md p-2.5 space-y-2 relative ${openStripA ? 'z-30' : 'z-20'}">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 font-extrabold text-sm" style="color:var(--chart-1)">
+                ${teamImg(prA.tm, 16)} ${esc(gStripA.pl)}
+              </span>
+              ${renderCmpMatchMenuHtml('cmpMatchStripA', prA, allGamesA, state.cmpA.gid, gStripA, 'var(--chart-1)', 'left', 'strip')}
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">${gStripA.aw.lane.oppCnt} clicks (${fmtGap(gStripA.aw.lane.oppMedGap)}) &middot; ${gStripA.aw.lane.delHit}/${gStripA.aw.lane.delTot} items</span>
           </div>
-          ${renderEventStripSVG(gStripA, { accent: 'var(--chart-1)', compact: true })}
+          <div class="overflow-x-auto no-scrollbar">
+            ${renderEventStripSVG(gStripA, { accent: 'var(--chart-1)', compact: true })}
+          </div>
         </div>
 
-        <div class="surface-well rounded-md p-2.5 space-y-1.5 overflow-x-auto no-scrollbar">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="inline-flex items-center gap-1.5 font-bold" style="color:var(--chart-4)">
-              ${heroImg(gStripB.hero, 24, 14)} ${esc(gStripB.pl)} (${esc(gStripB.hero)} · ${gStripB.lane})
-            </span>
-            <span class="font-mono text-[var(--muted-foreground)]">${gStripB.aw.lane.oppCnt} lane checks (${fmtGap(gStripB.aw.lane.oppMedGap)}) &middot; ${gStripB.aw.lane.delHit}/${gStripB.aw.lane.delTot} items</span>
+        <div class="surface-well rounded-md p-2.5 space-y-2 relative ${openStripB ? 'z-30' : 'z-10'}">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 font-extrabold text-sm" style="color:var(--chart-4)">
+                ${teamImg(prB.tm, 16)} ${esc(gStripB.pl)}
+              </span>
+              ${renderCmpMatchMenuHtml('cmpMatchStripB', prB, allGamesB, state.cmpB.gid, gStripB, 'var(--chart-4)', 'left', 'strip')}
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">${gStripB.aw.lane.oppCnt} clicks (${fmtGap(gStripB.aw.lane.oppMedGap)}) &middot; ${gStripB.aw.lane.delHit}/${gStripB.aw.lane.delTot} items</span>
           </div>
-          ${renderEventStripSVG(gStripB, { accent: 'var(--chart-4)', compact: true })}
+          <div class="overflow-x-auto no-scrollbar">
+            ${renderEventStripSVG(gStripB, { accent: 'var(--chart-4)', compact: true })}
+          </div>
         </div>
       </div>`;
+    bindCmpMatchDrop($('cmpDualTimelineCard'), 'cmpMatchStripA', 'A');
+    bindCmpMatchDrop($('cmpDualTimelineCard'), 'cmpMatchStripB', 'B');
     bindTimelineTooltips($('cmpDualTimelineCard'));
 
     // 4b. Side-by-Side Human Action Breakdown Diff
