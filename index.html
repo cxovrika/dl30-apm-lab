@@ -175,8 +175,8 @@
       <div class="flex items-center gap-1.5 shrink-0">
         <span class="text-xs text-[var(--muted-foreground)] font-medium whitespace-nowrap">Game Phase:</span>
         <div id="windowToggle" class="inline-flex rounded-md surface-panel p-0.5 text-xs" role="group" aria-label="Game phase">
-          <button type="button" data-win="full" data-help-tip="0:00–End" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-off">Full</button>
-          <button type="button" data-win="lane" data-help-tip="0–7 min" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-on">Laning</button>
+          <button type="button" data-win="full" data-help-tip="0:00–End" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-on">Full</button>
+          <button type="button" data-win="lane" data-help-tip="0–7 min" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-off">Laning</button>
           <button type="button" data-win="early" data-help-tip="7–15 min" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-off">Early</button>
           <button type="button" data-win="mid" data-help-tip="15–30 min" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-off">Mid</button>
           <button type="button" data-win="late" data-help-tip="30+ min" class="px-2 py-1 rounded transition-colors whitespace-nowrap seg-off">Late</button>
@@ -374,7 +374,7 @@
 
   const state = {
     tab: 'habits',         // 'habits' | 'compare' | 'cohort'
-    win: 'lane',           // 'lane' (0-7m) | 'full'
+    win: 'full',           // 'full' | 'lane' (0-7m) | 'early' | 'mid' | 'late'
     // Player Habits tab
     habPos: 0,
     habTeam: 'ALL',
@@ -3349,7 +3349,7 @@
   }
 
   // ==================== URL DEEP-LINK STATE SYNC ====================
-  let DEFAULTS = { tab: 'habits', win: 'lane', hideMove: false, habPl: null, cmpAPl: null, cmpAGid: null, cmpBPl: null, cmpBGid: null };
+  let DEFAULTS = { tab: 'habits', win: 'full', hideMove: false, habPl: null, cmpAPl: null, cmpAGid: null, cmpBPl: null, cmpBGid: null };
 
   function syncUrlState() {
     if (!DATA || !window.history || !window.history.replaceState) return;
@@ -3496,7 +3496,7 @@
       }
 
       DEFAULTS = {
-        tab: 'habits', win: 'lane', hideMove: false,
+        tab: 'habits', win: 'full', hideMove: false,
         habPl: state.habPl, cmpAPl: state.cmpA.pl, cmpAGid: state.cmpA.gid, cmpBPl: state.cmpB.pl, cmpBGid: state.cmpB.gid
       };
       applyUrlState();
