@@ -199,7 +199,7 @@
   <!-- Loading Banner -->
   <div id="loadingBanner" class="surface-panel rounded-lg p-8 text-center space-y-2">
     <div class="text-sm font-bold text-[var(--foreground)]">Loading DL30 Behavioral Habits &amp; APM Lab…</div>
-    <div class="text-xs font-mono text-[var(--muted-foreground)]">203 Matches &middot; 122 Pros + Custom &middot; Visibility-Gated</div>
+    <div class="text-xs font-mono text-[var(--muted-foreground)]">DreamLeague S30 &middot; 203 Pro Matches &middot; 122 Players</div>
   </div>
 
   <!-- ==================== TAB 1: PLAYER PROFILE ==================== -->
@@ -285,6 +285,8 @@
           <div id="cohCamPills" class="inline-flex rounded-md surface-well p-0.5"></div>
           <button id="cohMinGamesBtn" type="button" aria-pressed="false" data-help-tip="Filter to players with at least 2 parsed replays for a more stable average."
             class="chip-off px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap">2+ Games</button>
+          <button id="cohNonProBtn" type="button" aria-pressed="false" data-help-tip="<strong>Include Non-Pro Benchmark</strong><br/>Also show the 2 tracked Immortal pub accounts in the scatter plot and leaderboard."
+            class="chip-off px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap opacity-80">+ Non-Pro</button>
         </div>
         <input id="cohSearchInput" type="text" placeholder="Search player or hero…" aria-label="Search leaderboard"
           class="input-field rounded-md px-2.5 py-1.5 sm:py-1 text-xs w-full sm:w-48" />
@@ -385,10 +387,12 @@
     // Head-to-Head tab
     cmpA: { pl: '', gid: null },
     cmpB: { pl: '', gid: null },
+    cmpDropPool: { cmpPickA: 'pro', cmpPickB: 'pro' },
     // Cohort tab
     cohPos: 0,
     cohCam: 'all',         // 'all' | 'Grip' | 'Edge-Pan' | 'Hybrid'
     cohMin2: false,
+    cohIncludeNonPro: false,
     cohSearch: '',
     cohSort: 'apm',
     cohDir: 'desc',
@@ -400,6 +404,7 @@
   // ==================== HELPERS ====================
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const displayTeam = (tm) => (tm === 'You (Immortal)' || tm === 'Peer (Immortal)') ? 'Immortal Pub' : tm;
   const fmtSec = (s) => {
     if (s == null || !isFinite(s)) return '—';
     const r = Math.round(s);
@@ -427,17 +432,12 @@
   function teamImg(tm, sz = 18) {
     const isLight = document.documentElement.classList.contains('light');
     const src = (isLight && ICONS.teamsLight && ICONS.teamsLight[tm]) || ICONS.teams[tm];
-    if (tm === 'You (Immortal)') {
+    if (tm === 'You (Immortal)' || tm === 'Peer (Immortal)') {
+      const ring = tm === 'You (Immortal)' ? 'var(--success)' : 'var(--warning)';
       if (src) {
-        return `<img src="${src}" alt="You" title="You (Immortal)" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;border:1.5px solid var(--success)" class="object-cover shrink-0 rounded-full" />`;
+        return `<img src="${src}" alt="Immortal Pub" title="Immortal Pub" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;border:1.5px solid ${ring}" class="object-cover shrink-0 rounded-full" />`;
       }
-      return `<span title="You (Immortal)" class="inline-flex items-center justify-center rounded-sm pill-good font-mono font-bold shrink-0" style="min-width:${Math.max(sz, 26)}px;height:${Math.max(sz, 18)}px;font-size:10px;padding:0 4px">YOU</span>`;
-    }
-    if (tm === 'Peer (Immortal)') {
-      if (src) {
-        return `<img src="${src}" alt="Peer" title="Peer (Immortal)" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;border:1.5px solid var(--warning)" class="object-cover shrink-0 rounded-full" />`;
-      }
-      return `<span title="Peer (Immortal)" class="inline-flex items-center justify-center rounded-sm pill-warn font-mono font-bold shrink-0" style="min-width:${Math.max(sz, 28)}px;height:${Math.max(sz, 18)}px;font-size:10px;padding:0 4px">PEER</span>`;
+      return `<span title="Immortal Pub" class="inline-flex items-center justify-center rounded-sm pill-neutral font-mono font-bold shrink-0" style="min-width:${Math.max(sz, 26)}px;height:${Math.max(sz, 18)}px;font-size:10px;padding:0 4px">PUB</span>`;
     }
     if (src) return `<img src="${src}" alt="${esc(tm)}" title="${esc(tm)}" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px" class="object-contain shrink-0 rounded-sm" />`;
     return `<span title="${esc(tm)}" class="inline-flex items-center justify-center rounded-sm surface-well text-xs font-bold shrink-0" style="width:${sz}px;height:${sz}px">${esc((tm || '?').slice(0, 2).toUpperCase())}</span>`;
@@ -1839,26 +1839,40 @@
   });
 
   function renderTeamDropdown(mountId, currentTeam, onSelect) {
-    const teams = [...new Set(DATA.profiles.map(p => p.tm))].sort();
+    const proProfiles = DATA.profiles.filter(p => !p.isUser);
+    const nonProProfiles = DATA.profiles.filter(p => p.isUser);
+    const proTeams = [...new Set(proProfiles.map(p => p.tm))].sort();
     const open = state.openDrop === mountId;
+    const isNonPro = currentTeam === '__NONPRO__';
+    const btnLbl = currentTeam === 'ALL'
+      ? `All Pro Teams (${proTeams.length})`
+      : (isNonPro ? `Non-Pro (${nonProProfiles.length})` : esc(currentTeam));
     $(mountId).innerHTML = `
       <div data-drop-root="${mountId}" class="relative">
         <button type="button" data-toggle-drop="${mountId}"
           class="input-field rounded-md px-2.5 py-1.5 sm:py-1 text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-          ${currentTeam !== 'ALL' ? teamImg(currentTeam, 15) : ''}
-          <span>${currentTeam === 'ALL' ? `All Teams (${teams.length})` : esc(currentTeam)}</span>
+          ${(currentTeam !== 'ALL' && !isNonPro) ? teamImg(currentTeam, 15) : ''}
+          <span>${btnLbl}</span>
           ${IC.chev}
         </button>
         ${open ? `
-          <div class="drop-menu absolute right-0 mt-1 w-52 rounded-lg py-1 z-50 max-h-64 overflow-y-auto">
-            <button type="button" data-pick-team="ALL" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center gap-2 ${currentTeam === 'ALL' ? 'font-bold text-[var(--primary)]' : ''}">
-              <span>All Teams (${DATA.profiles.length} pros)</span>
+          <div class="drop-menu absolute top-full right-0 mt-1 w-56 rounded-lg py-1 z-50 max-h-72 overflow-y-auto">
+            <button type="button" data-pick-team="ALL" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${currentTeam === 'ALL' ? 'font-bold text-[var(--primary)]' : ''}">
+              <span>All Pro Teams</span>
+              <span class="font-mono text-[var(--muted-foreground)]">${proProfiles.length}</span>
             </button>
-            ${teams.map(t => `
+            ${proTeams.map(t => `
               <button type="button" data-pick-team="${esc(t)}" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center gap-2 ${currentTeam === t ? 'font-bold text-[var(--primary)]' : ''}">
                 ${teamImg(t, 16)}
                 <span class="truncate">${esc(t)}</span>
               </button>`).join('')}
+            ${nonProProfiles.length ? `
+              <div class="my-1 border-t ghost-divider"></div>
+              <div class="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Non-Pro Benchmark</div>
+              <button type="button" data-pick-team="__NONPRO__" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${isNonPro ? 'font-bold text-[var(--primary)]' : ''}">
+                <span>Immortal Pub Accounts</span>
+                <span class="font-mono text-[var(--muted-foreground)]">${nonProProfiles.length}</span>
+              </button>` : ''}
           </div>` : ''}
       </div>`;
     $(mountId).querySelector('[data-toggle-drop]').addEventListener('click', (e) => {
@@ -1888,29 +1902,39 @@
       b.addEventListener('click', () => { state.habPos = Number(b.dataset.hpos); renderHabitsTab(); });
     });
 
-    // Team dropdown
-    renderTeamDropdown('habTeamDrop', state.habTeam, (t) => { state.habTeam = t; renderHabitsTab(); });
+    // Team dropdown (DL30 Pro Teams by default; Non-Pro Benchmark tucked cleanly at bottom)
+    renderTeamDropdown('habTeamDrop', state.habTeam, (t) => {
+      state.habTeam = t;
+      if (t === '__NONPRO__') state.habPos = 0;
+      renderHabitsTab();
+    });
 
-    // Filter players
+    // Filter players (strictly pro-only unless Non-Pro group is explicitly selected)
+    const isNonProView = state.habTeam === '__NONPRO__';
     const q = state.habSearch.trim().toLowerCase();
     const filtered = DATA.profiles.filter(pr => {
+      if (isNonProView) {
+        if (!pr.isUser) return false;
+      } else {
+        if (pr.isUser) return false;
+        if (state.habTeam !== 'ALL' && pr.tm !== state.habTeam) return false;
+      }
       if (state.habPos > 0 && pr.pos !== state.habPos) return false;
-      if (state.habTeam !== 'ALL' && pr.tm !== state.habTeam) return false;
       if (q) {
         const heroes = pr.gids.map(id => DATA.games[id].hero.toLowerCase()).join(' ');
-        if (!pr.pl.toLowerCase().includes(q) && !pr.tm.toLowerCase().includes(q) && !heroes.includes(q)) return false;
+        if (!pr.pl.toLowerCase().includes(q) && !displayTeam(pr.tm).toLowerCase().includes(q) && !heroes.includes(q)) return false;
       }
       return true;
     });
 
-    $('habRosterNote').textContent = `(${filtered.length} players)`;
+    $('habRosterNote').textContent = isNonProView ? `(${filtered.length} non-pro)` : `(${filtered.length} pros)`;
 
     if (!filtered.some(p => p.pl === state.habPl) && filtered.length) {
       state.habPl = filtered[0].pl;
       state.habGid = null;
       state.habStripGid = filtered[0].gids[0];
     }
-    const prof = DATA.profiles.find(p => p.pl === state.habPl) || DATA.profiles[0];
+    const prof = DATA.profiles.find(p => p.pl === state.habPl) || DATA.profiles.find(p => !p.isUser) || DATA.profiles[0];
     const pGames = prof.gids.map(id => DATA.games[id]);
     if (state.habGid != null && !prof.gids.includes(state.habGid)) state.habGid = null;
     if (!prof.gids.includes(state.habStripGid)) state.habStripGid = prof.gids[0];
@@ -2131,10 +2155,13 @@
         if (opp) { peerPl = opp.pl; peerGid = opp.id; }
       }
       if (!peerPl) {
-        const peer = DATA.profiles.find(p => p.pos === prof.pos && p.pl !== prof.pl) || DATA.profiles.find(p => p.pl !== prof.pl);
+        const peer = DATA.profiles.find(p => !p.isUser && p.pos === prof.pos && p.pl !== prof.pl)
+          || DATA.profiles.find(p => !p.isUser && p.pl !== prof.pl);
         peerPl = peer.pl; peerGid = null;
       }
       state.cmpB = { pl: peerPl, gid: peerGid };
+      state.cmpDropPool.cmpPickA = prof.isUser ? 'nonpro' : 'pro';
+      state.cmpDropPool.cmpPickB = 'pro';
       state.tab = 'compare';
       renderAll();
     });
@@ -2239,10 +2266,14 @@
   // ==================== TAB 2: HEAD-TO-HEAD COMPARE ====================
   function renderComparePicker(mountId, slot, sideLabel, accentVar) {
     const sel = slot === 'A' ? state.cmpA : state.cmpB;
-    const pr = DATA.profiles.find(p => p.pl === sel.pl) || DATA.profiles[0];
+    const pr = DATA.profiles.find(p => p.pl === sel.pl) || DATA.profiles.find(p => !p.isUser) || DATA.profiles[0];
     const games = pr.gids.map(id => DATA.games[id]);
     const activeG = sel.gid != null ? DATA.games[sel.gid] : null;
     const open = state.openDrop === mountId;
+    const pool = (state.cmpDropPool && state.cmpDropPool[mountId]) || 'pro';
+    const proList = DATA.profiles.filter(p => !p.isUser);
+    const nonProList = DATA.profiles.filter(p => p.isUser);
+    const listProfiles = pool === 'nonpro' ? nonProList : proList;
 
     $(mountId).innerHTML = `
       <div data-drop-root="${mountId}" class="surface-well rounded-lg p-2.5 space-y-2 border-l-4 flex-1 flex flex-col justify-center" style="border-left-color:${accentVar}">
@@ -2256,7 +2287,7 @@
                 ${IC.chev}
               </div>
               <div class="text-xs font-mono text-[var(--muted-foreground)] truncate">
-                ${activeG ? `${esc(activeG.hero)} (${activeG.lane}) vs ${esc(activeG.opp)}` : `${esc(pr.tm)} · All ${games.length}g Avg`}
+                ${activeG ? `${esc(activeG.hero)} (${activeG.lane}) vs ${esc(activeG.opp)}` : `${esc(displayTeam(pr.tm))} · All ${games.length}g Avg`}
               </div>
             </div>
           </button>
@@ -2273,13 +2304,17 @@
           </div>` : ''}
 
         ${open ? `
-          <div class="drop-menu absolute left-0 right-0 mt-1 rounded-lg py-1 z-50 max-h-80 overflow-y-auto">
-            <div class="px-2 py-1.5 sticky top-0 bg-[var(--card)] border-b ghost-divider">
-              <input type="text" data-cmp-search placeholder="Filter 115+ players…" class="input-field w-full rounded px-2 py-1 text-xs" />
+          <div class="drop-menu absolute top-full left-0 right-0 mt-1 rounded-lg pb-1 z-50 max-h-80 overflow-y-auto">
+            <div class="px-2 py-1.5 sticky top-0 bg-[var(--card)] border-b ghost-divider space-y-1.5">
+              <div class="flex items-center gap-1 text-[11px]">
+                <button type="button" data-cmp-pool="pro" class="flex-1 py-1 px-2 rounded font-semibold transition-colors ${pool === 'pro' ? 'seg-on' : 'seg-off'}">DL30 Pros (${proList.length})</button>
+                ${nonProList.length ? `<button type="button" data-cmp-pool="nonpro" class="py-1 px-2 rounded font-semibold transition-colors ${pool === 'nonpro' ? 'seg-on' : 'seg-off'}">Non-Pro (${nonProList.length})</button>` : ''}
+              </div>
+              <input type="text" data-cmp-search placeholder="${pool === 'nonpro' ? 'Filter non-pro…' : `Filter ${proList.length} DL30 pros…`}" class="input-field w-full rounded px-2 py-1 text-xs" />
             </div>
             <div data-cmp-list>
-            ${DATA.profiles.map(p => `
-              <button type="button" data-cmp-pl="${esc(p.pl)}" data-cmp-q="${esc((p.pl + ' ' + p.tm).toLowerCase())}" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${p.pl === pr.pl ? 'font-bold text-[var(--primary)]' : ''}">
+            ${listProfiles.map(p => `
+              <button type="button" data-cmp-pl="${esc(p.pl)}" data-cmp-q="${esc((p.pl + ' ' + displayTeam(p.tm)).toLowerCase())}" class="drop-item w-full px-3 py-1.5 text-left text-xs flex items-center justify-between gap-2 ${p.pl === pr.pl ? 'font-bold text-[var(--primary)]' : ''}">
                 <span class="flex items-center gap-2 min-w-0">
                   ${teamImg(p.tm, 16)}
                   <span class="truncate">${esc(p.pl)}</span>
@@ -2293,8 +2328,17 @@
 
     $(mountId).querySelector('[data-toggle-drop]').addEventListener('click', (e) => {
       e.stopPropagation();
-      state.openDrop = state.openDrop === mountId ? null : mountId;
+      const willOpen = state.openDrop !== mountId;
+      state.openDrop = willOpen ? mountId : null;
+      if (willOpen) state.cmpDropPool[mountId] = pr.isUser ? 'nonpro' : 'pro';
       renderCompareTab();
+    });
+    $(mountId).querySelectorAll('[data-cmp-pool]').forEach(b => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.cmpDropPool[mountId] = b.dataset.cmpPool;
+        renderCompareTab();
+      });
     });
     const cmpSearch = $(mountId).querySelector('[data-cmp-search]');
     if (cmpSearch) {
@@ -2805,7 +2849,7 @@
     });
 
     const proRows = allProfRows.filter(r => !r.pr.isUser);
-    $('hudContextPill').textContent = `${proRows.length} pros${DATA.meta.userPlayers ? ` + ${DATA.meta.userPlayers} custom` : ''}`;
+    $('hudContextPill').textContent = `DreamLeague S30 · ${proRows.length} pros${state.cohIncludeNonPro && DATA.meta.userPlayers ? ` (+${DATA.meta.userPlayers} non-pro)` : ''}`;
 
     const chkOf = (agg) => isLane ? agg.aw.lane.oppPm : agg.aw[phase]?.allPm;
     const reactOf = (agg) => isLane ? agg.aw.lane.delPct : agg.aw[phase]?.majPct;
@@ -3041,8 +3085,9 @@
         </div>
       </div>`;
 
-    // 2b. Camera Grip % vs Mouse Travel Interactive Scatter Plot (all 122 pros + You & MilQ)
-    const scPts = allProfRows.map(({ pr, agg }) => ({
+    // 2b. Camera Grip % vs Mouse Travel Interactive Scatter Plot (DL30 pros by default; opt-in non-pro)
+    const scSource = state.cohIncludeNonPro ? allProfRows : proRows;
+    const scPts = scSource.map(({ pr, agg }) => ({
       pl: pr.pl, tm: pr.tm, pos: pr.pos, n: agg.n, isUser: !!pr.isUser, userTag: pr.userTag,
       x: agg.style.gripPct,
       y: mouseOf(agg),
@@ -3064,12 +3109,14 @@
     const minY = 12;
     const sx = (v) => pL + (Math.max(0, Math.min(100, v)) / 100) * plotW;
     const sy = (v) => pT + plotH - ((Math.max(minY, Math.min(maxY, v)) - minY) / (maxY - minY)) * plotH;
-    const ptCol = (p) => p.userTag === 'YOU' ? 'var(--success)' : (p.userTag === 'PEER' ? 'var(--warning)' : (p.cam === 'Grip' ? 'var(--primary)' : (p.cam === 'Edge-Pan' ? 'var(--warning)' : 'var(--chart-4)')));
+    const ptCol = (p) => p.isUser ? 'var(--success)' : (p.cam === 'Grip' ? 'var(--primary)' : (p.cam === 'Edge-Pan' ? 'var(--warning)' : 'var(--chart-4)'));
 
     const yTicks = [];
     for (let v = 20; v <= maxY; v += 10) yTicks.push(v);
 
-    const landmarks = new Set(['Untiltable Mountain', 'MilQ', 'Topson', 'skiter', 'rue', 'Speeed']);
+    const landmarks = new Set(state.cohIncludeNonPro
+      ? ['Untiltable Mountain', 'MilQ', 'Topson', 'skiter', 'rue', 'Speeed']
+      : ['Topson', 'skiter', 'rue', 'Speeed', 'm1CKe']);
     const yAt0 = intercept, yAt100 = intercept + slope * 100;
 
     let scSvg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none">`;
@@ -3111,8 +3158,7 @@
         const alignRight = p.x > 80;
         const dx = alignRight ? -12 : 10;
         const dy = p.pl === 'skiter' ? -9 : (p.pl === 'Speeed' ? 3 : 4);
-        const shortL = p.pl === 'Untiltable Mountain' ? 'You' : p.pl;
-        scSvg += `<text x="${(cx + dx).toFixed(1)}" y="${(cy + dy).toFixed(1)}" text-anchor="${alignRight ? 'end' : 'start'}" fill="${p.isUser ? col : 'var(--foreground)'}" font-size="11" font-weight="${p.isUser ? '800' : '600'}" opacity="0.94">${esc(shortL)}</text>`;
+        scSvg += `<text x="${(cx + dx).toFixed(1)}" y="${(cy + dy).toFixed(1)}" text-anchor="${alignRight ? 'end' : 'start'}" fill="${p.isUser ? col : 'var(--foreground)'}" font-size="11" font-weight="${p.isUser ? '800' : '600'}" opacity="0.94">${esc(p.pl)}</text>`;
       }
     }
     scSvg += `</svg>`;
@@ -3133,7 +3179,7 @@
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--warning)"></span>Edge-Pan</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--chart-4)"></span>Hybrid</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block" style="background:var(--primary)"></span>Grip</span>
-          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block ring-2 ring-[var(--success)]" style="background:var(--success)"></span>You</span>
+          ${state.cohIncludeNonPro ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full inline-block ring-2 ring-[var(--success)]" style="background:var(--success)"></span>Immortal Pub</span>` : ''}
         </div>
       </div>
       <div class="surface-well rounded-md p-2 sm:p-3 overflow-x-auto no-scrollbar">${scSvg}</div>`;
@@ -3142,6 +3188,8 @@
       dot.addEventListener('click', () => {
         const pr = DATA.profiles.find(p => p.pl === dot.dataset.scatterPl);
         if (!pr) return;
+        state.habTeam = pr.isUser ? '__NONPRO__' : 'ALL';
+        state.habPos = 0;
         state.habPl = pr.pl;
         state.habGid = null;
         state.habStripGid = pr.gids[0];
@@ -3170,15 +3218,20 @@
 
     $('cohMinGamesBtn').className = `${state.cohMin2 ? 'chip-on' : 'chip-off'} px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap`;
     $('cohMinGamesBtn').setAttribute('aria-pressed', String(state.cohMin2));
+    if ($('cohNonProBtn')) {
+      $('cohNonProBtn').className = `${state.cohIncludeNonPro ? 'chip-on' : 'chip-off opacity-80'} px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap`;
+      $('cohNonProBtn').setAttribute('aria-pressed', String(state.cohIncludeNonPro));
+    }
 
     const q = state.cohSearch.trim().toLowerCase();
-    let rows = allProfRows.filter(({ pr, agg }) => {
+    const baseRows = state.cohIncludeNonPro ? allProfRows : proRows;
+    let rows = baseRows.filter(({ pr, agg }) => {
       if (state.cohPos > 0 && pr.pos !== state.cohPos) return false;
       if (state.cohCam !== 'all' && agg.style.cam !== state.cohCam) return false;
       if (state.cohMin2 && pr.gids.length < 2) return false;
       if (q) {
         const hs = agg.heroes.join(' ').toLowerCase();
-        if (!pr.pl.toLowerCase().includes(q) && !pr.tm.toLowerCase().includes(q) && !hs.includes(q)) return false;
+        if (!pr.pl.toLowerCase().includes(q) && !displayTeam(pr.tm).toLowerCase().includes(q) && !hs.includes(q)) return false;
       }
       return true;
     });
@@ -3201,7 +3254,7 @@
       return state.cohDir === 'asc' ? va - vb : vb - va;
     });
 
-    $('cohCountNote').textContent = `Showing ${rows.length} of ${DATA.profiles.length} players · ${pm.lbl} (${pm.range})`;
+    $('cohCountNote').textContent = `Showing ${rows.length} of ${baseRows.length} ${state.cohIncludeNonPro ? 'players' : 'DL30 pros'} · ${pm.lbl} (${pm.range})`;
 
     const arrow = (k) => state.cohSort === k ? (state.cohDir === 'desc' ? ' ↓' : ' ↑') : '';
     const cols = [
@@ -3306,6 +3359,8 @@
       tr.addEventListener('click', () => {
         const pr = DATA.profiles.find(p => p.pl === tr.dataset.openPl);
         if (!pr) return;
+        state.habTeam = pr.isUser ? '__NONPRO__' : 'ALL';
+        state.habPos = 0;
         state.habPl = pr.pl;
         state.habGid = null;
         state.habStripGid = pr.gids[0];
@@ -3373,6 +3428,7 @@
       if (state.cohPos > 0) sp.set('pos', String(state.cohPos));
       if (state.cohCam !== 'all') sp.set('cam', state.cohCam);
       if (state.cohMin2) sp.set('min2', '1');
+      if (state.cohIncludeNonPro) sp.set('nonpro', '1');
       if (state.cohSort !== 'apm') sp.set('sort', state.cohSort);
       if (state.cohDir !== 'desc') sp.set('dir', state.cohDir);
       if (state.cohSearch.trim()) sp.set('q', state.cohSearch.trim());
@@ -3396,12 +3452,18 @@
     const pl = sp.get('pl');
     if (pl) {
       const pr = DATA.profiles.find(p => p.pl.toLowerCase() === pl.toLowerCase());
-      if (pr) { state.habPl = pr.pl; state.habStripGid = pr.gids[0]; }
+      if (pr) {
+        state.habPl = pr.pl;
+        state.habStripGid = pr.gids[0];
+        if (pr.isUser) state.habTeam = '__NONPRO__';
+      }
     }
     const gid = sp.get('gid');
     if (gid != null && gid !== '' && DATA.games[Number(gid)]) {
       const g = DATA.games[Number(gid)];
       state.habPl = g.pl; state.habGid = g.id; state.habStripGid = g.id;
+      const gPr = DATA.profiles.find(p => p.pl === g.pl);
+      if (gPr && gPr.isUser) state.habTeam = '__NONPRO__';
     }
 
     const a = sp.get('a');
@@ -3411,6 +3473,7 @@
         const ag = sp.get('agid');
         const agNum = ag != null && ag !== '' && DATA.games[Number(ag)] && DATA.games[Number(ag)].pl === prA.pl ? Number(ag) : null;
         state.cmpA = { pl: prA.pl, gid: agNum };
+        state.cmpDropPool.cmpPickA = prA.isUser ? 'nonpro' : 'pro';
       }
     }
     const b = sp.get('b');
@@ -3420,6 +3483,7 @@
         const bg = sp.get('bgid');
         const bgNum = bg != null && bg !== '' && DATA.games[Number(bg)] && DATA.games[Number(bg)].pl === prB.pl ? Number(bg) : null;
         state.cmpB = { pl: prB.pl, gid: bgNum };
+        state.cmpDropPool.cmpPickB = prB.isUser ? 'nonpro' : 'pro';
       }
     }
 
@@ -3428,6 +3492,7 @@
     const cam = sp.get('cam');
     if (cam && ['Grip', 'Edge-Pan', 'Hybrid'].includes(cam)) state.cohCam = cam;
     if (sp.get('min2') === '1') state.cohMin2 = true;
+    if (sp.get('nonpro') === '1') state.cohIncludeNonPro = true;
     const sort = sp.get('sort');
     if (sort) state.cohSort = sort;
     const dir = sp.get('dir');
@@ -3470,8 +3535,14 @@
   $('habSearchInput').addEventListener('input', (e) => { state.habSearch = e.target.value; renderHabitsTab(); });
   $('cohSearchInput').addEventListener('input', (e) => { state.cohSearch = e.target.value; renderCohortTab(); });
   $('cohMinGamesBtn').addEventListener('click', () => { state.cohMin2 = !state.cohMin2; renderCohortTab(); });
+  if ($('cohNonProBtn')) {
+    $('cohNonProBtn').addEventListener('click', () => { state.cohIncludeNonPro = !state.cohIncludeNonPro; renderCohortTab(); });
+  }
   $('cmpSwapBtn').addEventListener('click', () => {
     const tmp = state.cmpA; state.cmpA = state.cmpB; state.cmpB = tmp;
+    const tp = state.cmpDropPool.cmpPickA;
+    state.cmpDropPool.cmpPickA = state.cmpDropPool.cmpPickB;
+    state.cmpDropPool.cmpPickB = tp;
     renderCompareTab();
   });
 
@@ -3480,20 +3551,17 @@
       [DATA, ICONS] = await Promise.all([fetchGzJson(DATA_URL), fetchGzJson(ICONS_URL)]);
       buildRoleBenchmarks();
 
-      // Default selections: Untiltable Mountain (YOU) if present, else CHIRA_JUNIOR
-      const defProf = DATA.profiles.find(p => p.userTag === 'YOU') || DATA.profiles.find(p => p.pl === 'CHIRA_JUNIOR') || DATA.profiles[0];
+      // Default selections: Pro-focused DL30 showcase (m1CKe on Profile, m1CKe vs Yatoro on Head-to-Head)
+      const pros = DATA.profiles.filter(p => !p.isUser);
+      const defProf = pros.find(p => p.pl === 'm1CKe') || pros[0] || DATA.profiles[0];
       state.habPl = defProf.pl;
       state.habGid = null;
       state.habStripGid = defProf.gids[0];
 
-      const defDuel = (DATA.laneDuels || []).find(d => d.isUserPreset) || (DATA.laneDuels || []).find(d => d.lane === 'Mid') || (DATA.laneDuels || [])[0];
-      if (defDuel) {
-        state.cmpA = { pl: DATA.games[defDuel.gidA].pl, gid: defDuel.gidA };
-        state.cmpB = { pl: DATA.games[defDuel.gidB].pl, gid: defDuel.gidB };
-      } else {
-        state.cmpA = { pl: DATA.profiles[0].pl, gid: null };
-        state.cmpB = { pl: DATA.profiles[1].pl, gid: null };
-      }
+      const defA = pros.find(p => p.pl === 'm1CKe') || pros[0];
+      const defB = pros.find(p => p.pl === 'Yatoro') || pros.find(p => p.pos === defA.pos && p.pl !== defA.pl) || pros[1];
+      state.cmpA = { pl: defA.pl, gid: null };
+      state.cmpB = { pl: defB.pl, gid: null };
 
       DEFAULTS = {
         tab: 'habits', win: 'full', hideMove: false,
