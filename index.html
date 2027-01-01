@@ -2373,18 +2373,16 @@
     const wins = games.filter(g => g.w).length;
     const losses = games.length - wins;
     const isRight = slot === 'B';
-    const gradDir = isRight ? '225deg' : '135deg';
 
     $(mountId).innerHTML = `
-      <div class="rounded-xl p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 relative transition-all"
-        style="background:linear-gradient(${gradDir}, color-mix(in srgb, ${accentVar} 14%, var(--content)), var(--content) 68%);border:1px solid color-mix(in srgb, ${accentVar} 34%, var(--border));${isRight ? `border-right:4px solid ${accentVar}` : `border-left:4px solid ${accentVar}`};box-shadow:inset 0 1px 0 color-mix(in srgb, ${accentVar} 18%, transparent)">
+      <div class="rounded-lg p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5 relative transition-all surface-well"
+        style="${isRight ? `border-right:3px solid ${accentVar}` : `border-left:3px solid ${accentVar}`}">
         <div class="flex items-center justify-between gap-2.5 min-w-0">
-          <!-- Big Bold Shiny Player Identity Trigger -->
+          <!-- Player Identity Trigger -->
           <div data-drop-root="${mountId}" class="relative min-w-0 flex-1">
             <button type="button" data-toggle-drop="${mountId}" class="flex items-center gap-3 min-w-0 w-full text-left group">
-              <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 relative"
-                style="background:color-mix(in srgb, ${accentVar} 15%, var(--card));border:1.5px solid color-mix(in srgb, ${accentVar} 42%, var(--border));box-shadow:0 0 18px color-mix(in srgb, ${accentVar} 20%, transparent)">
-                ${activeG ? heroImg(activeG.hero, 42, 24) : teamImg(pr.tm, 32)}
+              <div class="w-11 h-11 rounded-lg flex items-center justify-center shrink-0 relative bg-[var(--card)] border border-[var(--border)]">
+                ${activeG ? heroImg(activeG.hero, 40, 23) : teamImg(pr.tm, 30)}
               </div>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2 min-w-0">
@@ -2608,14 +2606,33 @@
         aPct: awA.preKillPct, aSub: `${awA.preKillHit}/${awA.preKillTot}`,
         bPct: awB.preKillPct, bSub: `${awB.preKillHit}/${awB.preKillTot}`,
         tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${pm.lbl})</strong><br/>Share of kills &amp; assists in ${pm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status.`
-      },
-      {
-        lbl: 'Camera Grip', sub: 'Grip %', ic: IC.grip, icCol: 'var(--warning)',
-        aPct: aggA.style.gripPct, aSub: aggA.style.cam,
-        bPct: aggB.style.gripPct, bSub: aggB.style.cam,
-        tip: '<strong>Camera Panning Style</strong><br/>Share of camera drags using Camera Grip vs Edge-Panning for each player.'
       }
     ];
+
+    const camStyleTip = '<strong>Camera Panning Style (Preference, not a score)</strong><br/>Grip vs Edge-Pan split. Top pros win with all three styles (DL30: 54% Grip, 27% Edge-Pan, 19% Hybrid). Camera Grip trims micro-adjustment cursor travel (~25–30%), Edge-Pan excels at long continuous sweeps, and Hybrid (30–70% Grip) mixes both.';
+    const renderCamSplitBar = (aggX, col) => {
+      const gPct = aggX.style.gripPct != null ? Math.max(0, Math.min(100, Math.round(aggX.style.gripPct))) : null;
+      const ePct = gPct != null ? 100 - gPct : null;
+      return `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between gap-1.5 text-[11px] leading-tight">
+            <span class="font-bold truncate" style="color:${col}">${esc(shortName(aggX.pl))}</span>
+            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded pill-neutral shrink-0">${esc(aggX.style.cam)}</span>
+          </div>
+          <div class="relative h-2 rounded-full overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
+            ${gPct != null ? `
+              <div class="h-full" style="width:${gPct}%;background:var(--warning)"></div>
+              <div class="h-full flex-1" style="background:color-mix(in srgb, var(--muted-foreground) 38%, var(--card))"></div>
+            ` : ''}
+            <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--foreground)]/25" style="left:30%"></span>
+            <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--foreground)]/25" style="left:70%"></span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">
+            <span>${gPct != null ? `${gPct}% Grip` : '—'}</span>
+            <span>${ePct != null ? `${ePct}% Edge` : '—'}</span>
+          </div>
+        </div>`;
+    };
 
     const shortName = (s) => s.length > 13 ? s.slice(0, 12) + '…' : s;
 
@@ -2627,7 +2644,7 @@
         <span class="text-xs font-mono text-[var(--muted-foreground)]">${sameMatch ? 'Same Match · Direct Comparison' : 'Cross-Match Comparison'} &middot; ${pm.lbl} (${pm.range})</span>
       </div>
 
-      <!-- 4 Icon-Enriched Side-by-Side Twin Donut Gauges -->
+      <!-- 3 Awareness Twin Donut Gauges + 1 Neutral Camera Style Split Card -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         ${cmpRings.map(rg => {
           const diffPts = (rg.aPct != null && rg.bPct != null) ? Math.round(rg.aPct - rg.bPct) : null;
@@ -2661,6 +2678,32 @@
             </div>
           </div>`;
         }).join('')}
+
+        <div class="surface-well rounded-md px-2.5 py-2.5 flex flex-col justify-between gap-2 cursor-help min-w-0" data-help-tip="${esc(camStyleTip)}">
+          <div class="flex items-start justify-between gap-1.5 min-w-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                style="color:var(--warning);background:color-mix(in srgb, var(--warning) 15%, transparent)">${IC.grip}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
+                  <span class="truncate">Camera Style</span>
+                  ${infoBadge(camStyleTip)}
+                </div>
+                <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight truncate mt-0.5">Grip vs Edge-Pan</div>
+              </div>
+            </div>
+            <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 leading-none pill-neutral">Style</span>
+          </div>
+          <div class="space-y-2.5 my-auto">
+            ${renderCamSplitBar(aggA, 'var(--chart-1)')}
+            ${renderCamSplitBar(aggB, 'var(--chart-4)')}
+          </div>
+          <div class="flex items-center justify-between text-[10px] font-mono text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/60">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:var(--warning)"></span>Grip</span>
+            <span>30–70% Hybrid</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:color-mix(in srgb, var(--muted-foreground) 45%, var(--card))"></span>Edge</span>
+          </div>
+        </div>
       </div>
 
       <!-- Visual Stat-Diff Callout Chips (zero walls of prose) -->
@@ -2942,7 +2985,7 @@
     const renderSetupStrip = (aggX, col) => {
       const cm = CAM_META[aggX.style.cam] || CAM_META.Hybrid;
       return `
-        <div class="rounded-md p-2.5 space-y-1.5" style="background:color-mix(in srgb, ${col} 6%, var(--card));border:1px solid color-mix(in srgb, ${col} 22%, var(--border))">
+        <div class="rounded-md p-2.5 space-y-1.5 bg-[var(--card)] border border-[var(--border)]">
           <div class="flex items-center gap-1.5 text-xs font-bold" style="color:${col}">
             ${teamImg(aggX.tm, 15)}
             <span class="truncate">${esc(aggX.pl)}</span>
@@ -2975,11 +3018,11 @@
 
       <div class="space-y-3">
         ${cmpGroups.map(g => `
-          <div class="surface-well rounded-lg overflow-hidden border" style="border-color:color-mix(in srgb, ${g.col} 28%, var(--border))">
-            <div class="px-3 py-2 flex items-center justify-between gap-2 border-b" style="background:color-mix(in srgb, ${g.col} 12%, transparent);border-bottom-color:color-mix(in srgb, ${g.col} 24%, var(--border))">
+          <div class="surface-well rounded-lg overflow-hidden border border-[var(--border)]">
+            <div class="px-3 py-2 flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--card)]/70">
               <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0" style="background:color-mix(in srgb, ${g.col} 18%, var(--card));color:${g.col}">${g.ic}</span>
-                <span class="text-xs font-bold uppercase tracking-wider" style="color:${g.col}">${g.title}</span>
+                <span class="w-5 h-5 rounded flex items-center justify-center shrink-0" style="color:${g.col}">${g.ic}</span>
+                <span class="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">${g.title}</span>
               </div>
               <div class="hidden sm:flex items-center gap-3 text-xs font-mono text-[var(--muted-foreground)]">
                 <span style="color:var(--chart-1)">${esc(aggA.pl)}</span>
