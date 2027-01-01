@@ -183,7 +183,7 @@
         </div>
       </div>
       <button id="globalHideMoveBtn" type="button" aria-pressed="false"
-        data-help-tip="<strong>Hide Move Actions</strong><br/>Exclude intentional Move clicks from APM, Action Distribution, Role Benchmarks, and Leaderboard across all tabs."
+        data-help-tip="<strong>Hide Move</strong><br/>Excludes move clicks from APM and breakdowns across all tabs."
         class="chip-off px-2.5 py-1 rounded-md text-xs font-semibold transition-colors whitespace-nowrap inline-flex items-center gap-1 shrink-0">
         Hide Move
       </button>
@@ -240,10 +240,10 @@
   <main id="compareView" class="hidden space-y-4 min-w-0">
     <!-- Bold Player A vs Player B Face-Off Banner -->
     <section class="relative z-30 surface-panel rounded-xl p-3 sm:p-4 min-w-0">
-      <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-stretch">
+      <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3 items-stretch">
         <div id="cmpPickA" class="relative min-w-0 flex flex-col"></div>
         <div class="flex md:flex-col items-center justify-center gap-1.5 py-0.5 md:px-1.5">
-          <div class="w-11 h-11 rounded-full flex items-center justify-center font-black text-sm tracking-widest select-none shrink-0 text-[var(--foreground)]"
+          <div class="w-11 h-11 rounded-full flex items-center justify-center font-black text-sm leading-none tracking-widest pl-[0.1em] select-none shrink-0 text-[var(--foreground)]"
             style="background:linear-gradient(135deg, color-mix(in srgb, var(--chart-1) 28%, var(--card)), color-mix(in srgb, var(--chart-4) 28%, var(--card)));border:1.5px solid color-mix(in srgb, var(--foreground) 22%, var(--border));box-shadow:0 0 24px color-mix(in srgb, var(--primary) 22%, transparent)">
             VS
           </div>
@@ -287,9 +287,9 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <div id="cohPosPills" class="flex flex-wrap items-center gap-1"></div>
           <div id="cohCamPills" class="inline-flex rounded-md surface-well p-0.5"></div>
-          <button id="cohMinGamesBtn" type="button" aria-pressed="false" data-help-tip="Filter to players with at least 2 parsed replays for a more stable average."
+          <button id="cohMinGamesBtn" type="button" aria-pressed="false" data-help-tip="Show only players with 2+ games."
             class="chip-off px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap">2+ Games</button>
-          <button id="cohNonProBtn" type="button" aria-pressed="false" data-help-tip="<strong>Include Non-Pro Benchmark</strong><br/>Also show the 2 tracked Immortal pub accounts in the scatter plot and leaderboard."
+          <button id="cohNonProBtn" type="button" aria-pressed="false" data-help-tip="<strong>Include Non-Pro</strong><br/>Add the 2 tracked Immortal pub accounts to the chart and table."
             class="chip-off px-2.5 py-1 rounded-md font-semibold transition-colors whitespace-nowrap opacity-80">+ Non-Pro</button>
         </div>
         <input id="cohSearchInput" type="text" placeholder="Search player or hero…" aria-label="Search leaderboard"
@@ -358,21 +358,22 @@
   const CAM_META = {
     all: {
       lbl: 'All Cam', ic: IC.cam,
-      tip: 'Show players regardless of how they pan the camera (Grip, Edge-Pan, or Hybrid).'
+      tip: 'Show all camera styles.'
     },
     Grip: {
       lbl: 'Grip', ic: IC.grip,
-      tip: '<strong>Camera Grip</strong><br/>Drags the map by holding middle-mouse/hotkey (&ge;70% of drags). Starts panning immediately from center and cuts mouse travel ~25–30% on micro-adjustments, though longer pans require re-grabbing or minimap clicks.'
+      tip: '<strong>Camera Grip</strong><br/>Pans by holding a grip button/middle-mouse (&ge;70% of drags).'
     },
     'Edge-Pan': {
       lbl: 'Edge-Pan', ic: IC.edge,
-      tip: '<strong>Edge-Pan</strong><br/>Pushes the cursor to screen borders (&ge;70% of drags). Covers ~30% more mouse distance (center &rarr; edge &rarr; center), but at high Camera Speed (5,000–8,000) pans faster across medium/long distances without re-grabbing.'
+      tip: '<strong>Edge-Pan</strong><br/>Pans by pushing the cursor to screen edges (&ge;70% of drags).'
     },
     Hybrid: {
       lbl: 'Hybrid', ic: IC.hybrid,
-      tip: '<strong>Hybrid Camera</strong><br/>Mixes Camera Grip for short nudges with Edge-Pan for longer pans (30–70% Grip). Total mouse travel stays similar to Edge-Pan.'
+      tip: '<strong>Hybrid Camera</strong><br/>Mixes Camera Grip and Edge-Pan (30–70% Grip).'
     }
   };
+  const camColor = (c) => c === 'Grip' ? 'var(--primary)' : (c === 'Edge-Pan' ? 'var(--warning)' : 'var(--chart-4)');
 
   // ==================== STATE ====================
   let DATA = null;
@@ -507,12 +508,12 @@
   const ACT_CATS = [
     {
       key: 'mov', lbl: 'Move', col: 'var(--chart-1)', ic: IC.move,
-      tip: 'Intentional hero movement clicks (Auto-RMB hold chains are collapsed into 1 intentional action per press).',
+      tip: 'Move clicks (held right-click counts as 1).',
       subs: []
     },
     {
       key: 'atk', lbl: 'Attack', col: 'var(--error)', ic: IC.swords,
-      tip: 'Direct target attacks (right-click or A-click on a unit) vs A-Click Ground (attack-move on terrain).',
+      tip: 'Direct attacks on units and ground Attack-Move (A-click).',
       subs: [
         { k: 'atkD', lbl: 'Direct Target Attack', ic: IC.target },
         { k: 'atkM', lbl: 'Attack-Move (A-Click)', ic: IC.groundAtk }
@@ -520,7 +521,7 @@
     },
     {
       key: 'cam', lbl: 'Camera', col: 'var(--chart-2)', ic: IC.cam,
-      tip: 'Camera movement actions: Camera Grip drags, Edge-Pan drags, and Minimap / F1 / Hotkey jumps.',
+      tip: 'Grip drags, edge-pans, and minimap/hotkey jumps.',
       subs: [
         { k: 'camG', lbl: 'Camera Grip Drag', ic: IC.grip },
         { k: 'camE', lbl: 'Edge-Pan Drag', ic: IC.edge },
@@ -529,7 +530,7 @@
     },
     {
       key: 'cast', lbl: 'Cast Spells', col: 'var(--chart-4)', ic: IC.bolt,
-      tip: 'Active spell & item casts (targeted casts vs no-target/toggle abilities).',
+      tip: 'Spell and active item casts.',
       subs: [
         { k: 'castT', lbl: 'Targeted Cast', ic: IC.target },
         { k: 'castNT', lbl: 'No-Target / Toggle', ic: IC.burst }
@@ -537,17 +538,17 @@
     },
     {
       key: 'hold', lbl: 'Hold / Stop', col: 'var(--warning)', ic: IC.hold,
-      tip: 'Pressing Stop or Hold Position (animation canceling, last-hit timing, fake casts).',
+      tip: 'Stop and Hold Position presses.',
       subs: []
     },
     {
       key: 'item', lbl: 'Items & Courier', col: 'var(--success)', ic: IC.shop,
-      tip: 'Opening shop, buying items, courier commands, skill level-ups, glyph & scan.',
+      tip: 'Shop, buys, courier, skill level-ups, glyph & scan.',
       subs: []
     },
     {
       key: 'insp', lbl: 'Inspect Units', col: 'var(--primary)', ic: IC.eye,
-      tip: 'Clicking enemy heroes, allies, creeps, or structures to inspect items, stick charges, buffs, or skill levels.',
+      tip: 'Checking enemies, allies, creeps, or wards to inspect them.',
       subs: [
         { k: 'inspE', lbl: 'Enemy Heroes', ic: IC.eye },
         { k: 'inspO', lbl: 'Allies / Creeps / Wards', ic: IC.shield }
@@ -555,7 +556,7 @@
     },
     {
       key: 'unit', lbl: 'Unit Micro', col: 'var(--chart-5, var(--chart-4))', ic: IC.summon,
-      tip: 'Orders issued directly to illusions, summons, Spirit Bear, or dominated creeps (excludes courier).',
+      tip: 'Orders to illusions, summons, or controlled creeps (excl. courier).',
       subs: []
     }
   ];
@@ -961,7 +962,7 @@
     } else if (lane.oppPm <= rs.oppPm.avg * 0.65) {
       tags.push({
         lbl: 'Light Lane Checking', ic: IC.eye, col: 'var(--muted-foreground)',
-        tip: `Clicks lane opponent ${lane.oppPm.toFixed(1)}/min vs Pos ${pos} avg ${rs.oppPm.avg.toFixed(1)}/min.`
+        tip: `Checks lane opponent ${lane.oppPm.toFixed(1)}/min vs Pos ${pos} avg ${rs.oppPm.avg.toFixed(1)}/min.`
       });
     }
 
@@ -1019,7 +1020,7 @@
     if (full.preKillTot >= 5 && full.preKillPct >= rs.preKillFullPct.avg + 12) {
       tags.push({
         lbl: 'Pre-Kill Inspector', ic: IC.target, col: 'var(--success)',
-        tip: `Clicks target within 15s before ${Math.round(full.preKillPct)}% of kills/assists (Pos ${pos} avg ${Math.round(rs.preKillFullPct.avg)}%).`
+        tip: `Checks target within 15s before ${Math.round(full.preKillPct)}% of kills/assists (Pos ${pos} avg ${Math.round(rs.preKillFullPct.avg)}%).`
       });
     }
 
@@ -1251,8 +1252,8 @@
       const bx1 = xOf(gStart), bx2 = xOf(gEnd), bw = Math.max(8, bx2 - bx1);
       const isLongest = visGaps.length > 1 && gVis === maxGapS;
       const streakTip = isVisGated
-        ? `<strong>Visible No-Check Gap: ${fmtSec(gVis)}${isLongest ? ' (Longest)' : ''}</strong><br/>Between ${fmtClock(gStart)} and ${fmtClock(gEnd)}, your lane opponent was alive &amp; visible in vision for <strong>${fmtSec(gVis)}</strong> without being clicked (fog &amp; death time excluded).`
-        : `<strong>No-Check Gap: ${fmtSec(gVis)}</strong><br/>${fmtClock(gStart)}–${fmtClock(gEnd)} without clicking lane opponent.`;
+        ? `<strong>No-Check Gap &middot; ${fmtSec(gVis)}</strong>${isLongest ? ' (Longest)' : ''}<br/>${fmtClock(gStart)}–${fmtClock(gEnd)} &middot; Opponent visible for <strong>${fmtSec(gVis)}</strong> without a check.`
+        : `<strong>No-Check Gap: ${fmtSec(gVis)}</strong><br/>${fmtClock(gStart)}–${fmtClock(gEnd)} without checking lane opponent.`;
       const fillOp = isLongest ? '0.20' : '0.14';
       const strokeOp = isLongest ? '0.65' : '0.45';
       svg += `<rect x="${bx1}" y="${topY + 5}" width="${bw}" height="${r0H - 10}" rx="4.5" fill="var(--error)" opacity="${fillOp}" stroke="var(--error)" stroke-opacity="${strokeOp}" stroke-dasharray="3 2" data-help-tip="${esc(streakTip)}" class="cursor-help"/>`;
@@ -1388,27 +1389,26 @@
         if (kind === 'laneInsp') {
           const [s, hero, pl] = g.strip.laneInsp[idx];
           html = `<div class="flex items-center gap-2 mb-1">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">${fmtClock(s)}</span></div>
-            <div class="text-[var(--muted-foreground)]">Clicked lane opponent (<strong>${esc(hero)}</strong>) to inspect items/status</div>`;
+            <div class="text-[var(--muted-foreground)]">Checked <strong>${esc(hero)}</strong></div>`;
         } else if (kind === 'oppItem') {
           const [visS, hero, pl, items, reacted, delay, acqS] = g.strip.oppItems[idx];
           if (items === 'Starting Items') {
             const clkS = reacted && delay != null ? Math.max(0, visS + delay) : null;
             const statusTxt = reacted
-              ? (delay < 0 ? `Checked early at ${fmtClock(clkS)} (before creeps met)` : `Checked +${delay.toFixed(1)}s after lane sight (${fmtClock(clkS)})`)
-              : `Not checked around creep meet (0:00–${fmtClock(visS + 20)})`;
-            html = `<div class="flex items-center gap-2 mb-1.5">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">lane sight ${fmtClock(visS)}</span></div>
-              <div class="text-[var(--foreground)] font-semibold mb-1">Starting Items Check</div>
-              <div class="text-[var(--muted-foreground)] mb-1.5">Triggered when opponent first appears at creep meet (~0:15 Mid / ~0:25+ Side). Any click from 0:00 up to +20s counts.</div>
+              ? (delay < 0 ? `Checked early at ${fmtClock(clkS)}` : `Checked +${delay.toFixed(1)}s after meeting in lane`)
+              : `Not checked around creep meet`;
+            html = `<div class="flex items-center gap-2 mb-1">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">${fmtClock(visS)}</span></div>
+              <div class="text-[var(--foreground)] font-semibold mb-1">Starting Items</div>
               <div class="${reacted ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-semibold">${statusTxt}</div>`;
           } else {
             const itemList = (items || '').split(', ').filter(Boolean);
             const fogNote = (acqS != null && visS - acqS >= 1.5)
-              ? `<div class="text-[var(--muted-foreground)] mb-1">Picked up in fog at <span class="font-mono">${fmtClock(acqS)}</span> &middot; first visible at <span class="font-mono">${fmtClock(visS)}</span></div>`
+              ? `<div class="text-[var(--muted-foreground)] mb-1">Bought in fog <span class="font-mono">${fmtClock(acqS)}</span> &middot; seen <span class="font-mono">${fmtClock(visS)}</span></div>`
               : '';
-            html = `<div class="flex items-center gap-2 mb-1.5">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">visible ${fmtClock(visS)}</span></div>
+            html = `<div class="flex items-center gap-2 mb-1.5">${heroImg(hero, 28, 16)}<strong>${esc(pl)}</strong> <span class="text-[var(--muted-foreground)] font-mono">${fmtClock(visS)}</span></div>
               <div class="flex flex-wrap items-center gap-1.5 mb-1.5">${itemList.map(it => `<span class="inline-flex items-center gap-1 surface-well rounded px-1.5 py-0.5">${itemImg(it, 20, 14)}<strong>${esc(it)}</strong></span>`).join('')}</div>
               ${fogNote}
-              <div class="${reacted ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-semibold">${reacted ? `Checked +${delay.toFixed(1)}s after stepping into vision` : 'Not checked within 20s of stepping into vision'}</div>`;
+              <div class="${reacted ? 'text-[var(--success)]' : 'text-[var(--warning)]'} font-semibold">${reacted ? `Checked +${delay.toFixed(1)}s after sight` : 'Missed (not checked within 20s)'}</div>`;
           }
 
           // Highlight this item's exact timestamp + connector at 100%, dim other resting lines & other hero's clicks
@@ -1683,7 +1683,7 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Human Action Distribution</h2>
-              ${infoBadge('All intentional human inputs per minute while alive. Auto-Repeat RMB hold chains are collapsed into 1 action per press; camera drags, jumps, and unit inspections are included. Vertical tick = Pos ' + pos + ' average.')}
+              ${infoBadge('Actions/min while alive, including camera & unit checks. Held right-clicks count as 1 action. Tick = Pos ' + pos + ' avg.')}
             </div>
             <div class="text-xs text-[var(--muted-foreground)]">${pm.lbl} (${pm.range}) &middot; Alive time &middot; Auto-RMB holds collapsed${act.pulsesPm > 5 ? ` (${act.pulsesPm}/m pulses filtered)` : ''}</div>
           </div>
@@ -1807,7 +1807,7 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Human Action Breakdown Diff</h2>
-              ${infoBadge('Compares intentional human actions/min while alive (Auto-RMB hold chains collapsed to 1 action per press). Bars extend left when ' + aggA.pl + ' is higher, right when ' + aggB.pl + ' is higher.')}
+              ${infoBadge('Actions/min while alive (held right-click = 1 action). Bars lean toward the higher player.')}
             </div>
             <div class="text-xs text-[var(--muted-foreground)]">${pm.lbl} (${pm.range}) &middot; click categories with arrows to compare subtypes</div>
           </div>
@@ -2001,7 +2001,7 @@
         ref: rs.delPct.avg,
         col: 'var(--chart-1)',
         count: `${agg.aw.lane.delHit}/${agg.aw.lane.delTot}`,
-        tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) clicked within 20s of the enemy first stepping into vision. Tick mark = Pos ' + prof.pos + ' avg.'
+        tip: '<strong>Lane Item React (0–7m)</strong><br/>% of enemy lane items (incl. starting items) checked within 20s of seeing them. Tick = Pos ' + prof.pos + ' avg.'
       },
       {
         lbl: 'Core Item React',
@@ -2011,7 +2011,7 @@
         ref: rs[`reactPct_${coreScope}`]?.avg ?? rs.majPct.avg,
         col: 'var(--chart-2)',
         count: `${coreAw.majHit}/${coreAw.majTot}`,
-        tip: `<strong>Core Item Reaction (${phaseMeta(coreScope).lbl})</strong><br/>Share of major enemy items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} clicked within 30s of stepping into vision. Tick mark = Pos ${prof.pos} avg.`
+        tip: `<strong>Core Item React (${phaseMeta(coreScope).lbl})</strong><br/>% of major enemy items (BKB, Blink, etc.) checked within 30s of seeing them. Tick = Pos ${prof.pos} avg.`
       },
       {
         lbl: 'Pre-Kill Check',
@@ -2021,19 +2021,14 @@
         ref: rs[`preKillPct_${curPhase}`]?.avg ?? rs.preKillFullPct.avg,
         col: 'var(--chart-4)',
         count: `${pkAw.preKillHit}/${pkAw.preKillTot}`,
-        tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${curPm.lbl})</strong><br/>Share of kills &amp; assists in ${curPm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status. Tick mark = Pos ${prof.pos} avg.`
+        tip: `<strong>Pre-Kill Check (${curPm.lbl})</strong><br/>% of kills/assists where the target was checked within 15s beforehand. Tick = Pos ${prof.pos} avg.`
       },
-      {
-        lbl: 'Camera Grip',
-        sub: `${agg.style.cam}`,
-        ic: IC.grip,
-        pct: agg.style.gripPct,
-        ref: rs.gripPct.avg,
-        col: 'var(--warning)',
-        count: `${100 - agg.style.gripPct}% Edge`,
-        tip: camTip + `<div class="mt-1 font-mono text-[var(--muted-foreground)]">Tick mark = Pos ${prof.pos} avg (${Math.round(rs.gripPct.avg)}% Grip).</div>`
-      }
     ];
+    const profGripPct = agg.style.gripPct != null ? Math.max(0, Math.min(100, Math.round(agg.style.gripPct))) : null;
+    const profEdgePct = profGripPct != null ? 100 - profGripPct : null;
+    const profCamCol = camColor(agg.style.cam);
+    const profPosGripAvg = Math.round(rs.gripPct.avg);
+    const profCamCardTip = `<strong>Camera Style (Preference)</strong><br/>Grip vs Edge-Pan share of camera drags — style choice, not a score.<div class="mt-1 pt-1 border-t border-[var(--border)] font-mono text-[var(--muted-foreground)]">${esc(prof.pl)}: <strong>${profGripPct}% Grip</strong> &middot; ${profEdgePct}% Edge &middot; Tick = Pos ${prof.pos} avg (${profPosGripAvg}% Grip)</div>`;
 
     const renderDiffRow = (it, accentCol) => `
       <div class="flex items-center justify-between gap-2 text-xs py-1">
@@ -2082,16 +2077,16 @@
         <span data-help-tip="${esc(camTip)}" class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
           ${camMeta.ic} <strong>${agg.style.cam}</strong>
         </span>
-        <span data-help-tip="<strong>Est. Camera Speed (dota_camera_speed)</strong><br/>${agg.style.camSpd != null ? `Estimated edge-pan cruise speed: <strong>${agg.style.camSpd.toLocaleString()}</strong> units/sec (Dota default: 3,000 &middot; slider max: 8,000).` : 'Too few edge-pan ticks to measure (pure Camera Grip player — dota_camera_speed only affects edge-panning).'}" class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
+        <span data-help-tip="<strong>Camera Speed</strong><br/>${agg.style.camSpd != null ? `Est. edge-pan speed: <strong>${agg.style.camSpd.toLocaleString()}</strong> (default 3,000 &middot; max 8,000).` : 'Not enough edge-panning to measure — pure Grip player.'}" class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
           ${IC.speed} Cam Speed: <strong>${agg.style.camSpd != null ? agg.style.camSpd.toLocaleString() : '—'}</strong>
         </span>
-        <span data-help-tip="Targeted spell cast mode: <strong>${agg.style.qcPct}%</strong> Quickcast." class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
+        <span data-help-tip="<strong>${agg.style.qcPct}%</strong> of targeted spells used Quickcast." class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
           ${IC.bolt} <strong>${agg.style.cast}</strong>
         </span>
-        <span data-help-tip="<strong>Auto-Repeat Right Mouse</strong><br/>Whether holding RMB continuously emits move pulses. Pulses are collapsed to 1 press in Human APM." class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
+        <span data-help-tip="<strong>Auto-Repeat Right Click</strong><br/>Holding right-click repeats move orders (counted as 1 click in APM)." class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
           ${IC.mouse} Auto-RMB: <strong>${agg.style.arm ? 'ON' : 'OFF'}</strong>
         </span>
-        <span data-help-tip="Shop opening method: <strong>${agg.style.shopHkPct}%</strong> via keyboard hotkey vs UI click." class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
+        <span data-help-tip="Opened shop via hotkey <strong>${agg.style.shopHkPct}%</strong> of the time." class="pill-neutral px-2 py-1 rounded-md inline-flex items-center gap-1 font-mono shrink-0 whitespace-nowrap cursor-help">
           ${IC.shop} Shop: <strong>${agg.style.shop}</strong>
         </span>
         ${styleTags.length ? '<span class="h-4 w-px bg-[var(--border)] mx-0.5 shrink-0"></span>' : ''}
@@ -2102,7 +2097,7 @@
           </span>`).join('')}
       </div>
 
-      <!-- 4-Ring Visual Profile Gauges (icon-enriched horizontal cards, tick = Pos avg) -->
+      <!-- 3 Awareness Donut Gauges + 1 Neutral Camera Style Split Card (matches Head-to-Head) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         ${rings.map(rg => {
           const dPts = (rg.pct != null && rg.ref != null) ? Math.round(rg.pct - rg.ref) : null;
@@ -2121,12 +2116,46 @@
                 <span class="text-[var(--muted-foreground)] truncate">&middot; ${rg.sub}</span>
               </div>
               <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight flex items-center gap-1 flex-wrap">
-                <span>Pos ${prof.pos}: <strong class="text-[var(--foreground)]">${Math.round(rg.ref)}%</strong></span>
+                <span>Pos ${prof.pos} avg: <strong class="text-[var(--foreground)]">${Math.round(rg.ref)}%</strong></span>
                 ${dStr ? `<span class="font-bold" style="color:${dCol}">(${dStr})</span>` : ''}
               </div>
             </div>
           </div>`;
         }).join('')}
+
+        <div class="surface-well rounded-md px-2.5 py-2.5 flex flex-col justify-between gap-2 cursor-help min-w-0" data-help-tip="${esc(profCamCardTip)}">
+          <div class="flex items-center justify-between gap-1.5 min-w-0">
+            <div class="flex items-center gap-1 min-w-0">
+              <span class="shrink-0" style="color:${profCamCol}">${IC.cam}</span>
+              <span class="text-xs font-bold text-[var(--foreground)] leading-tight whitespace-nowrap">Camera Style</span>
+              ${infoBadge(profCamCardTip)}
+            </div>
+            <span class="inline-flex items-center gap-1 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 leading-none"
+              style="color:${profCamCol};background:color-mix(in srgb, ${profCamCol} 14%, transparent);border:1px solid color-mix(in srgb, ${profCamCol} 30%, transparent)">
+              ${camMeta.ic}<span>${esc(agg.style.cam)}</span>
+            </span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono tabular-nums leading-none">
+              <span class="inline-flex items-center gap-1 font-bold" style="color:var(--primary)">${IC.grip}<span>${profGripPct != null ? `${profGripPct}%` : '—'}</span><span class="font-normal text-[10px] opacity-80">Grip</span></span>
+              <span class="inline-flex items-center gap-1 font-bold" style="color:var(--warning)"><span class="font-normal text-[10px] opacity-80">Edge</span><span>${profEdgePct != null ? `${profEdgePct}%` : '—'}</span>${IC.edge}</span>
+            </div>
+            <div class="relative h-2.5 rounded-full overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
+              ${profGripPct != null ? `
+                <div class="h-full" style="width:${profGripPct}%;background:var(--primary)"></div>
+                <div class="h-full flex-1" style="background:var(--warning)"></div>
+              ` : ''}
+              <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--card)]/70" style="left:30%"></span>
+              <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--card)]/70" style="left:70%"></span>
+              <span class="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-[var(--foreground)]" style="left:${profPosGripAvg}%"></span>
+            </div>
+          </div>
+
+          <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight">
+            Pos ${prof.pos} avg: <strong class="text-[var(--foreground)]">${profPosGripAvg}%</strong> Grip
+          </div>
+        </div>
       </div>
 
       <!-- Neutral 2-Column Peer Comparison (Higher vs Lower than Pos Avg, fixed height) -->
@@ -2219,7 +2248,7 @@
             <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">0–7 Min Lane Timeline</div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Enemy Clicks &amp; Item Arrivals</h2>
-              ${infoBadge('Shows every time you clicked your lane opponent vs when meaningful enemy items (incl. Starting Items at creep meet, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) first became visible in your team\'s vision. Hover any item pill to reveal its exact arrival timestamp and reaction link.')}
+              ${infoBadge('Enemy checks (top) vs enemy item arrivals in vision (bottom). Hover any item to see its timing and check link.')}
             </div>
           </div>
         </div>
@@ -2240,7 +2269,7 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full inline-block border-2" style="border-color:var(--chart-1);background:color-mix(in srgb,var(--chart-1) 20%,var(--card))"></span>Enemy Click (Hero)</span>
         <span class="inline-flex items-center gap-1.5 text-[var(--foreground)] font-medium"><span class="w-4 h-3 rounded-sm inline-flex items-center justify-center border-2 text-[9px] font-bold leading-none" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 26%,var(--card));color:var(--success)">✓</span>Checked &le;20s of sight</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border border-dashed opacity-60" style="border-color:var(--muted-foreground);background:var(--card)"></span>Not Checked</span>
-        <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>Visible No-Check Gaps (&ge;45s)</strong><br/>Every stretch between clicks where your lane opponent was alive &amp; visible in vision for at least 45 seconds without being clicked (fog &amp; death time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
+        <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>No-Check Gap (&ge;45s)</strong><br/>45s+ where an enemy was visible in lane without being checked (fog &amp; dead time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
       </div>
 
       <!-- Option 3A: Single-Row Left-Notch Pills + Faint Behind-Pill Threads + Blue-Ringed Hero Clicks -->
@@ -2593,43 +2622,48 @@
         lbl: 'Lane Item React', sub: '0–7m · ≤20s', ic: IC.eye, icCol: 'var(--chart-1)',
         aPct: aggA.aw.lane.delPct, aSub: `${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot}`,
         bPct: aggB.aw.lane.delPct, bSub: `${aggB.aw.lane.delHit}/${aggB.aw.lane.delTot}`,
-        tip: '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) inspected within 20s of the enemy first stepping into vision.'
+        tip: '<strong>Lane Item React (0–7m)</strong><br/>% of enemy lane items (incl. starting items) checked within 20s of seeing them.'
       },
       {
         lbl: 'Core Item React', sub: `${phaseMeta(coreScope).short} · ≤30s`, ic: IC.gem, icCol: 'var(--chart-2)',
         aPct: aggA.aw[coreScope].majPct, aSub: `${aggA.aw[coreScope].majHit}/${aggA.aw[coreScope].majTot}`,
         bPct: aggB.aw[coreScope].majPct, bSub: `${aggB.aw[coreScope].majHit}/${aggB.aw[coreScope].majTot}`,
-        tip: `<strong>Core Item Reaction (${phaseMeta(coreScope).lbl})</strong><br/>Share of major enemy items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} inspected within 30s of stepping into vision.`
+        tip: `<strong>Core Item React (${phaseMeta(coreScope).lbl})</strong><br/>% of major enemy items (BKB, Blink, etc.) checked within 30s of seeing them.`
       },
       {
         lbl: 'Pre-Kill Check', sub: `${pm.short} · ≤15s`, ic: IC.target, icCol: 'var(--chart-4)',
         aPct: awA.preKillPct, aSub: `${awA.preKillHit}/${awA.preKillTot}`,
         bPct: awB.preKillPct, bSub: `${awB.preKillHit}/${awB.preKillTot}`,
-        tip: `<strong>Pre-Kill Inspection (&le;15s &middot; ${pm.lbl})</strong><br/>Share of kills &amp; assists in ${pm.range} where the player clicked the target within 15s beforehand to check items, stick/wand charges, buffs, or TP/skill status.`
+        tip: `<strong>Pre-Kill Check (${pm.lbl})</strong><br/>% of kills/assists where the target was checked within 15s beforehand.`
       }
     ];
 
-    const camStyleTip = '<strong>Camera Panning Style (Preference, not a score)</strong><br/>Grip vs Edge-Pan split. Top pros win with all three styles (DL30: 54% Grip, 27% Edge-Pan, 19% Hybrid). Camera Grip trims micro-adjustment cursor travel (~25–30%), Edge-Pan excels at long continuous sweeps, and Hybrid (30–70% Grip) mixes both.';
+    const camStyleTip = '<strong>Camera Style (Preference)</strong><br/>Grip vs Edge-Pan share of camera drags — style choice, not a score.';
     const renderCamSplitBar = (aggX, col) => {
       const gPct = aggX.style.gripPct != null ? Math.max(0, Math.min(100, Math.round(aggX.style.gripPct))) : null;
       const ePct = gPct != null ? 100 - gPct : null;
+      const cm = CAM_META[aggX.style.cam] || CAM_META.Hybrid;
+      const cCol = camColor(aggX.style.cam);
       return `
         <div class="space-y-1">
           <div class="flex items-center justify-between gap-1.5 text-[11px] leading-tight">
             <span class="font-bold truncate" style="color:${col}">${esc(shortName(aggX.pl))}</span>
-            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded pill-neutral shrink-0">${esc(aggX.style.cam)}</span>
+            <span class="inline-flex items-center gap-1 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded shrink-0 leading-none"
+              style="color:${cCol};background:color-mix(in srgb, ${cCol} 14%, transparent);border:1px solid color-mix(in srgb, ${cCol} 30%, transparent)">
+              ${cm.ic}<span>${esc(aggX.style.cam)}</span>
+            </span>
           </div>
-          <div class="relative h-2 rounded-full overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
+          <div class="relative h-2.5 rounded-full overflow-hidden flex bg-[var(--card)] border border-[var(--border)]">
             ${gPct != null ? `
-              <div class="h-full" style="width:${gPct}%;background:var(--warning)"></div>
-              <div class="h-full flex-1" style="background:color-mix(in srgb, var(--muted-foreground) 38%, var(--card))"></div>
+              <div class="h-full" style="width:${gPct}%;background:var(--primary)"></div>
+              <div class="h-full flex-1" style="background:var(--warning)"></div>
             ` : ''}
-            <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--foreground)]/25" style="left:30%"></span>
-            <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--foreground)]/25" style="left:70%"></span>
+            <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--card)]/70" style="left:30%"></span>
+            <span class="pointer-events-none absolute top-0 bottom-0 w-px bg-[var(--card)]/70" style="left:70%"></span>
           </div>
-          <div class="flex items-center justify-between text-[10px] font-mono tabular-nums text-[var(--muted-foreground)]">
-            <span>${gPct != null ? `${gPct}% Grip` : '—'}</span>
-            <span>${ePct != null ? `${ePct}% Edge` : '—'}</span>
+          <div class="flex items-center justify-between text-[10px] font-mono tabular-nums">
+            <span class="inline-flex items-center gap-1 font-semibold" style="color:var(--primary)">${IC.grip}<span>${gPct != null ? `${gPct}%` : '—'}</span></span>
+            <span class="inline-flex items-center gap-1 font-semibold" style="color:var(--warning)"><span>${ePct != null ? `${ePct}%` : '—'}</span>${IC.edge}</span>
           </div>
         </div>`;
     };
@@ -2683,25 +2717,24 @@
           <div class="flex items-start justify-between gap-1.5 min-w-0">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
-                style="color:var(--warning);background:color-mix(in srgb, var(--warning) 15%, transparent)">${IC.grip}</span>
+                style="color:var(--primary);background:color-mix(in srgb, var(--primary) 15%, transparent)">${IC.cam}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1 text-xs font-bold text-[var(--foreground)] leading-tight">
                   <span class="truncate">Camera Style</span>
                   ${infoBadge(camStyleTip)}
                 </div>
-                <div class="text-[11px] font-mono text-[var(--muted-foreground)] leading-tight truncate mt-0.5">Grip vs Edge-Pan</div>
+                <div class="flex items-center gap-1 text-[11px] font-mono leading-tight mt-0.5 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-0.5" style="color:var(--primary)">${IC.grip.replace('width="13" height="13"', 'width="11" height="11"')}<span>Grip</span></span>
+                  <span class="text-[var(--muted-foreground)] opacity-70">vs</span>
+                  <span class="inline-flex items-center gap-0.5" style="color:var(--warning)">${IC.edge.replace('width="13" height="13"', 'width="11" height="11"')}<span>Edge-Pan</span></span>
+                </div>
               </div>
             </div>
             <span class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 leading-none pill-neutral">Style</span>
           </div>
-          <div class="space-y-2.5 my-auto">
+          <div class="space-y-3 my-auto pb-1">
             ${renderCamSplitBar(aggA, 'var(--chart-1)')}
             ${renderCamSplitBar(aggB, 'var(--chart-4)')}
-          </div>
-          <div class="flex items-center justify-between text-[10px] font-mono text-[var(--muted-foreground)] pt-1 border-t border-[var(--border)]/60">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:var(--warning)"></span>Grip</span>
-            <span>30–70% Hybrid</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:color-mix(in srgb, var(--muted-foreground) 45%, var(--card))"></span>Edge</span>
           </div>
         </div>
       </div>
@@ -2743,7 +2776,7 @@
             <div class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Aligned 0–7 Min Clock</div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Side-by-Side Enemy Clicks &amp; Item Arrivals</h2>
-              ${infoBadge('Compares when each player clicked their lane opponent vs when meaningful enemy items (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) first stepped into vision. Switch matches directly from either dropdown below.')}
+              ${infoBadge('Side-by-side enemy checks vs enemy item arrivals in vision (0–7m). Hover any item for details.')}
             </div>
           </div>
         </div>
@@ -2752,7 +2785,7 @@
           <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full inline-block border-2" style="border-color:var(--chart-4);background:color-mix(in srgb,var(--chart-4) 20%,var(--card))"></span>${esc(gStripB.pl)}</span>
           <span class="inline-flex items-center gap-1.5 text-[var(--foreground)] font-medium"><span class="w-4 h-3 rounded-sm inline-flex items-center justify-center border-2 text-[9px] font-bold leading-none" style="border-color:var(--success);background:color-mix(in srgb,var(--success) 26%,var(--card));color:var(--success)">✓</span>Checked (&le;20s of sight)</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm inline-block border border-dashed opacity-60" style="border-color:var(--muted-foreground);background:var(--card)"></span>Not Checked</span>
-          <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>Visible No-Check Gaps (&ge;45s)</strong><br/>Every stretch between clicks where your lane opponent was alive &amp; visible in vision for at least 45 seconds without being clicked (fog &amp; death time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
+          <span class="inline-flex items-center gap-1.5 cursor-help" data-help-tip="<strong>No-Check Gap (&ge;45s)</strong><br/>45s+ where an enemy was visible in lane without being checked (fog &amp; dead time excluded)."><span class="w-4 h-2.5 rounded-sm inline-block border border-dashed" style="border-color:var(--error);background:color-mix(in srgb,var(--error) 16%,transparent)"></span>Vis. No-Check &ge;45s</span>
         </div>
       </div>
 
@@ -2817,7 +2850,7 @@
         rows: [
           {
             lbl: isLane ? 'Lane Opponent Checks' : `Enemy Hero Checks (${pm.short})`,
-            tip: isLane ? 'How often each player clicks their lane opponent during 0–7m.' : `How often each player clicks any enemy hero during ${pm.lbl} (${pm.range}).`,
+            tip: isLane ? 'Lane opponent checks per minute (0–7m).' : `Enemy hero checks per minute (${pm.range}).`,
             aTxt: chkA != null ? `${fmtGap(isLane ? awA.oppMedGap : awA.allMedGap)}` : '—',
             aSub: chkA != null ? `${chkA.toFixed(1)}/m` : '',
             bTxt: chkB != null ? `${fmtGap(isLane ? awB.oppMedGap : awB.allMedGap)}` : '—',
@@ -2826,14 +2859,14 @@
           },
           {
             lbl: `Longest Vis. No-Check (${pm.short})`,
-            tip: `Longest stretch of visible seconds without clicking an enemy hero in ${pm.range} (pauses while enemies are in fog or dead). Lower is better.`,
+            tip: `Longest time an enemy stayed visible without being checked (excl. fog/death).`,
             aTxt: noChkA != null ? fmtSec(noChkA) : '—',
             bTxt: noChkB != null ? fmtSec(noChkB) : '—',
             aVal: noChkA, bVal: noChkB, lowerBetter: true
           },
           {
             lbl: 'Lane Item React (0–7m)',
-            tip: 'Share of meaningful lane-opponent item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus & Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch & Recipes) inspected within 20s of first stepping into vision.',
+            tip: '% of enemy lane items (incl. starting items) checked within 20s of sight.',
             aTxt: fmtPct(aggA.aw.lane.delHit, aggA.aw.lane.delTot),
             aSub: `${aggA.aw.lane.delHit}/${aggA.aw.lane.delTot}`,
             bTxt: fmtPct(aggB.aw.lane.delHit, aggB.aw.lane.delTot),
@@ -2842,7 +2875,7 @@
           },
           {
             lbl: `Core Item React (${phaseMeta(coreScope).short})`,
-            tip: `Share of major enemy core items (BKB, Blink, Orchid, etc.) arriving in ${phaseMeta(coreScope).range} inspected within 30s of stepping into vision.`,
+            tip: `% of major enemy items (BKB, Blink, etc.) checked within 30s of sight.`,
             aTxt: fmtPct(aggA.aw[coreScope].majHit, aggA.aw[coreScope].majTot),
             aSub: `${aggA.aw[coreScope].majHit}/${aggA.aw[coreScope].majTot}`,
             bTxt: fmtPct(aggB.aw[coreScope].majHit, aggB.aw[coreScope].majTot),
@@ -2851,7 +2884,7 @@
           },
           {
             lbl: `Pre-Kill Check (${pm.short})`,
-            tip: `Share of kills/assists in ${pm.range} where the player clicked their target within 15s beforehand to check items, stick charges, buffs, or TP/skill status.`,
+            tip: `% of kills/assists where the target was checked within 15s beforehand.`,
             aTxt: fmtPct(awA.preKillHit, awA.preKillTot),
             aSub: `${awA.preKillHit}/${awA.preKillTot}`,
             bTxt: fmtPct(awB.preKillHit, awB.preKillTot),
@@ -2860,7 +2893,7 @@
           },
           {
             lbl: 'Cross-Map Checks (0–7m)',
-            tip: 'Clicks on enemy heroes in other lanes during 0–7m.',
+            tip: 'Checks on enemies in other lanes (0–7m).',
             aTxt: `${aggA.aw.lane.xmapCnt}`,
             aSub: `${aggA.aw.lane.xmapPm.toFixed(1)}/m`,
             bTxt: `${aggB.aw.lane.xmapCnt}`,
@@ -2876,7 +2909,7 @@
         rows: [
           {
             lbl: isLane ? 'Off-Lane Glances (0–7m)' : `Map Glances / min (${pm.short})`,
-            tip: 'Moving camera >1600u away from hero for ≥0.4s to check other lanes/map.',
+            tip: 'Quick camera checks away from your hero to watch the map.',
             aTxt: mpA.hasData ? (isLane ? `${mpA.scans}` : `${mpA.scansPm.toFixed(1)}/m`) : '—',
             aSub: mpA.hasData && isLane ? `${mpA.scansPm.toFixed(1)}/m` : '',
             bTxt: mpB.hasData ? (isLane ? `${mpB.scans}` : `${mpB.scansPm.toFixed(1)}/m`) : '—',
@@ -2887,7 +2920,7 @@
           },
           {
             lbl: `Longest Tunnel Vision (${pm.short})`,
-            tip: `Longest unbroken stretch keeping camera near own hero during ${pm.range}. Lower is better.`,
+            tip: 'Longest stretch keeping the camera near your own hero.',
             aTxt: mpA.hasData ? fmtSec(mpA.maxTunnelS) : '—',
             bTxt: mpB.hasData ? fmtSec(mpB.maxTunnelS) : '—',
             aVal: mpA.hasData ? mpA.maxTunnelS : null,
@@ -2896,7 +2929,7 @@
           },
           {
             lbl: `Mouse Travel (${pm.range})`,
-            tip: 'Cursor distance per minute in Screen Widths (SW/m; 1 SW ≈ 0.53m across a 24" monitor).',
+            tip: 'Cursor distance/min in Screen Widths (1 SW = full screen width).',
             aTxt: msA.hasData ? `${msA.swPm.toFixed(1)} SW/m` : '—',
             aSub: msA.hasData ? `~${msA.estM}m` : '',
             bTxt: msB.hasData ? `${msB.swPm.toFixed(1)} SW/m` : '—',
@@ -2914,14 +2947,14 @@
         rows: [
           {
             lbl: `${state.hideMove ? 'Non-Move ' : ''}Human APM (${pm.short})`,
-            tip: 'Total intentional human actions/min while alive (Auto-RMB hold chains count as 1 action).',
+            tip: 'Actions/min while alive (held right-click = 1 action).',
             aTxt: apmA != null ? `${apmA.toFixed(0)} APM` : '—',
             bTxt: apmB != null ? `${apmB.toFixed(0)} APM` : '—',
             aVal: apmA, bVal: apmB, neutral: true
           },
           {
             lbl: 'Hold / Stop (0–4m → 4–7m)',
-            tip: 'Attack-canceling cadence during contested early waves (0–4m) vs 4–7m.',
+            tip: 'Stop/Hold presses per minute in early lane (0–4m → 4–7m).',
             aTxt: `${aggA.micro.hold04Pm}/m`,
             aSub: `→ ${aggA.micro.hold47Pm}/m`,
             bTxt: `${aggB.micro.hold04Pm}/m`,
@@ -2930,14 +2963,14 @@
           },
           {
             lbl: `A-Click Ground Share (${pm.short})`,
-            tip: `Percentage of attack orders in ${pm.range} issued as ground Attack-Move (A-click terrain) vs direct unit target.`,
+            tip: '% of attacks issued via ground Attack-Move (A-click).',
             aTxt: aclkA != null ? `${aclkA}%` : '—',
             bTxt: aclkB != null ? `${aclkB}%` : '—',
             aVal: aclkA, bVal: aclkB, maxRef: 100, neutral: true
           },
           {
             lbl: 'Est. Camera Speed (Edge-Pan)',
-            tip: 'Estimated Dota 2 Camera Speed (dota_camera_speed, default 3,000, slider max 8,000) measured from sustained straight-axis edge-panning.',
+            tip: 'Est. edge-pan camera speed (default 3,000 · max 8,000).',
             aTxt: aggA.style.camSpd != null ? `~${aggA.style.camSpd.toLocaleString()}` : 'Pure Grip',
             bTxt: aggB.style.camSpd != null ? `~${aggB.style.camSpd.toLocaleString()}` : 'Pure Grip',
             aVal: aggA.style.camSpd, bVal: aggB.style.camSpd, maxRef: 8000, neutral: true
@@ -3128,8 +3161,8 @@
       {
         k: 'apm', lbl: state.hideMove ? 'NoMov' : 'APM', ic: IC.bolt, col: 'var(--chart-1)',
         tip: state.hideMove
-          ? `Non-Move Human APM while alive in ${pm.lbl} (${pm.range}) — excludes Move clicks (global Hide Move is ON).`
-          : `Total intentional Human APM while alive in ${pm.lbl} (${pm.range}) — includes Move clicks (Auto-RMB hold chains collapsed to 1 press). Toggle Hide Move in the top bar to exclude Move.`,
+          ? 'Actions/min while alive, excluding Move clicks.'
+          : 'Actions/min while alive (held right-click = 1).',
         val: (pos) => {
           const rs = ROLE_STATS[pos];
           const base = rs[`apm_${phase}`]?.avg || 0;
@@ -3141,44 +3174,44 @@
       },
       {
         k: 'chk', lbl: 'Chk/m', ic: IC.eye, col: 'var(--primary)',
-        tip: isLane ? 'Clicks on lane opponent per minute during 0–7 min.' : `Clicks on any enemy hero per minute during ${pm.lbl} (${pm.range}).`,
+        tip: isLane ? 'Lane opponent checks per minute (0–7m).' : 'Enemy hero checks per minute.',
         val: (pos) => ROLE_STATS[pos][`chkPm_${phase}`]?.avg || 0,
         fmt: (v) => `${v.toFixed(1)}`,
-        cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>Enemy clicks: <strong>${v.toFixed(1)}/min</strong> (median gap ${Math.round(ROLE_STATS[pos][`chkGap_${phase}`]?.med || 0)}s)`
+        cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>Enemy checks: <strong>${v.toFixed(1)}/min</strong> (median gap ${Math.round(ROLE_STATS[pos][`chkGap_${phase}`]?.med || 0)}s)`
       },
       {
         k: 'react', lbl: 'React', ic: IC.shop, col: 'var(--success)',
         tip: isLane
-          ? 'Share of meaningful enemy lane items (0–7m, incl. Starting Items, Tango, Mango, Faerie Fire, Lotus & Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch & Recipes) inspected within 20s of sight.'
-          : `Share of enemy major core items arriving in ${pm.range} inspected within 30s of sight.`,
+          ? '% of enemy lane items checked within 20s of sight.'
+          : '% of major enemy items checked within 30s of sight.',
         val: (pos) => ROLE_STATS[pos][`reactPct_${phase}`]?.avg || 0,
         fmt: (v) => `${Math.round(v)}%`,
         cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>Item arrivals checked: <strong>${v.toFixed(1)}%</strong>`
       },
       {
         k: 'pk', lbl: 'Pre-Kill', ic: IC.target, col: 'var(--chart-4)',
-        tip: `Share of kills & assists in ${pm.range} where the player clicked the target within 15s beforehand.`,
+        tip: '% of kills/assists where the target was checked ≤15s before.',
         val: (pos) => ROLE_STATS[pos][`preKillPct_${phase}`]?.avg || 0,
         fmt: (v) => `${Math.round(v)}%`,
         cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>Pre-kill target inspection: <strong>${v.toFixed(1)}%</strong>`
       },
       {
         k: 'scan', lbl: isLane ? 'Glance' : 'Gl/m', ic: IC.map, col: 'var(--chart-2)',
-        tip: isLane ? 'Average off-hero map glances (>1600u away) during 0–7 min.' : `Off-hero map glances (>1600u away) per minute during ${pm.lbl} (${pm.range}).`,
+        tip: 'Off-hero camera checks to other parts of the map.',
         val: (pos) => (isLane ? ROLE_STATS[pos].scans_lane?.avg : ROLE_STATS[pos][`scansPm_${phase}`]?.avg) || 0,
         fmt: (v) => `${v.toFixed(1)}`,
         cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>${isLane ? `0–7m glances: <strong>${v.toFixed(1)}</strong>` : `Glances/min: <strong>${v.toFixed(1)}/m</strong>`} (avg longest locked ${fmtSec(ROLE_STATS[pos][`maxTunnel_${phase}`]?.avg || 0)})`
       },
       {
         k: 'ms', lbl: 'Mouse', ic: IC.mouse, col: 'var(--warning)',
-        tip: `Cursor travel per minute in ${pm.lbl} (${pm.range}) measured in Screen Widths (SW/m).`,
+        tip: 'Cursor travel/min in Screen Widths (SW/m).',
         val: (pos) => ROLE_STATS[pos][`mouseSw_${phase}`]?.avg || 0,
         fmt: (v) => `${v.toFixed(1)}`,
         cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>Cursor travel: <strong>${v.toFixed(1)} SW/m</strong>`
       },
       {
         k: 'hold', lbl: 'Hold', ic: IC.hold, col: 'var(--error)',
-        tip: isLane ? 'Stop / Hold Position presses per minute during 0–4 min (last-hit canceling & timing).' : `Stop / Hold Position presses per minute during ${pm.lbl} (${pm.range}).`,
+        tip: 'Stop / Hold presses per minute.',
         val: (pos) => (isLane ? ROLE_STATS[pos].hold04Pm?.avg : ROLE_STATS[pos][`act_hold_${phase}`]?.avg) || 0,
         fmt: (v) => `${v.toFixed(1)}`,
         cellTip: (pos, v) => `<strong>Pos ${pos} ${POS_META[pos].name} (${pm.lbl})</strong><br/>Hold/Stop rate: <strong>${v.toFixed(1)}/min</strong>`
@@ -3238,7 +3271,7 @@
           <table class="w-full border-collapse" style="min-width:500px">
             <thead>
               <tr class="border-b ghost-divider text-xs text-[var(--muted-foreground)]">
-                <th class="text-left py-2 px-2 font-semibold" data-help-tip="Dota 2 position (Pos 1 Carry through Pos 5 Hard Support) averaged across DL30 pro games.">Role</th>
+                <th class="text-left py-2 px-2 font-semibold" data-help-tip="Pos 1–5 averages across DL30 pro games.">Role</th>
                 ${roleMetricDefs.map(md => `
                   <th class="text-right py-2 px-1 font-semibold cursor-help" data-help-tip="${esc(md.tip)}">
                     <span class="inline-flex items-center justify-end gap-1 whitespace-nowrap"><span style="color:${md.col}">${md.ic}</span><span>${md.lbl}</span></span>
@@ -3376,7 +3409,7 @@
           <div>
             <div class="flex items-center gap-1.5">
               <h2 class="text-base font-bold tracking-tight">Camera Grip % vs Mouse Travel (${pm.lbl} &middot; ${pm.range})</h2>
-              ${infoBadge('Every dot is a player. Mouse travel is measured in Screen Widths per minute (SW/m) so it is resolution-independent. Players who commit to Camera Grip (&ge;70%) average ~25–30% less mouse travel on micro-adjustments, while high-speed Edge-Panners cover more cursor distance to pan continuously across long spans. Hover any dot for details or click to open their profile.')}
+              ${infoBadge('Each dot is a player: Camera Grip % (bottom) vs cursor travel in Screen Widths/min (left). Click any dot to open their profile.')}
             </div>
             <div class="text-xs text-[var(--muted-foreground)]">Each Edge-Pan drag costs ~1.0 Screen Width (SW) vs ~0.47 SW for a Grip drag &middot; click any dot to inspect player</div>
           </div>
@@ -3466,47 +3499,45 @@
     const cols = [
       {
         k: '#', w: '4%', lbl: '#', align: 'left', sort: false,
-        tip: 'Rank within the current filtered view based on the active sort column.'
+        tip: 'Rank for current sort.'
       },
       {
         k: 'pl', w: '24%', lbl: 'Player', align: 'left', sort: true,
-        tip: 'Player name, team/profile badge, and primary position. Click any row to open their full Player Profile.'
+        tip: 'Click any player to open their profile.'
       },
       {
         k: 'n', w: '5%', lbl: 'G', align: 'right', sort: true,
-        tip: 'Number of parsed replays included in this player’s averages.'
+        tip: 'Games analyzed.'
       },
       {
         k: 'apm', w: '12%', lbl: state.hideMove ? 'Non-Move' : 'APM', align: 'right', sort: true,
         tip: state.hideMove
-          ? `<strong>Non-Move Human APM (${pm.lbl})</strong><br/>Intentional actions/min while alive in ${pm.range} excluding Move clicks (global Hide Move is ON).`
-          : `<strong>Human APM (${pm.lbl})</strong><br/>Total intentional actions/min while alive in ${pm.range} — includes Move clicks (Auto-RMB hold chains collapsed into 1 press). Toggle <em>Hide Move</em> in the top bar to exclude Move.`
+          ? `<strong>Non-Move APM</strong><br/>Actions/min while alive, excluding Move clicks.`
+          : `<strong>Human APM</strong><br/>Actions/min while alive (held right-click = 1).`
       },
       {
         k: 'delPct', w: '11%', lbl: isLane ? 'Item React' : 'Core React', align: 'right', sort: true,
         tip: isLane
-          ? '<strong>Lane Item Reaction (0–7m)</strong><br/>Share of meaningful enemy item arrivals (incl. Starting Items, Tango, Mango, Faerie Fire, Lotus &amp; Blood Grenade; excl. Salve, Clarity, Shared Tango, TP, Wards, Smoke, Dust, Iron Branch &amp; Recipes) inspected within 20s of the enemy first stepping into vision.'
-          : `<strong>Core Item Reaction (${pm.lbl})</strong><br/>Share of major enemy core item completions arriving in ${pm.range} inspected within 30s of the enemy first stepping into vision.`
+          ? '<strong>Item React (0–7m)</strong><br/>% of enemy lane items (incl. starting items) checked &le;20s of sight.'
+          : '<strong>Core React</strong><br/>% of major enemy items checked &le;30s of sight.'
       },
       {
         k: 'preKill', w: '10%', lbl: 'Pre-Kill', align: 'right', sort: true,
-        tip: `<strong>Pre-Kill Inspection (${pm.lbl})</strong><br/>Share of kills &amp; assists in ${pm.range} where the player clicked the target enemy within 15s before the kill to check items, stick/wand charges, buffs, or TP/skill status.`
+        tip: '<strong>Pre-Kill Check</strong><br/>% of kills/assists where the target was checked &le;15s beforehand.'
       },
       {
         k: 'mouse', w: '11%', lbl: 'Mouse SW/m', align: 'right', sort: true,
-        tip: `<strong>Mouse Travel — Screen Widths/min (SW/m &middot; ${pm.lbl})</strong><br/>How far the cursor travels per minute in Screen Widths during ${pm.range} (e.g., 40 SW/m ≈ sweeping across the full screen 40 times per minute).`
+        tip: '<strong>Mouse Travel (SW/m)</strong><br/>Screen widths traveled by the cursor per minute.'
       },
       {
         k: 'cam', w: '12%', lbl: 'Cam', align: 'right', sort: true,
-        tip: '<strong>Primary Camera Style</strong><br/>Camera Grip (&ge;70% grip drags), Edge-Pan (&ge;70% screen-edge drags), or Hybrid (mix). Hover any player’s badge for their exact Grip/Edge split; click header to sort by Grip %.'
+        tip: '<strong>Camera Style</strong><br/>Grip, Edge-Pan, or Hybrid. Click to sort by Grip %.'
       },
       {
         k: 'camSpd', w: '11%', lbl: 'Cam Spd', align: 'right', sort: true,
-        tip: '<strong>Est. Camera Speed (dota_camera_speed)</strong><br/>Estimated edge-pan cruise speed in units/sec (Dota default: 3,000 &middot; UI slider max: 8,000). Shows <em>—</em> for pure-Grip players with too few edge-pan ticks to measure.'
+        tip: '<strong>Camera Speed</strong><br/>Est. edge-pan speed (default 3,000 &middot; max 8,000). Blank for pure Grip.'
       }
     ];
-
-    const camColor = (c) => c === 'Grip' ? 'var(--primary)' : (c === 'Edge-Pan' ? 'var(--warning)' : 'var(--chart-4)');
 
     $('cohTableWrap').innerHTML = `
       <table class="tbl-fixed w-full text-xs" style="min-width:780px">
